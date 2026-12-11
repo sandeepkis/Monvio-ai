@@ -62,8 +62,8 @@
       background: var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      max-width: 440px;
-      margin: 0 auto;
+      /* max-width: 440px;
+      margin: 0 auto; */
       position: relative
     }
 
@@ -303,7 +303,7 @@
     }
 
     .screen {
-      position: absolute;
+      /* position: absolute; */
       inset: 0;
       display: flex;
       flex-direction: column;
@@ -337,7 +337,10 @@
       padding: 0 18px;
       flex-shrink: 0;
       position: relative;
-      z-index: 10
+      z-index: 10;
+      position: fixed;
+      top: 0;
+      width: 100%;
     }
 
     .top-logo {
@@ -402,7 +405,10 @@
       justify-content: space-around;
       padding: 0 4px;
       padding-bottom: env(safe-area-inset-bottom, 0);
-      flex-shrink: 0
+      flex-shrink: 0;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
     }
 
     .nav-b {
@@ -1980,6 +1986,46 @@
     .dc-other {
       background: #6E6B64
     }
+  .scroll-area {
+      padding: 70px;
+   }
+    .container {
+    width: 100%;
+    padding-right: 0.75rem; /* 12px */
+    padding-left: 0.75rem;  /* 12px */
+    margin-right: auto;
+    margin-left: auto;
+   }
+
+@media (min-width: 576px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;
+  }
+}
   </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="stylesheet" href="/design-system.css">
@@ -1994,17 +2040,17 @@
   <!-- ─── SCREEN 0: Log tab entry point ─────────────────────────────── -->
   <div class="screen active" id="scr-log" style="flex-direction:column">
     <div class="app-top">
-      <button class="top-back" onclick="openDashboardTab('today')">Dashboard</button>
       <div class="top-logo">MONIVO <span>✦</span></div>
       <div class="top-right">
+        <button class="top-back" onclick="openDashboardTab('today')">Dashboard</button>
         <span
           style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500">$88
           today</span>
         <div class="av">SC</div>
       </div>
     </div>
-
-    <div class="scroll-area">
+   
+    <div class="scroll-area container">
       <div class="log-header">
         <div class="log-date">Thursday, April 3</div>
         <div class="log-sub">How do you want to log?</div>

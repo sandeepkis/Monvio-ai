@@ -213,7 +213,7 @@
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
       <div class="nav-dropdown">
-        <button class="dropdown-trigger" onclick="toggleDropdown(event)">Coming Features ▾</button>
+        <button class="dropdown-trigger" onclick="toggleDropdown(event)">Features ▾</button>
         <div class="dropdown-content" id="coming-features-menu">
           <a href="/teams.html" class="dropdown-item"><span>🏢</span> Team Dashboard</a>
           <a href="/couples.html" class="dropdown-item"><span>👥</span> Couples Mode</a>
@@ -266,7 +266,7 @@
         <div class="ucc-field"><label>Savings goal</label><input type="number" id="pc-savings" placeholder="600" value="600" oninput="calcPreview()"></div>
       </div>
       <div class="ucc-result" id="ucc-result">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <!-- <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px" class="insight">
           <span class="ucc-label">Financial Clarity Score</span>
           <span class="ucc-num" id="pc-daily">71<span style="font-size:20px;color:var(--ink3)">/100</span></span>
         </div>
@@ -275,7 +275,33 @@
           <div>📉 Spending <strong id="ucc-over">$340</strong>/month above optimal</div>
           <div>💰 Could save <strong id="ucc-annual">$4,080</strong>/year</div>
           <div>📊 Safe to spend today: <strong id="pc-monthly" style="color:var(--teal)">$33</strong></div>
+        </div> -->
+        <div class="insights-grid" id="ucc-insights" style="margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.9">
+          <div class="score-ring">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px" class="insight">
+          <span class="ucc-label">Financial Clarity Score</span>
+          <span class="ucc-num" id="pc-daily">71<span style="font-size:20px;color:var(--ink3)">/100</span></span>
         </div>
+        <div class="ucc-score-bar"><div class="ucc-score-fill" id="ucc-score-fill" style="width:71%"></div></div>
+  </div>
+  <div class="insight">
+    <span class="i-label">Spending</span>
+    <strong class="i-value" id="ucc-over">$100</strong>
+    <small class="i-sub">/month above optimal</small>
+  </div>
+
+  <div class="insight">
+    <span class="i-label">Could save</span>
+    <strong class="i-value" id="ucc-annual">$1,200</strong>
+    <small class="i-sub">/year</small>
+  </div>
+
+  <div class="insight safe">
+    <span class="i-label">Safe to spend today:</span>
+    <strong class="i-value" id="pc-monthly">$32</strong>
+    <small class="i-sub">Your score updates live.</small>
+  </div>
+</div>
         <div id="pc-score" style="display:none"></div>
       </div>
       <div class="ucc-cta">Your score updates live. <a class="auth-cta-link" onclick="handleLandingCta(this)">Start your 7-day free trial →</a></div>
@@ -321,7 +347,7 @@
   </div>
 
   <!-- ── SHOCK MOMENT ── -->
-  <section class="shock-section l-section" aria-label="Common spending leaks MONIVO finds">
+  <section class="shock-section l-section container" aria-label="Common spending leaks MONIVO finds">
     <div class="sec-lbl">What MONIVO finds in your first week</div>
     <h2 class="sec-title">Most people are leaking<br><em>$200–400 every month.</em></h2>
     <div class="shock-grid">
@@ -359,7 +385,7 @@
   </section>
 
   <!-- ── PRODUCT SCREENSHOTS ── -->
-  <section class="product-preview l-section">
+  <section class="product-preview l-section container">
     <div class="sec-lbl">Inside MONIVO</div>
     <h2 class="sec-title">Three screens.<br>Complete financial clarity.</h2>
     <div class="screens-grid">
@@ -442,7 +468,7 @@
   </section>
 
   <!-- ── BEFORE / AFTER ── -->
-  <section class="before-after l-section" aria-label="Life with and without MONIVO">
+  <section class="before-after l-section " aria-label="Life with and without MONIVO">
     <div class="sec-lbl">What changes</div>
     <h2 class="sec-title">Stop wondering.<br>Start knowing.</h2>
     <div class="ba-grid">
@@ -517,7 +543,7 @@
 
   <!-- ── HOW IT WORKS ── -->
   <section class="how l-section" id="how" aria-label="How MONIVO works" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-    <div style="max-width:860px;margin:0 auto">
+    <diV class="container">
     <div class="sec-lbl">How it works</div>
     <h2 class="sec-title" style="text-align:center">Financial clarity in under 60 seconds.</h2>
     <div class="steps">
@@ -529,7 +555,7 @@
   </section>
 
   <!-- ── COMPETITOR COMPARISON ── -->
-  <section class="compare-section l-section" id="compare" aria-label="MONIVO vs competitor apps">
+  <section class="compare-section l-section container" id="compare" aria-label="MONIVO vs competitor apps">
     <div class="sec-lbl">How we compare</div>
     <h2 class="sec-title">Built for one thing.<br>Done better.</h2>
     <p style="text-align:center;color:var(--ink2);font-size:15px;max-width:480px;margin:0 auto 40px;line-height:1.7">Other apps ask you to change how you think about money. MONIVO just tells you your number.</p>
@@ -587,7 +613,7 @@
   </section>
 
   <!-- ── FEATURES ── -->
-  <section class="features l-section" id="feat" aria-label="MONIVO features" style="padding:88px 40px;max-width:1080px;margin:0 auto">
+  <section class="features l-section container" id="feat" aria-label="MONIVO features">
     <div class="sec-lbl">Everything you need</div>
     <h2 class="sec-title">One engine.<br>Ten powerful features.</h2>
     <div class="feat-grid">
@@ -633,7 +659,7 @@
   </section>
 
   <!-- ── PRICING ── -->
-  <section class="pricing l-section" id="pricing">
+  <section class="pricing l-section container" id="pricing">
     <div class="sec-lbl">Simple pricing</div>
     <h2 class="sec-title">Start free.<br>Upgrade when you're ready.</h2>
 
@@ -740,7 +766,7 @@
 
 
   <!-- ── TESTIMONIALS ── -->
-  <section class="testimonials l-section">
+  <section class="testimonials l-section container">
     <div class="sec-lbl">Social Proof</div>
     <h2 class="sec-title">What our users are saying</h2>
     <div class="t-grid">
@@ -781,12 +807,12 @@
   </section>
 
   <!-- ── WHY MONIVO EXISTS ── -->
-  <section class="l-section" style="max-width:900px;margin:0 auto;text-align:center">
+  <section class="l-section container" style="text-align:center">
     <div class="sec-lbl">Why MONIVO exists</div>
     <h2 style="font-family:var(--fd);font-size:clamp(26px,4vw,42px);line-height:1.2;margin-bottom:22px">Most apps show what you already spent.<br><em style="color:var(--gold)">We answer a better question.</em></h2>
-    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 28px">Every morning, millions of people make spending decisions with no real information. They guess. They overspend. They check their balance and feel anxious.</p>
-    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 28px">MONIVO was built to answer one question before you spend: <strong style="color:var(--ink)">"Can I safely afford this today?"</strong></p>
-    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 36px">Not yesterday's balance. Not last month's summary. Your safe spending number — right now — based on your income, bills, and savings goals.</p>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;margin:0 auto 28px">Every morning, millions of people make spending decisions with no real information. They guess. They overspend. They check their balance and feel anxious.</p>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;margin:0 auto 28px">MONIVO was built to answer one question before you spend: <strong style="color:var(--ink)">"Can I safely afford this today?"</strong></p>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;margin:0 auto 36px">Not yesterday's balance. Not last month's summary. Your safe spending number — right now — based on your income, bills, and savings goals.</p>
     <div style="display:inline-flex;gap:32px;flex-wrap:wrap;justify-content:center;padding:24px 32px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg)">
       <div style="text-align:center">
         <div style="font-family:var(--fd);font-size:28px;color:var(--teal);margin-bottom:4px">No bank login</div>
@@ -1047,7 +1073,7 @@
     <a class="top-logo" href="/" aria-label="MONIVO home"><img loading="lazy" src="/top-logo.png" alt="" class="top-logo-img"> MONIVO</a>
     <div class="top-r"><button class="top-home" onclick="gp('landing')" title="Back to home">← Home</button><button class="av" id="av" onclick="tab('profile')" title="Open profile">A</button><button id="top-user" class="top-user-btn" onclick="tab('profile')"></button><button id="subscription-pill" class="subscription-pill" onclick="openSubscriptionModal()">Plan</button><div id="trial-days-badge">🗓 <span id="trial-days-text">7 days left</span></div><div id="demo-timer-badge">⏱ <span id="demo-timer-text">5:00</span></div><button class="top-so" onclick="doSignout()">Sign out</button></div>
   </div>
-
+  <div class="container">
   <!-- LOG -->
   <div class="app-scr on" id="sc-log">
     <div class="log-greet" id="log-greet">Good morning</div>
@@ -1087,6 +1113,9 @@
     <button class="log-btn" id="log-sub" onclick="submitLog()" disabled>Log it</button>
     <div class="toast" id="log-toast" role="status" aria-live="polite"><div class="toast-lbl" id="t-lbl">Logged</div><div class="toast-msg" id="t-msg"></div></div>
   </div>
+
+
+
 
   <!-- TODAY -->
   <div class="app-scr" id="sc-today">
@@ -1461,7 +1490,7 @@
       </div>
     </div>
   </div>
-
+  </div>
   <nav class="app-nav">
     <button class="nav-b on" id="nb-log" onclick="tab('log')">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
@@ -1514,7 +1543,7 @@
 </div>
 
 <!-- ═══ SUBSCRIPTION MODAL ═══ -->
-<div class="modal-bg" id="subscription-modal" onclick="mclose('subscription-modal',event)">
+<div class="modal-bg" id="subscription-modal" onclick="mclose('subscription-modal',event)" style="align-items:center">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
     <div class="modal-title">Subscription</div>
