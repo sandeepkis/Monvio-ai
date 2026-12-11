@@ -23,7 +23,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;overflow-x:hidden;scroll-padding-bottom:calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
-body{font-family:var(--fb);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;width:100%;max-width:480px;margin:0 auto;position:relative}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;width:100%;margin:0 auto;position:relative}
 
 /* grain */
 body::before{content:'';position:fixed;inset:0;
@@ -48,7 +48,7 @@ body::before{content:'';position:fixed;inset:0;
 .app-shell{display:flex;flex-direction:column;height:100dvh;position:relative;z-index:1}
 
 /* top bar */
-.app-top{flex-shrink:0;height:54px;background:rgba(15,14,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.app-top{position: fixed;width:100%;top: 0;flex-shrink:0;height:54px;background:rgba(15,14,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
 .top-logo{font-family:var(--fd);font-size:16px;letter-spacing:.5px;color:var(--ink)}
 .top-logo span{color:var(--gold)}
 .top-right{display:flex;align-items:center;gap:10px}
@@ -56,11 +56,11 @@ body::before{content:'';position:fixed;inset:0;
 .top-badge{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500}
 
 /* scroll area */
-.app-scr{flex:1;overflow-y:auto;padding:18px 16px calc(var(--nav-h) + 44px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+.app-scr{flex:1;overflow-y:auto;padding:18px 16px calc(var(--nav-h) + 44px + env(safe-area-inset-bottom,0px));scrollbar-width:none;padding-top: 80px;}
 .app-scr::-webkit-scrollbar{display:none}
 
 /* ─── Bottom nav ──────────────────────────────────────────────────────── */
-.app-nav{flex-shrink:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:rgba(15,14,12,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;padding:6px 4px env(safe-area-inset-bottom,0px)}
+.app-nav{position: fixed;width:100%;bottom: 0;flex-shrink:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:rgba(15,14,12,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;padding:6px 4px env(safe-area-inset-bottom,0px)}
 .nav-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border:none;background:none;color:var(--ink3);cursor:pointer;transition:color .15s;flex:1}
 .nav-b svg{width:20px;height:20px;stroke:currentColor}
 .nav-label{font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1}
@@ -299,6 +299,43 @@ body::before{content:'';position:fixed;inset:0;
 .dc-gas{background:#9B72EF} .dc-rent{background:#E05252}
 .dc-utilities{background:#5B8DEF} .dc-savings{background:#2DC98A}
 .dc-other{background:#6E6B64}
+.container {
+  width: 100%;
+  padding-right: 0.75rem; /* 12px */
+  padding-left: 0.75rem;  /* 12px */
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 576px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;
+  }
+}
 </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="stylesheet" href="/design-system.css">
@@ -317,6 +354,7 @@ body::before{content:'';position:fixed;inset:0;
     </div>
   </div>
 
+  <div class="container">
   <!-- Scrollable content -->
   <div class="app-scr" id="app-scr">
 
@@ -498,7 +536,7 @@ body::before{content:'';position:fixed;inset:0;
     </div>
 
   </div><!-- /app-scr -->
-
+  </div>
   <!-- Bottom nav -->
   <nav class="app-nav">
     <button class="nav-b on" onclick="goDashboardTab('log')" aria-label="Open Log">

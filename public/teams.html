@@ -110,14 +110,14 @@ body::before{content:'';position:fixed;inset:0;
 
 /* How it works */
 .how{padding:96px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;max-width:960px;margin:52px auto 0;text-align:center}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:52px auto 0;text-align:center}
 @media(max-width:700px){.steps-grid{grid-template-columns:1fr 1fr}}
 .step-num{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-d);color:var(--gold);font-family:var(--fd);font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .step-t{font-size:14px;font-weight:500;margin-bottom:7px}
-.step-b{font-size:12px;color:var(--ink2);line-height:1.7;max-width:200px;margin:0 auto}
+.step-b{font-size:12px;color:var(--ink2);line-height:1.7;max-width:340px;margin:0 auto}
 
 /* Privacy section */
-.privacy-section{padding:88px 40px;max-width:900px;margin:0 auto}
+.privacy-section{padding:80px 40px;max-width:900px;margin:0 auto}
 .privacy-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
 @media(max-width:700px){.privacy-grid{grid-template-columns:1fr}}
 .privacy-tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px}
@@ -128,7 +128,7 @@ body::before{content:'';position:fixed;inset:0;
 .pt-body strong{color:var(--teal)}
 
 /* Pricing */
-.pricing-section{padding:88px 40px;max-width:1000px;margin:0 auto}
+.pricing-section{padding:80px 40px;max-width:1000px;margin:0 auto}
 .billing-toggle{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:44px}
 .billing-toggle span{font-size:13px;color:var(--ink2)}
 .billing-toggle span.active{color:var(--ink);font-weight:500}
@@ -160,8 +160,8 @@ body::before{content:'';position:fixed;inset:0;
 .p-seat-calc strong{color:var(--ink);display:block;font-size:15px;margin-bottom:2px;font-family:var(--fd)}
 
 /* Testimonials */
-.testimonials{padding:88px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:960px;margin:40px auto 0}
+.testimonials{padding:80px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:40px auto 0}
 .t-card{background:var(--bg3);border-radius:var(--r-lg);padding:24px;border:1px solid var(--border)}
 .t-stars{color:var(--gold);font-size:13px;margin-bottom:12px;letter-spacing:2px}
 .t-quote{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:16px;font-style:italic}
@@ -215,8 +215,8 @@ body::before{content:'';position:fixed;inset:0;
 .admin-av{width:32px;height:32px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--gold)}
 
 /* Portal content */
-.portal-content{padding:116px 32px 48px}
-.portal-auth{min-height:calc(100vh - 44px);display:flex;align-items:center;justify-content:center;padding:96px 24px;background:var(--bg)}
+.portal-content{padding:0 32px}
+.portal-auth{min-height:calc(100vh - 0px);display:flex;align-items:center;justify-content:center;padding:96px 24px;background:var(--bg)}
 .portal-auth-box{width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
 .portal-auth-title{font-family:var(--fd);font-size:28px;margin-bottom:8px}
 .portal-auth-sub{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:20px}
@@ -358,7 +358,43 @@ body::before{content:'';position:fixed;inset:0;
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;transform:translateY(-12px);background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:13px 16px;font-size:13px;line-height:1.45;color:var(--ink);z-index:400;opacity:0;transition:opacity .24s,transform .24s;pointer-events:none;width:max-content;max-width:min(420px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;box-shadow:0 18px 42px rgba(0,0,0,.34);overflow-wrap:anywhere}
 .toast.on{opacity:1;transform:translateY(0)}
 .toast-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.container {
+  width: 100%;
+  padding-right: 0.75rem; /* 12px */
+  padding-left: 0.75rem;  /* 12px */
+  margin-right: auto;
+  margin-left: auto;
+}
 
+@media (min-width: 576px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;
+  }
+}
 </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="stylesheet" href="/design-system.css">
@@ -432,7 +468,7 @@ body::before{content:'';position:fixed;inset:0;
 
   <!-- Features -->
   <div id="features"></div>
-  <div class="section">
+  <div class="section container">
     <div class="sec-lbl">What your team gets</div>
     <h2 class="sec-title">Premium MONIVO for every employee</h2>
     <p class="sec-sub">Every seat includes full Premium access — the same tools that help individuals save $1,240 a year.</p>
@@ -473,6 +509,7 @@ body::before{content:'';position:fixed;inset:0;
   <!-- How it works -->
   <div id="how"></div>
   <div class="how">
+    <div class="container">
     <div class="sec-lbl" style="text-align:center">Getting started</div>
     <h2 class="sec-title" style="text-align:center">Up and running in 10 minutes</h2>
     <div class="steps-grid">
@@ -497,11 +534,12 @@ body::before{content:'';position:fixed;inset:0;
         <div class="step-b">Your admin dashboard shows aggregate usage stats. No individual data — ever.</div>
       </div>
     </div>
+      </div>
   </div>
 
   <!-- Privacy -->
   <div id="privacy"></div>
-  <div class="privacy-section" style="max-width:1080px;margin:0 auto">
+  <div class="privacy-section container">
     <div class="sec-lbl">Built on trust</div>
     <h2 class="sec-title">Your employees' data is<br><em>theirs alone.</em></h2>
     <p class="sec-sub">Financial wellness only works if employees trust the tool completely. That's why we built an architectural privacy guarantee — not just a policy.</p>
@@ -532,7 +570,7 @@ body::before{content:'';position:fixed;inset:0;
 
   <!-- Pricing -->
   <div id="pricing"></div>
-  <div class="pricing-section">
+  <div class="pricing-section container">
     <div class="sec-lbl">Pricing</div>
     <h2 class="sec-title">Per seat. No hidden fees.</h2>
     <p class="sec-sub">Cancel anytime. Volume discounts available for 50+ seats.</p>
@@ -609,6 +647,7 @@ body::before{content:'';position:fixed;inset:0;
 
   <!-- Testimonials -->
   <div class="testimonials">
+     <div class="container">
     <div class="sec-lbl" style="text-align:center">What HR teams are saying</div>
     <h2 class="sec-title" style="text-align:center">The benefit that actually<br>gets used.</h2>
     <div class="t-grid">
@@ -645,6 +684,7 @@ body::before{content:'';position:fixed;inset:0;
           </div>
         </div>
       </div>
+    </div>
     </div>
   </div>
 

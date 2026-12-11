@@ -273,6 +273,43 @@ body::before{content:'';position:fixed;inset:0;
 .demo-step{padding:5px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;font-size:12px;color:var(--ink3);cursor:pointer;transition:all .12s;white-space:nowrap}
 .demo-step.active{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600}
 .demo-step.done{border-color:rgba(45,201,138,.3);color:var(--teal)}
+.container {
+  width: 100%;
+  padding-right: 0.75rem; /* 12px */
+  padding-left: 0.75rem;  /* 12px */
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 576px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;
+  }
+}
 </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="stylesheet" href="/design-system.css">
@@ -287,6 +324,19 @@ body::before{content:'';position:fixed;inset:0;
     <div class="av av-you" id="av-you">SC</div>
     <div class="av av-partner" id="av-partner">JC</div>
   </div>
+</div>
+
+
+<div class="container">
+
+<!-- ─── Demo step nav ─── -->
+<div class="demo-nav" id="demo-nav">
+  <button class="demo-step active" onclick="goStep(0)">1. Setup</button>
+  <button class="demo-step"        onclick="goStep(1)">2. Send invite</button>
+  <button class="demo-step"        onclick="goStep(2)">3. Partner accepts</button>
+  <button class="demo-step"        onclick="goStep(3)">4. Merge budgets</button>
+  <button class="demo-step"        onclick="goStep(4)">5. Household live</button>
+  <button class="demo-step"        onclick="goStep(5)">6. Settings</button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -568,6 +618,7 @@ body::before{content:'';position:fixed;inset:0;
 
 </div>
 
+</div>
 <!-- ─── Bottom nav (shared across app states) ─── -->
 <nav class="app-nav" id="app-nav" style="display:none">
   <button class="nav-b on" onclick="tab('today',event)">

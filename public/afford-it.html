@@ -89,7 +89,7 @@ body::before {
   align-items: center;
   justify-content: space-between;
   padding: 18px 32px;
-  background: rgba(15,14,12,.88);
+  /* background: rgba(15,14,12,.88); */
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -115,7 +115,10 @@ body::before {
   letter-spacing: .2px;
 }
 .nav-cta:hover { background: #DDB85A; transform: translateY(-1px); }
-
+:where(button, a, input, select, textarea, [tabindex]):focus-visible{
+   outline: 2px solid var(--gold);
+   outline-offset: 3px;
+}
 @media (max-width: 600px) {
   .nav { padding: 14px 18px; }
   .nav-logo { font-size: 16px; }
