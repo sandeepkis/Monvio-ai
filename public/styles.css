@@ -1328,6 +1328,17 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   font-size: 16px;
 }
 
+.dropdown-item { white-space:normal; min-width:270px; }
+.dropdown-item .feature-menu-copy { display:flex;flex:1;flex-direction:column;gap:3px; }
+.dropdown-item .feature-menu-copy strong { font-size:13px;font-weight:600; }
+.dropdown-item .feature-menu-copy small { color:var(--ink3);font-size:11px;line-height:1.35; }
+.dropdown-item .feature-status,.mobile-feature-link em { color:var(--teal);font-size:10px;font-style:normal;font-weight:700;letter-spacing:.04em; }
+.mobile-feature-link { display:flex!important;align-items:center;gap:10px; }
+.mobile-feature-link>span:first-child { font-size:17px; }
+.mobile-feature-link>span:nth-child(2) { display:flex;flex:1;flex-direction:column;gap:3px; }
+.mobile-feature-link strong { color:var(--ink);font-size:13px; }
+.mobile-feature-link small { color:var(--ink3);font-size:11px;line-height:1.35; }
+
 /* Mobile hide dropdown */
 @media (max-width: 800px) {
   .nav-dropdown { display: none; }

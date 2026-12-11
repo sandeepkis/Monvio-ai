@@ -261,6 +261,7 @@ body::before{content:'';position:fixed;inset:0;
 .e-right{text-align:right}
 .e-amt{font-family:var(--fd);font-size:15px}
 .e-time{font-size:10px;color:var(--ink3);margin-top:1px}
+.empty-entry-state{padding:20px;text-align:center;border:1px dashed var(--border2);border-radius:var(--r);color:var(--ink3);font-size:13px}
 .e-new{animation:fadeUp .28s ease}
 .empty-s{text-align:center;padding:32px 0;color:var(--ink3);font-size:13px;line-height:1.9}
 
@@ -311,8 +312,8 @@ body::before{content:'';position:fixed;inset:0;
   <div class="app-top">
     <div class="top-logo" onclick="location.href='/index.html'" style="cursor:pointer">MONIVO <span>✦</span></div>
     <div class="top-right">
-      <span class="top-badge" id="top-badge">$88 today</span>
-      <div class="av" onclick="openSettings()">SC</div>
+      <span class="top-badge" id="top-badge">Loading</span>
+      <div class="av" id="tc-avatar" onclick="openSettings()">—</div>
     </div>
   </div>
 
@@ -321,18 +322,18 @@ body::before{content:'';position:fixed;inset:0;
 
     <!-- Greeting -->
     <div class="log-header">
-      <div class="log-greet" id="log-greet">Good afternoon, Sam</div>
-      <div class="log-date" id="log-date">Thursday, April 3</div>
+      <div class="log-greet" id="log-greet">Loading your account…</div>
+      <div class="log-date" id="log-date"></div>
     </div>
 
     <!-- Daily available -->
     <div class="daily-avail">
       <div class="da-dot" id="da-dot"></div>
       <div>
-        <div class="da-amount" id="da-amount">$88.00</div>
+        <div class="da-amount" id="da-amount">—</div>
         <div class="da-label">safe to spend today</div>
       </div>
-      <div class="da-right" id="da-right">$142 spent</div>
+      <div class="da-right" id="da-right">Loading today's spend…</div>
     </div>
 
     <!-- Category picker -->
@@ -491,25 +492,9 @@ body::before{content:'';position:fixed;inset:0;
     <div class="entry-section">
       <div class="e-hd">
         <span class="e-hd-lbl">Today's entries</span>
-        <span id="e-count" style="font-size:11px;color:var(--ink3)">3 entries</span>
+        <span id="e-count" style="font-size:11px;color:var(--ink3)">Loading…</span>
       </div>
-      <div id="entry-list">
-        <div class="e-row">
-          <div class="e-dot dc-coffee"></div>
-          <div class="e-info"><div class="e-cat">Coffee</div></div>
-          <div class="e-right"><div class="e-amt">$6.50</div><div class="e-time">8:14 AM</div></div>
-        </div>
-        <div class="e-row">
-          <div class="e-dot dc-transport"></div>
-          <div class="e-info"><div class="e-cat">Transport</div><div class="e-note">Metro card</div></div>
-          <div class="e-right"><div class="e-amt">$22.00</div><div class="e-time">8:42 AM</div></div>
-        </div>
-        <div class="e-row">
-          <div class="e-dot dc-lunch"></div>
-          <div class="e-info"><div class="e-cat">Lunch</div></div>
-          <div class="e-right"><div class="e-amt">$14.00</div><div class="e-time">12:31 PM</div></div>
-        </div>
-      </div>
+      <div id="entry-list"><div class="empty-entry-state">Loading today's entries…</div></div>
     </div>
 
   </div><!-- /app-scr -->
@@ -544,35 +529,32 @@ body::before{content:'';position:fixed;inset:0;
 <div class="settings-sheet" id="settings-sheet">
   <div class="sheet-handle"></div>
   <div class="sheet-title">Your income settings</div>
-  <div class="sheet-sub">Used to calculate working-time cost. Stays private on your device.</div>
+  <div class="sheet-sub">Income and daily budget load from your account. Weekly work hours stay private on this device.</div>
   <div class="m-field">
     <label>Monthly net income ($)</label>
-    <input type="number" id="cfg-income" placeholder="5200" value="5200" oninput="liveUpdate()">
+    <input type="number" id="cfg-income" placeholder="Set monthly income in Account" min="0" step="0.01" value="0" readonly>
   </div>
   <div class="m-field">
     <label>Hours worked per week</label>
-    <input type="number" id="cfg-hours" placeholder="40" value="40" oninput="liveUpdate()">
+    <input type="number" id="cfg-hours" placeholder="Enter your weekly hours" min="0" step="0.5" value="0" oninput="liveUpdate()">
   </div>
   <div class="m-field">
     <label>Variable daily budget ($)</label>
-    <input type="number" id="cfg-daily" placeholder="88" value="88" oninput="liveUpdate()">
+    <input type="number" id="cfg-daily" placeholder="Set a variable budget in Budget" min="0" step="0.01" value="0" readonly>
   </div>
   <button class="sheet-btn" onclick="saveSettings()">Save &amp; close</button>
 </div>
 
 <script>
 // ─── Config / state ────────────────────────────────────────────────────────
-const CFG = { income: 5200, hours: 40, daily: 88 };
+const CFG = { income: 0, hours: 0, daily: 0 };
 let amtStr  = '';
 let catVal  = '';
 let catLabel = '';
 let tcOpen  = true;
-let totalSpentToday = 142.50;
-let entries = [
-  { cat:'coffee',    label:'Coffee',    note:'',           amt:6.50,  time:'8:14 AM' },
-  { cat:'transport', label:'Transport', note:'Metro card', amt:22.00, time:'8:42 AM' },
-  { cat:'lunch',     label:'Lunch',     note:'',           amt:14.00, time:'12:31 PM'},
-];
+let totalSpentToday = 0;
+let entries = [];
+let accountDataReady=false;
 
 async function postTool(path, payload) {
   const res = await fetch('/api/v1/' + path, {
@@ -590,22 +572,70 @@ async function apiErrorMessage(res, fallback) {
   return payload.error?.message || payload.message || fallback;
 }
 
+function showToast(message,tone='var(--teal)'){
+  let toast=document.getElementById('tc-inline-toast');
+  if(!toast){toast=document.createElement('div');toast.id='tc-inline-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');toast.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 10px 32px rgba(0,0,0,.35)';document.body.appendChild(toast);}
+  toast.style.color=tone;toast.textContent=message;toast.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.hidden=true,3600);
+}
+
 function goDashboardTab(tab) {
   window.location.href = '/?tab=' + encodeURIComponent(tab);
 }
 
-async function appApi(path, opts = {}) {
+async function appApi(path, opts = {}, retried = false) {
   const headers = { ...(opts.headers || {}) };
   if (opts.body && !(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
-  const res = await fetch('/api/v1' + path, {
-    ...opts,
-    headers,
-    credentials: 'include',
-  });
+  let res = await fetch('/api/v1' + path, { ...opts, headers, credentials: 'include' });
+  if(res.status===401&&!retried){
+    const refresh=await fetch('/api/v1/auth/refresh',{method:'POST',credentials:'include'}).catch(()=>null);
+    if(refresh?.ok)return appApi(path,opts,true);
+  }
   if (res.status === 204) return null;
   if (!res.ok) throw new Error(await apiErrorMessage(res, 'App API failed'));
   const json = await res.json();
   return json.data ?? json;
+}
+
+async function loadTrueCostData(){
+  try{
+    const [user,income,budget,today]=await Promise.all([appApi('/auth/me'),appApi('/income'),appApi('/budget'),appApi('/entries/today')]);
+    if(!user)throw new Error('Sign in to use True Cost.');
+    const fullName=[user.fname,user.lname].filter(Boolean).join(' ')||user.email||'there';
+    document.getElementById('log-greet').textContent=`Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, ${fullName.split(' ')[0]}`;
+    document.getElementById('tc-avatar').textContent=user.initials||fullName.split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase();
+    CFG.income=['salary','side','passive'].reduce((sum,key)=>sum+(Number(income?.[key])||0),0);
+    const variableMonthly=(Array.isArray(budget)?budget:[]).filter(category=>category.groupType==='variable').reduce((sum,category)=>sum+(Number(category.amount)||0),0);
+    CFG.daily=variableMonthly/new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+    const savedHours=Number(localStorage.getItem('monvio_true_cost_weekly_hours'));
+    CFG.hours=Number.isFinite(savedHours)&&savedHours>0?savedHours:0;
+    document.getElementById('cfg-income').value=CFG.income.toFixed(2);
+    document.getElementById('cfg-hours').value=CFG.hours;
+    document.getElementById('cfg-daily').value=CFG.daily.toFixed(2);
+    const todayIso=new Date().toISOString().slice(0,10);
+    entries=(Array.isArray(today)?today:[]).map(entry=>({
+      id:entry.id,cat:String(entry.category||'other').toLowerCase(),label:String(entry.category||'Other'),
+      note:entry.note||'',amt:Number(entry.amount)||0,time:new Date(Number(entry.entryTs)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
+      date:entry.entryDate||todayIso,
+    }));
+    totalSpentToday=entries.reduce((sum,entry)=>sum+entry.amt,0);
+    accountDataReady=true;
+    renderEntries();updateDailyAvailable();liveUpdate();
+  }catch(error){
+    document.getElementById('log-greet').textContent='Your account data could not load';
+    document.getElementById('entry-list').innerHTML=`<div class="empty-entry-state">${escapeHtml(error.message||'Sign in and try again.')}</div>`;
+    document.getElementById('e-count').textContent='Unavailable';
+  }
+}
+
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+
+function updateDailyAvailable(){
+  const variable=entries.filter(entry=>VARIABLE_CATS.includes(entry.cat)).reduce((sum,entry)=>sum+entry.amt,0);
+  const left=CFG.daily-variable;
+  const display=document.getElementById('da-amount');display.textContent=CFG.daily>0?'$'+Math.max(0,left).toFixed(2):'Set budget';
+  display.className='da-amount'+(left<0?' over':CFG.daily>0&&left<CFG.daily*.2?' warn':'');
+  document.getElementById('da-right').textContent='$'+totalSpentToday.toFixed(2)+' spent today';
+  document.getElementById('top-badge').textContent=CFG.daily>0?'$'+Math.max(0,left).toFixed(0)+' today':'Set budget';
 }
 
 const CAT_COLORS = {
@@ -637,7 +667,7 @@ const REWARDS = {
 (function() {
   const h = new Date().getHours();
   document.getElementById('log-greet').textContent =
-    (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Sam';
+    (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
   const now = new Date();
   document.getElementById('log-date').textContent = now.toLocaleDateString('en-US', {
     weekday:'long', month:'long', day:'numeric'
@@ -689,6 +719,8 @@ function updatePreview() {
   if (amt <= 0) { prevEl.classList.remove('show'); return; }
   prevEl.classList.add('show');
 
+  if(CFG.income<=0||CFG.hours<=0||CFG.daily<=0){document.getElementById('prev-time').textContent='Set income and work hours';document.getElementById('prev-pct').textContent='Set daily budget';return;}
+
   const hourly   = CFG.income / (CFG.hours * 4.33);
   const workMins = (amt / hourly) * 60;
   const pct      = Math.round((amt / CFG.daily) * 100);
@@ -701,6 +733,8 @@ function updatePreview() {
 async function submitLog() {
   const amt  = parseFloat(amtStr);
   if (!amt || amt <= 0) return;
+  if(!accountDataReady){showToast('Your account data is not ready. Try again after it loads.','var(--red)');return;}
+  if(CFG.income<=0||CFG.daily<=0||CFG.hours<=0){openSettings();showToast('Add monthly income, weekly work hours, and a variable budget before logging here.','var(--amber)');return;}
 
   const cat  = catVal  || 'other';
   const lbl  = catLabel || '✦ Other';
@@ -708,42 +742,22 @@ async function submitLog() {
   const now  = new Date();
   const time = now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
 
-  // Update totals
-  totalSpentToday += amt;
-  const newLeft = Math.max(0, CFG.daily - totalSpentToday + 142.50 /* pre-existing variable */);
-  // Actually: daily budget - today's variable spent
-  const todayVariable = entries.filter(e => VARIABLE_CATS.includes(e.cat)).reduce((s,e)=>s+e.amt,0) + (VARIABLE_CATS.includes(cat) ? amt : 0);
-  const safeLeft = Math.max(0, CFG.daily - todayVariable);
-
-  // Update DA pill
-  const daEl = document.getElementById('da-amount');
-  daEl.textContent = '$' + safeLeft.toFixed(2);
-  daEl.className = 'da-amount' + (safeLeft < 0 ? ' over' : safeLeft < CFG.daily * 0.2 ? ' warn' : '');
-  document.getElementById('da-right').textContent = '$' + totalSpentToday.toFixed(0) + ' spent';
-  document.getElementById('top-badge').textContent = '$' + safeLeft.toFixed(0) + ' today';
-
-  // Add to entry list
-  const localEntry = { cat, label: lbl, note, amt, time, syncing: true };
-  entries.unshift(localEntry);
-  renderEntries();
-  appApi('/entries', {
-    method: 'POST',
-    body: JSON.stringify({
+  const todayVariable = entries.filter(e => VARIABLE_CATS.includes(e.cat)).reduce((sum,e)=>sum+e.amt,0) + (VARIABLE_CATS.includes(cat) ? amt : 0);
+  let saved;
+  try{
+    saved=await appApi('/entries', {
+      method: 'POST',
+      body: JSON.stringify({
       amount: amt,
       category: cat,
-      entryDate: now.toISOString().slice(0, 10),
+      entryDate: now.toISOString().slice(0,10),
       entryTs: now.getTime(),
       note: [lbl.replace(/^[^\w]+/,'').trim(), note].filter(Boolean).join(' - '),
-    }),
-  }).then(saved => {
-    localEntry.id = saved?.id;
-    localEntry.syncing = false;
-    renderEntries();
-  }).catch(() => {
-    localEntry.syncing = false;
-    localEntry.demoOnly = true;
-    renderEntries();
-  });
+      }),
+    });
+  }catch(error){showToast(error.message||'Could not save this entry. Nothing was added.','var(--red)');return;}
+  const localEntry={id:saved?.id,cat,label:lbl.replace(/^[^\w]+/,'').trim()||'Other',note,amt,time,date:now.toISOString().slice(0,10)};
+  entries.unshift(localEntry);totalSpentToday+=amt;renderEntries();updateDailyAvailable();
 
   // Reset input
   amtStr = '';
@@ -754,9 +768,10 @@ async function submitLog() {
   document.getElementById('note-in').value = '';
   document.getElementById('amt-preview').classList.remove('show');
   document.querySelectorAll('.cp').forEach(c => c.classList.remove('on'));
+  catVal='';catLabel='';
 
   // Show true cost toast
-  showTrueCost(amt, cat, lbl, safeLeft, todayVariable);
+  showTrueCost(amt, cat, lbl, Math.max(0,CFG.daily-todayVariable), todayVariable);
 
   // Scroll to toast
   setTimeout(() => {
@@ -969,23 +984,23 @@ async function shareTrueCost() {
 }
 
 // ─── Entry list ────────────────────────────────────────────────────────────
-function isToday(e) { return true; } // all entries in demo are today
+function isToday(e) { return e.date===new Date().toISOString().slice(0,10); }
 
 function renderEntries() {
   const list = document.getElementById('entry-list');
   document.getElementById('e-count').textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+  if(!entries.length){list.innerHTML='<div class="empty-entry-state">No spending logged today yet.</div>';return;}
   list.innerHTML = entries.map((e, i) => {
     const color = CAT_COLORS[e.cat] || '#6E6B64';
     return `<div class="e-row${i === 0 ? ' e-new' : ''}">
       <div class="e-dot" style="background:${color}"></div>
       <div class="e-info">
-        <div class="e-cat">${e.label}</div>
-        ${e.note ? '<div class="e-note">'+e.note+'</div>' : ''}
-        ${e.demoOnly ? '<div class="e-note">Demo only - sign in with access to save this entry</div>' : ''}
+        <div class="e-cat">${escapeHtml(e.label)}</div>
+        ${e.note ? '<div class="e-note">'+escapeHtml(e.note)+'</div>' : ''}
       </div>
       <div class="e-right">
         <div class="e-amt">$${e.amt.toFixed(2)}</div>
-        <div class="e-time">${e.time}</div>
+        <div class="e-time">${escapeHtml(e.time)}</div>
       </div>
     </div>`;
   }).join('');
@@ -1001,13 +1016,15 @@ function closeSettings() {
   document.getElementById('sheet-overlay').classList.remove('on');
 }
 function liveUpdate() {
-  CFG.income = parseFloat(document.getElementById('cfg-income').value) || 5200;
-  CFG.hours  = parseFloat(document.getElementById('cfg-hours').value)  || 40;
-  CFG.daily  = parseFloat(document.getElementById('cfg-daily').value)  || 88;
+  CFG.income = Number(document.getElementById('cfg-income').value) || 0;
+  CFG.hours  = Number(document.getElementById('cfg-hours').value)  || 0;
+  CFG.daily  = Number(document.getElementById('cfg-daily').value)  || 0;
   updatePreview();
 }
 function saveSettings() {
   liveUpdate();
+  localStorage.setItem('monvio_true_cost_weekly_hours',String(CFG.hours));
+  updateDailyAvailable();
   closeSettings();
 }
 
@@ -1022,6 +1039,8 @@ document.addEventListener('keydown', e => {
     if (!(document.getElementById('log-btn').disabled)) submitLog();
   }
 });
+
+loadTrueCostData();
 </script>
   <script src="coming-soon.js"></script>
 <script src="/navigation.js"></script>

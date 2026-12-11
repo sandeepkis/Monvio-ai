@@ -1,8 +1,19 @@
 import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { User } from '../users/user.entity';
 import { Bill } from './bill.entity';
-import { BillCalendarDto, CreateBillDto, UpdateBillDto } from './bill-calendar.dto';
+import { BillCalendarDto, BillNotificationPreferencesDto, CreateBillDto, UpdateBillDto } from './bill-calendar.dto';
+
+export const DEFAULT_BILL_NOTIFICATION_PREFERENCES: BillNotificationPreferencesDto = {
+  reminderDays: 3,
+  dangerZone: true,
+  upcomingBill: true,
+  paymentConfirmed: true,
+  monthlySummary: false,
+  safeToSpend: true,
+  quietHours: true,
+};
 
 type BillCluster = {
   startDay: number;
@@ -17,7 +28,22 @@ type BillCluster = {
 export class BillCalendarService {
   constructor(
     @Optional() @InjectRepository(Bill) private readonly billRepo?: Repository<Bill>,
+    @Optional() @InjectRepository(User) private readonly userRepo?: Repository<User>,
   ) {}
+
+  async getNotificationPreferences(userId: string) {
+    const user = await this.userRepository().findOne({ where: { id: userId }, select: ['id', 'notificationPreferences'] });
+    return { ...DEFAULT_BILL_NOTIFICATION_PREFERENCES, ...(user?.notificationPreferences ?? {}) };
+  }
+
+  async updateNotificationPreferences(userId: string, dto: BillNotificationPreferencesDto) {
+    const repo = this.userRepository();
+    const user = await repo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    user.notificationPreferences = { ...DEFAULT_BILL_NOTIFICATION_PREFERENCES, ...dto };
+    await repo.save(user);
+    return user.notificationPreferences;
+  }
 
   analyze(dto: BillCalendarDto) {
     const todayDay = dto.todayDay ?? new Date().getDate();
@@ -27,9 +53,9 @@ export class BillCalendarService {
     const clusters = this.clusters(dto.bills);
     const upcoming = [...dto.bills]
       .filter((bill) => !bill.paid)
-      .sort((a, b) => Math.abs(a.day - todayDay) - Math.abs(b.day - todayDay))
+      .sort((a, b) => this.daysUntil(a.day, todayDay) - this.daysUntil(b.day, todayDay))
       .slice(0, 5)
-      .map((bill) => ({ ...bill, daysFromToday: bill.day - todayDay }));
+      .map((bill) => ({ ...bill, daysFromToday: this.daysUntil(bill.day, todayDay) }));
 
     return {
       total,
@@ -123,8 +149,18 @@ export class BillCalendarService {
     return `$${Math.round(value).toLocaleString('en-US')}`;
   }
 
+  private daysUntil(day: number, todayDay: number): number {
+    const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+    return (day - todayDay + daysInMonth) % daysInMonth;
+  }
+
   private repository(): Repository<Bill> {
     if (!this.billRepo) throw new Error('Bill repository is not configured.');
     return this.billRepo;
+  }
+
+  private userRepository(): Repository<User> {
+    if (!this.userRepo) throw new Error('User repository is not configured.');
+    return this.userRepo;
   }
 }

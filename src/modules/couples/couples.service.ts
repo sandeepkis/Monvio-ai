@@ -1,8 +1,9 @@
 import { randomBytes } from 'crypto';
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
+import { BudgetCategory } from '../budget/budget-category.entity';
 import { AcceptInviteDto, CreateHouseholdDto, CreateInviteDto, HouseholdEntryDto, HouseholdSettingsDto, MergeBudgetDto } from './couples.dto';
 import { Household } from './household.entity';
 import { HouseholdEntry } from './household-entry.entity';
@@ -10,12 +11,6 @@ import { HouseholdInvite } from './household-invite.entity';
 import { HouseholdMember } from './household-member.entity';
 
 const DEFAULT_SETTINGS = { turnNudges: true, showEntryOwner: true, partnerNotifications: true };
-const DEMO_DAILY_BUDGET = 230;
-const DEMO_ENTRIES = [
-  { id: 'demo-1', category: 'Groceries', note: 'Whole Foods run', amount: 72, member: 'Sam', initials: 'SC', time: '9:10 AM' },
-  { id: 'demo-2', category: 'Coffee', note: 'Two lattes', amount: 14, member: 'Jordan', initials: 'JC', time: '10:35 AM' },
-  { id: 'demo-3', category: 'Transport', note: 'Train pass', amount: 56, member: 'Sam', initials: 'SC', time: '12:14 PM' },
-];
 
 @Injectable()
 export class CouplesService {
@@ -24,50 +19,8 @@ export class CouplesService {
     @InjectRepository(HouseholdMember) private readonly memberRepo: Repository<HouseholdMember>,
     @InjectRepository(HouseholdInvite) private readonly inviteRepo: Repository<HouseholdInvite>,
     @InjectRepository(HouseholdEntry) private readonly entryRepo: Repository<HouseholdEntry>,
+    @Optional() @InjectRepository(BudgetCategory) private readonly budgetRepo?: Repository<BudgetCategory>,
   ) {}
-
-  demoSummary() {
-    const totalSpent = DEMO_ENTRIES.reduce((sum, entry) => sum + entry.amount, 0);
-    return {
-      household: { id: 'demo-household', name: "Sam & Jordan's household", dailyBudget: DEMO_DAILY_BUDGET, mergeStrategy: 'combined', settings: DEFAULT_SETTINGS },
-      members: [
-        { id: 'demo-sam', name: 'Sam Chen', initials: 'SC', role: 'owner', spentToday: 97, status: 'active' },
-        { id: 'demo-jordan', name: 'Jordan Carter', initials: 'JC', role: 'partner', spentToday: 45, status: 'active' },
-      ],
-      entries: DEMO_ENTRIES,
-      safeToSpend: Math.max(0, DEMO_DAILY_BUDGET - totalSpent),
-      totalSpent,
-      healthScore: 86,
-      turnPerson: 'Jordan',
-      inviteLink: 'https://monivo.ai/join/hh_demo_invite',
-    };
-  }
-
-  demoInvite(dto: CreateInviteDto) {
-    return {
-      email: dto.email.toLowerCase(),
-      name: dto.name || 'Partner',
-      token: 'hh_demo_invite',
-      inviteLink: 'https://monivo.ai/join/hh_demo_invite',
-      expiresAt: this.daysFromNow(7),
-      status: 'pending',
-    };
-  }
-
-  demoEntry(dto: HouseholdEntryDto) {
-    const summary = this.demoSummary();
-    const entry = {
-      id: `demo-${Date.now()}`,
-      category: dto.category,
-      note: dto.note || '',
-      amount: dto.amount,
-      member: 'Sam',
-      initials: 'SC',
-      time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-    };
-    const totalSpent = summary.totalSpent + dto.amount;
-    return { entry, totalSpent, safeToSpend: Math.max(0, DEMO_DAILY_BUDGET - totalSpent), dailyBudget: DEMO_DAILY_BUDGET };
-  }
 
   async create(user: User, dto: CreateHouseholdDto) {
     const existingMembership = await this.memberRepo.findOne({ where: { userId: user.id, status: 'active' } });
@@ -77,7 +30,7 @@ export class CouplesService {
     const household = await this.householdRepo.save(this.householdRepo.create({
       name: dto.name || `${ownerName}'s household`,
       ownerUserId: user.id,
-      dailyBudget: dto.dailyBudget ?? DEMO_DAILY_BUDGET,
+      dailyBudget: dto.dailyBudget ?? await this.dailyBudgetFor([user.id]),
       mergeStrategy: 'combined',
       status: 'active',
       settings: DEFAULT_SETTINGS,
@@ -136,7 +89,7 @@ export class CouplesService {
       spentToday: 0,
       joinedAt: null,
     }));
-    return { ...invite, inviteLink: `https://monivo.ai/join/${invite.token}` };
+    return { ...invite, inviteLink: `/couples.html?invite=${encodeURIComponent(invite.token)}` };
   }
 
   async accept(user: User, dto: AcceptInviteDto) {
@@ -179,15 +132,23 @@ export class CouplesService {
         joinedAt: new Date(),
       }));
     }
+    household.dailyBudget = await this.dailyBudgetFor([household.ownerUserId, user.id]);
+    household.mergeStrategy = 'combined';
+    await this.householdRepo.save(household);
     return this.summary(user.id, invite.householdId);
   }
 
   async merge(userId: string, householdId: string, dto: MergeBudgetDto) {
     const household = await this.assertMember(userId, householdId);
+    const activeMembers = await this.memberRepo.find({ where: { householdId, status: 'active' } });
+    const partner = activeMembers.find((member) => member.role === 'partner' && member.userId);
     household.mergeStrategy = dto.strategy;
-    if (dto.strategy === 'owner') household.dailyBudget = 210;
-    if (dto.strategy === 'partner') household.dailyBudget = 250;
-    if (dto.strategy === 'combined') household.dailyBudget = 230;
+    if (dto.strategy === 'owner') household.dailyBudget = await this.dailyBudgetFor([household.ownerUserId]);
+    if (dto.strategy === 'partner') {
+      if (!partner?.userId) throw new BadRequestException('Your partner must join before their budget can be selected.');
+      household.dailyBudget = await this.dailyBudgetFor([partner.userId]);
+    }
+    if (dto.strategy === 'combined') household.dailyBudget = await this.dailyBudgetFor(activeMembers.flatMap((member) => member.userId ? [member.userId] : []));
     await this.householdRepo.save(household);
     return this.summary(userId, householdId);
   }
@@ -200,14 +161,19 @@ export class CouplesService {
     ]);
     const totalSpent = entries.reduce((sum, entry) => sum + Number(entry.amount), 0);
     const activeMemberCount = members.filter((member) => member.status === 'active').length;
+    const memberSpent = new Map<string, number>();
+    entries.forEach((entry) => memberSpent.set(entry.memberId, (memberSpent.get(entry.memberId) || 0) + Number(entry.amount)));
+    const membersWithTodaySpend = members.map((member) => ({ ...member, spentToday: memberSpent.get(member.id) || 0 }));
+    const memberNames = new Map(members.map((member) => [member.id, member]));
     return {
       household,
-      members,
-      entries,
+      members: membersWithTodaySpend,
+      entries: entries.map((entry) => ({ ...entry, member: memberNames.get(entry.memberId) ?? null })),
       totalSpent,
       safeToSpend: Math.max(0, Number(household.dailyBudget) - totalSpent),
-      healthScore: this.healthScore(Number(household.dailyBudget), totalSpent, activeMemberCount),
-      turnPerson: members.find((member) => member.role === 'partner' && member.status === 'active')?.name?.split(' ')[0] || 'Partner',
+      healthScore: Number(household.dailyBudget) > 0 ? this.healthScore(Number(household.dailyBudget), totalSpent, activeMemberCount) : null,
+      turnMemberId: household.settings?.turnMemberId ?? null,
+      turnPerson: (members.find((member) => member.id === household.settings?.turnMemberId) || members.find((member) => member.role === 'partner' && member.status === 'active') || members[0])?.name?.split(' ')[0] || 'Partner',
     };
   }
 
@@ -235,6 +201,10 @@ export class CouplesService {
 
   async updateSettings(userId: string, householdId: string, dto: HouseholdSettingsDto) {
     const household = await this.assertMember(userId, householdId);
+    if (dto.turnMemberId) {
+      const selectedMember = await this.memberRepo.findOne({ where: { id: dto.turnMemberId, householdId, status: 'active' } });
+      if (!selectedMember) throw new BadRequestException('Choose an active household member.');
+    }
     household.settings = { ...(household.settings ?? DEFAULT_SETTINGS), ...dto };
     await this.householdRepo.save(household);
     return this.summary(userId, householdId);
@@ -247,7 +217,7 @@ export class CouplesService {
       member.status = 'left';
       await this.memberRepo.save(member);
     }
-    return { status: 'left', message: 'Household copied to personal history. Shared data retained read-only.' };
+    return { status: 'left', message: 'You left the household. Your personal account remains available; shared data remains with the household.' };
   }
 
   async removeMember(userId: string, householdId: string, memberId: string) {
@@ -294,5 +264,13 @@ export class CouplesService {
     const usage = totalSpent / Math.max(1, dailyBudget);
     const score = 100 - Math.max(0, usage - 0.55) * 70 + Math.min(memberCount, 2) * 3;
     return Math.max(40, Math.min(99, Math.round(score)));
+  }
+
+  private async dailyBudgetFor(userIds: string[]): Promise<number> {
+    if (!userIds.length || !this.budgetRepo) return 0;
+    const categories = await this.budgetRepo.find({ where: { userId: In(userIds), groupType: 'variable' } });
+    const monthlyVariableBudget = categories.reduce((sum, category) => sum + Number(category.amount || 0), 0);
+    const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+    return Number((monthlyVariableBudget / daysInMonth).toFixed(2));
   }
 }

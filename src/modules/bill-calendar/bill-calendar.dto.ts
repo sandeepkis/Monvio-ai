@@ -138,3 +138,28 @@ export class UpdateBillDto {
   @IsBoolean()
   paid?: boolean;
 }
+
+export class BillNotificationPreferencesDto {
+  @IsInt()
+  @Min(1)
+  @Max(7)
+  reminderDays!: number;
+
+  @IsBoolean()
+  dangerZone!: boolean;
+
+  @IsBoolean()
+  upcomingBill!: boolean;
+
+  @IsBoolean()
+  paymentConfirmed!: boolean;
+
+  @IsBoolean()
+  monthlySummary!: boolean;
+
+  @IsBoolean()
+  safeToSpend!: boolean;
+
+  @IsBoolean()
+  quietHours!: boolean;
+}

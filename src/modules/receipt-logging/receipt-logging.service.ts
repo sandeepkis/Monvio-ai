@@ -3,16 +3,6 @@ import { EntriesService } from '../entries/entries.service';
 import { Entry } from '../entries/entry.entity';
 import { CommitReceiptDto, ReceiptPreviewDto } from './receipt-logging.dto';
 
-const DEMO_ITEMS = [
-  { id: 1, name: 'Organic Avocados x2', price: 5.98, cat: 'groceries', checked: true },
-  { id: 2, name: 'Greek Yogurt 32oz', price: 7.49, cat: 'groceries', checked: true },
-  { id: 3, name: 'Sourdough Bread', price: 6.99, cat: 'groceries', checked: true },
-  { id: 4, name: 'Sparkling Water 12pk', price: 12.99, cat: 'groceries', checked: true },
-  { id: 5, name: 'Chicken Breast 1.2lb', price: 11.64, cat: 'groceries', checked: true },
-  { id: 6, name: 'Baby Spinach 5oz', price: 4.99, cat: 'groceries', checked: true },
-  { id: 7, name: 'Almond Butter 16oz', price: 10.99, cat: 'groceries', checked: true },
-];
-
 export type UploadedReceiptImage = {
   originalname?: string;
   mimetype: string;
@@ -25,19 +15,19 @@ export class ReceiptLoggingService {
   constructor(private readonly entriesService: EntriesService) {}
 
   preview(dto: ReceiptPreviewDto) {
-    const merchant = dto.merchant?.trim() || this.detectMerchant(dto.rawText) || 'Whole Foods Market';
-    const items = dto.rawText ? this.parseRawText(dto.rawText) : DEMO_ITEMS;
+    const merchant = dto.merchant?.trim() || this.detectMerchant(dto.rawText) || 'Merchant not detected';
+    const items = dto.rawText ? this.parseRawText(dto.rawText) : [];
     const total = items.reduce((sum, item) => sum + item.price, 0);
     return {
       merchant,
       items,
       total,
-      confidence: this.confidence(items.length, total),
+      confidence: items.length ? this.confidence(items.length, total) : 0,
       steps: [
-        { key: 'detect', status: 'done', message: 'Receipt found with usable alignment' },
-        { key: 'extract', status: 'done', message: `${Math.max(180, dto.rawText?.length ?? 247)} characters extracted` },
-        { key: 'parse', status: 'done', message: `${items.length} line items parsed` },
-        { key: 'categorise', status: 'done', message: `${items.length} items categorised` },
+        { key: 'detect', status: dto.rawText ? 'done' : 'blocked', message: dto.rawText ? 'Receipt text received' : 'OCR service is not configured' },
+        { key: 'extract', status: dto.rawText ? 'done' : 'blocked', message: dto.rawText ? `${dto.rawText.length} characters supplied` : 'No receipt text was extracted' },
+        { key: 'parse', status: items.length ? 'done' : 'pending', message: items.length ? `${items.length} line items parsed` : 'No line items available' },
+        { key: 'categorise', status: items.length ? 'done' : 'pending', message: items.length ? `${items.length} items categorised` : 'Nothing to categorise yet' },
         { key: 'delete', status: 'done', message: 'Image removed from memory' },
       ],
     };
@@ -55,15 +45,15 @@ export class ReceiptLoggingService {
         size: image?.size,
         retained: false,
       },
-      ocrEngine: dto.rawText ? 'client-supplied-text' : 'fallback-parser',
+      ocrEngine: dto.rawText ? 'client-supplied-text' : 'not-configured',
       message: dto.rawText
         ? 'Receipt image processed. Uploaded image deleted after parsing.'
-        : 'Receipt image accepted. OCR provider is not configured, so demo line items were returned and the uploaded image was deleted.',
+        : 'Receipt image accepted and deleted, but OCR is not configured. No line items were invented; enter receipt text or add entries manually.',
       steps: [
         { key: 'detect', status: 'done', message: 'Receipt image uploaded and validated' },
-        { key: 'extract', status: 'done', message: dto.rawText ? `${dto.rawText.length} characters supplied` : 'OCR provider not configured; using demo extraction' },
-        { key: 'parse', status: 'done', message: `${preview.items.length} line items parsed` },
-        { key: 'categorise', status: 'done', message: `${preview.items.length} items categorised` },
+        { key: 'extract', status: dto.rawText ? 'done' : 'blocked', message: dto.rawText ? `${dto.rawText.length} characters supplied` : 'OCR provider not configured' },
+        { key: 'parse', status: preview.items.length ? 'done' : 'pending', message: preview.items.length ? `${preview.items.length} line items parsed` : 'No line items available' },
+        { key: 'categorise', status: preview.items.length ? 'done' : 'pending', message: preview.items.length ? `${preview.items.length} items categorised` : 'Nothing to categorise yet' },
         { key: 'delete', status: 'done', message: 'Image removed from memory' },
       ],
     };
@@ -121,7 +111,7 @@ export class ReceiptLoggingService {
         return { id: index + 1, name, price, cat: this.categoryFor(name), checked: true };
       })
       .filter((item): item is { id: number; name: string; price: number; cat: string; checked: boolean } => Boolean(item));
-    return items.length ? items : DEMO_ITEMS;
+    return items;
   }
 
   private isReceiptSummaryLine(name: string) {

@@ -1997,30 +1997,28 @@
       <button class="top-back" onclick="openDashboardTab('today')">Dashboard</button>
       <div class="top-logo">MONIVO <span>✦</span></div>
       <div class="top-right">
-        <span
-          style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500">$88
-          today</span>
+        <span id="today-spent" style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500">Loading…</span>
         <div class="av">SC</div>
       </div>
     </div>
 
     <div class="scroll-area">
       <div class="log-header">
-        <div class="log-date">Thursday, April 3</div>
+        <div class="log-date" id="log-date"></div>
         <div class="log-sub">How do you want to log?</div>
       </div>
 
       <!-- Daily available -->
       <div class="daily-pill">
         <div class="dp-dot"></div>
-        <div class="dp-amount">$88.00</div>
+        <div class="dp-amount" id="safe-to-spend">—</div>
         <div class="dp-label">safe to spend today</div>
-        <div style="margin-left:auto;font-size:11px;color:var(--ink4)">$142 spent</div>
+        <div id="spent-today" style="margin-left:auto;font-size:11px;color:var(--ink4)">Loading…</div>
       </div>
 
       <!-- Two method cards -->
       <div class="method-row">
-        <div class="method-card featured" onclick="goToCamera()">
+      <div class="method-card featured" onclick="triggerFileUpload()">
           <span class="mc-icon">📷</span>
           <div class="mc-title">Scan receipt</div>
           <div class="mc-desc">Point camera at receipt — items logged automatically</div>
@@ -2062,46 +2060,12 @@
         </div>
       </div>
 
-      <!-- Recent entries (with some OCR-tagged ones) -->
+      <!-- Recent entries loaded from the signed-in account -->
       <div class="recent-head">
         <span class="recent-lbl">Today's entries</span>
-        <span style="font-size:11px;color:var(--ink3)">3 entries</span>
+        <span id="today-entry-count" style="font-size:11px;color:var(--ink3)">Loading…</span>
       </div>
-      <div>
-        <div class="e-row">
-          <div class="e-thumb">🧾</div>
-          <div class="e-info">
-            <div class="e-cat">Whole Foods Market</div>
-            <div class="e-note">4 items · Receipt scan</div>
-            <div class="e-ocr-tag">OCR ✓</div>
-          </div>
-          <div class="e-right">
-            <div class="e-amt">$67.40</div>
-            <div class="e-time">11:22 AM</div>
-          </div>
-        </div>
-        <div class="e-row">
-          <div class="e-thumb">☕</div>
-          <div class="e-info">
-            <div class="e-cat">Coffee</div>
-          </div>
-          <div class="e-right">
-            <div class="e-amt">$6.50</div>
-            <div class="e-time">8:14 AM</div>
-          </div>
-        </div>
-        <div class="e-row">
-          <div class="e-thumb">🚇</div>
-          <div class="e-info">
-            <div class="e-cat">Transport</div>
-            <div class="e-note">Metro card</div>
-          </div>
-          <div class="e-right">
-            <div class="e-amt">$22.00</div>
-            <div class="e-time">8:42 AM</div>
-          </div>
-        </div>
-      </div>
+      <div id="today-entry-list"><div class="e-row">Loading account entries…</div></div>
     </div>
 
     <nav class="app-nav">
@@ -2195,34 +2159,7 @@
   <div class="screen camera-screen" id="scr-camera">
     <div class="camera-bg"></div>
 
-    <!-- Simulated receipt in frame -->
-    <div class="receipt-preview blurred" id="receipt-in-frame">
-      <div class="rp-header">
-        <div class="rp-store">WHOLE FOODS MARKET</div>
-        <div class="rp-addr">850 Columbus Ave, New York, NY</div>
-      </div>
-      <div style="margin-bottom:4px">
-        <div class="rp-item"><span class="rp-item-name">Organic Avocados ×2</span><span
-            class="rp-item-price">$5.98</span></div>
-        <div class="rp-item"><span class="rp-item-name">Greek Yogurt 32oz</span><span class="rp-item-price">$7.49</span>
-        </div>
-        <div class="rp-item"><span class="rp-item-name">Sourdough Bread</span><span class="rp-item-price">$6.99</span>
-        </div>
-        <div class="rp-item"><span class="rp-item-name">Sparkling Water 12pk</span><span
-            class="rp-item-price">$12.99</span></div>
-        <div class="rp-item"><span class="rp-item-name">Chicken Breast 1.2lb</span><span
-            class="rp-item-price">$11.64</span></div>
-        <div class="rp-item"><span class="rp-item-name">Baby Spinach 5oz</span><span class="rp-item-price">$4.99</span>
-        </div>
-        <div class="rp-item"><span class="rp-item-name">Almond Butter 16oz</span><span
-            class="rp-item-price">$10.99</span></div>
-      </div>
-      <hr class="rp-divider">
-      <div class="rp-tax-row"><span>Subtotal</span><span>$60.07</span></div>
-      <div class="rp-tax-row"><span>Tax (8.875%)</span><span>$5.33</span></div>
-      <div class="rp-total-row"><span>TOTAL</span><span>$65.40</span></div>
-      <div class="rp-footer">Thank you for shopping at Whole Foods Market<br>Cashier: Sarah Register: 04 12:17 PM</div>
-    </div>
+    <div class="receipt-preview" id="receipt-in-frame" style="display:flex;align-items:center;justify-content:center;color:var(--ink2)">Upload a receipt image to begin</div>
 
     <!-- Viewfinder corners -->
     <div class="vf-overlay" id="vf-overlay">
@@ -2285,12 +2222,12 @@
       <div class="proc-title">Reading receipt…</div>
     </div>
 
-    <!-- Frozen receipt with scan overlay -->
+    <!-- Receipt image upload status -->
     <div class="proc-receipt-wrap">
       <div class="proc-receipt-img" id="proc-receipt-img">
-        <!-- Frozen receipt same as camera -->
-        <div
-          style="background:linear-gradient(160deg,#f9f8f2,#f0ede2);padding:14px;border-radius:4px;position:relative;overflow:hidden">
+        <div id="scan-file-name" style="background:var(--bg2);padding:28px 16px;border-radius:8px;text-align:center;color:var(--ink2)">Validating selected receipt…</div>
+        <div style="display:none">
+          <!-- Retired static sample receipt -->
           <div class="rp-header" style="margin-bottom:8px">
             <div class="rp-store">WHOLE FOODS MARKET</div>
             <div class="rp-addr">850 Columbus Ave, New York, NY</div>
@@ -2369,8 +2306,7 @@
     <!-- Privacy note -->
     <div class="privacy-bar">
       <div style="font-size:16px;flex-shrink:0">🔒</div>
-      <div><strong>Your photo is never stored.</strong> The image is deleted from memory immediately after OCR
-        completes. MONIVO never retains receipt photos or sends them to third-party servers.</div>
+      <div><strong>Receipt privacy.</strong> Uploaded images are processed for this request and are not retained by MONIVO.</div>
     </div>
   </div>
 
@@ -2395,20 +2331,20 @@
           <div class="mh-row">
             <div class="mh-icon">🛒</div>
             <div class="mh-body">
-              <div class="mh-name">Whole Foods Market</div>
-              <div class="mh-meta">Thursday Apr 3 · 12:17 PM · 7 items</div>
+          <div class="mh-name" id="receipt-merchant">Receipt</div>
+          <div class="mh-meta" id="receipt-meta">Review detected items before saving</div>
             </div>
             <div>
-              <div class="mh-total" id="review-total">$65.40</div>
+          <div class="mh-total" id="review-total">$0.00</div>
               <div class="mh-total-lbl">Total detected</div>
             </div>
           </div>
-          <div class="conf-badge high">
+          <div class="conf-badge high" id="receipt-confidence" style="display:none">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            97% confidence · High accuracy
+            <span id="receipt-confidence-label"></span>
           </div>
         </div>
 
@@ -2430,11 +2366,11 @@
     <!-- Summary bar -->
     <div class="summary-bar">
       <div>
-        <div class="sum-left" id="sum-count">7 of 7 items selected</div>
+        <div class="sum-left" id="sum-count">0 items selected</div>
         <div style="font-size:10px;color:var(--ink3);margin-top:2px">Tap any item to edit or deselect</div>
       </div>
       <div style="text-align:right">
-        <div class="sum-right"><span class="sum-currency">$</span><span id="sum-total">65.40</span></div>
+        <div class="sum-right"><span class="sum-currency">$</span><span id="sum-total">0.00</span></div>
       </div>
     </div>
 
@@ -2457,7 +2393,7 @@
       <div class="success-check">✓</div>
     </div>
     <div class="success-h">Receipt logged!</div>
-    <div class="success-sub" id="success-sub">7 items from Whole Foods Market added to today's spending.</div>
+    <div class="success-sub" id="success-sub">Your receipt entries will appear here after they are saved.</div>
 
     <div class="success-logged-list" id="success-list">
       <!-- injected by JS -->
@@ -2470,15 +2406,7 @@
 
   <script>
     // ─── State ────────────────────────────────────────────────────────────────
-    let ITEMS = [
-      { id: 1, name: 'Organic Avocados ×2', price: 5.98, cat: 'groceries', checked: true },
-      { id: 2, name: 'Greek Yogurt 32oz', price: 7.49, cat: 'groceries', checked: true },
-      { id: 3, name: 'Sourdough Bread', price: 6.99, cat: 'groceries', checked: true },
-      { id: 4, name: 'Sparkling Water 12pk', price: 12.99, cat: 'groceries', checked: true },
-      { id: 5, name: 'Chicken Breast 1.2lb', price: 11.64, cat: 'groceries', checked: true },
-      { id: 6, name: 'Baby Spinach 5oz', price: 4.99, cat: 'groceries', checked: true },
-      { id: 7, name: 'Almond Butter 16oz', price: 10.99, cat: 'groceries', checked: true },
-    ];
+    let ITEMS = [];
     const CATS = ['groceries', 'dining', 'coffee', 'health', 'household', 'personal', 'shopping', 'other'];
     const CAT_COLORS = { groceries: '#C9A84C', dining: '#E09040', coffee: '#C9A84C', health: '#2DC98A', household: '#E09040', personal: '#5B8DEF', shopping: '#5B8DEF', other: '#6E6B64' };
 
@@ -2499,6 +2427,29 @@
       if (!res.ok) throw new Error(await apiErrorMessage(res, 'Receipt API failed'));
       const json = await res.json();
       return json.data ?? json;
+    }
+
+    async function loadTodayEntries() {
+      const list = document.getElementById('today-entry-list');
+      const count = document.getElementById('today-entry-count');
+      try {
+        const res = await fetch('/api/v1/entries/today', { credentials: 'include' });
+        if (!res.ok) throw new Error(await apiErrorMessage(res, 'Could not load entries'));
+        const json = await res.json();
+        const entries = json.data ?? json;
+        const rows = Array.isArray(entries) ? entries : (entries.items || entries.entries || []);
+        count.textContent = `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`;
+        const spent = rows.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+        document.getElementById('spent-today').textContent = `$${spent.toFixed(2)} spent`;
+        document.getElementById('today-spent').textContent = `$${spent.toFixed(2)} today`;
+        document.getElementById('log-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+        list.innerHTML = rows.length ? rows.map(entry => `<div class="e-row"><div class="e-thumb">🧾</div><div class="e-info"><div class="e-cat">${escapeHtml(entry.category || 'Expense')}</div>${entry.note ? `<div class="e-note">${escapeHtml(entry.note)}</div>` : ''}</div><div class="e-right"><div class="e-amt">$${Number(entry.amount || 0).toFixed(2)}</div><div class="e-time">${entry.entryTs ? new Date(entry.entryTs).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : ''}</div></div></div>`).join('') : '<div class="e-row">No entries logged today yet.</div>';
+      } catch (error) {
+        count.textContent = 'Unavailable';
+        document.getElementById('spent-today').textContent = 'Unavailable';
+        document.getElementById('today-spent').textContent = 'Unavailable';
+        list.textContent = error.message || 'Sign in to view your entries.';
+      }
     }
 
     async function receiptUploadApi(path, file, fields = {}) {
@@ -2605,6 +2556,11 @@
       if (ocrRunning) return;
       if (camMode === 'manual') {
         goToManual();
+        return;
+      }
+      if (!selectedReceiptFile) {
+        showOcrError('Choose a receipt image to upload. Camera capture is not available in this view.');
+        triggerFileUpload();
         return;
       }
       const shutter = document.getElementById('shutter-btn');
@@ -2721,8 +2677,8 @@
       ocrRunning = true;
       goTo('scr-processing');
       const previewPromise = file
-        ? receiptUploadApi('preview/upload', file, { merchant: 'Receipt Upload' }).catch(() => null)
-        : receiptApi('preview', { merchant: 'Whole Foods Market' }).catch(() => null);
+        ? receiptUploadApi('preview/upload', file, { merchant: 'Receipt Upload' })
+        : Promise.reject(new Error('No receipt image was selected. Upload a receipt image to scan it.'));
 
       // Reset all steps
       ['detect', 'extract', 'parse', 'categorise', 'delete'].forEach(s => {
@@ -2730,61 +2686,31 @@
       });
       const confFill = document.getElementById('conf-fill');
       const confPct = document.getElementById('conf-pct');
+      document.getElementById('scan-file-name').textContent = file?.name || 'Receipt image required';
       confFill.style.width = '0%';
       confPct.textContent = '0%';
 
-      // Animate scan line on frozen receipt
-      const scanLine = document.getElementById('proc-scan-line');
-      let linePos = 5;
-      const lineAnim = setInterval(() => {
-        linePos += 2.5;
-        scanLine.style.top = linePos + '%';
-        if (linePos > 95) linePos = 5;
-      }, 80);
-
-      // Step sequence
-      const seq = [
-        { step: 'detect', delay: 300, dur: 700, subDone: 'Receipt found · Good lighting · Straight alignment' },
-        { step: 'extract', delay: 1100, dur: 900, subDone: '247 characters extracted · 0 low-confidence regions' },
-        { step: 'parse', delay: 2100, dur: 1000, subDone: '7 line items · Merchant: Whole Foods Market · Total: $65.40' },
-        { step: 'categorise', delay: 3200, dur: 700, subDone: '7 × Groceries · 97% average confidence' },
-        { step: 'delete', delay: 4000, dur: 500, subDone: 'Image removed from memory ✓' },
-      ];
-
-      seq.forEach(({ step, delay, dur, subDone }) => {
-        setTimeout(() => setStep(step, 'running', null, null), delay);
-        setTimeout(() => {
-          setStep(step, 'done', null, subDone);
-          // update confidence bar
-          const vals = { detect: 30, extract: 60, parse: 80, categorise: 95, delete: 97 };
-          animateConf(vals[step]);
-        }, delay + dur);
-      });
-
-      // After all done → go to review
-      setTimeout(() => {
-        clearInterval(lineAnim);
+      previewPromise.then(result => {
         ocrRunning = false;
-        previewPromise.then(result => {
-          if (result?.items?.length) {
-            receiptPreview = result;
-            ITEMS = result.items.map((item, index) => ({
-              id: item.id || index + 1,
-              name: item.name,
-              price: Number(item.price),
-              cat: item.cat || 'groceries',
-              checked: item.checked !== false,
-            }));
-          }
-          if (result?.confidence) {
-            document.getElementById('conf-fill').style.width = result.confidence + '%';
-            document.getElementById('conf-pct').textContent = result.confidence + '%';
-          }
-          renderItems();
-          goTo('scr-review');
-          updateSummary();
-        });
-      }, 5200);
+        receiptPreview = result;
+        ITEMS = (result.items || []).map((item, index) => ({ id: item.id || index + 1, name: item.name, price: Number(item.price), cat: item.cat || 'groceries', checked: item.checked !== false }));
+        document.getElementById('receipt-merchant').textContent = result.merchant || 'Receipt';
+        document.getElementById('receipt-meta').textContent = `${ITEMS.length} item${ITEMS.length === 1 ? '' : 's'} detected`;
+        (result.steps || []).forEach(step => setStep(step.key, step.status === 'blocked' ? 'error' : step.status, null, step.message));
+        if (result.confidence) animateConf(result.confidence);
+        if (!ITEMS.length) {
+          showOcrError(result.message || 'Receipt text could not be extracted. OCR is not configured; add receipt text manually or use manual entry.');
+          goTo('scr-log');
+          return;
+        }
+        renderItems();
+        goTo('scr-review');
+        updateSummary();
+      }).catch(error => {
+        ocrRunning = false;
+        goTo('scr-camera');
+        showOcrError(error.message || 'Receipt scan failed. Please try again or enter the expense manually.');
+      });
     }
 
     function setStep(name, state, title, sub) {
@@ -2887,7 +2813,7 @@
       let committed = null;
       try {
         committed = await receiptApi('commit', {
-          merchant: receiptPreview?.merchant || 'Whole Foods Market',
+          merchant: receiptPreview?.merchant || 'Receipt',
           note: document.getElementById('receipt-note')?.value || '',
           items: ITEMS.map(item => ({ name: item.name, price: item.price, cat: item.cat, checked: item.checked })),
         });
@@ -2908,16 +2834,18 @@
     </div>
   `).join('') + `
     <div class="sl-total-row">
-      <span class="sl-total-lbl">${checked.length} items · Whole Foods Market</span>
+      <span class="sl-total-lbl">${checked.length} items · ${escapeHtml(receiptPreview?.merchant || 'Receipt')}</span>
       <span class="sl-total-val">$${total.toFixed(2)}</span>
     </div>
   `;
 
       document.getElementById('success-sub').textContent = committed?.message ||
-        `${checked.length} item${checked.length === 1 ? '' : 's'} from Whole Foods Market added to today's spending. Image deleted.`;
+        `${checked.length} item${checked.length === 1 ? '' : 's'} from ${receiptPreview?.merchant || 'Receipt'} added to today's spending.`;
 
       goTo('scr-success');
     }
+
+    loadTodayEntries();
   </script>
 <script src="/navigation.js"></script>
 </body>

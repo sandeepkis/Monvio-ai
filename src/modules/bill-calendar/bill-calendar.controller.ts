@@ -5,7 +5,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { User } from '../users/user.entity';
-import { BillCalendarDto, CreateBillDto, UpdateBillDto } from './bill-calendar.dto';
+import { BillCalendarDto, BillNotificationPreferencesDto, CreateBillDto, UpdateBillDto } from './bill-calendar.dto';
 import { BillCalendarService } from './bill-calendar.service';
 
 @ApiTags('bill-calendar')
@@ -26,6 +26,22 @@ export class BillCalendarController {
   @ApiOperation({ summary: 'Get saved recurring bills for the current user' })
   findBills(@CurrentUser() user: User) {
     return this.billCalendarService.findBills(user.id);
+  }
+
+  @Get('notification-preferences')
+  @ApiBearerAuth()
+  @RequireFeature('bill_calendar')
+  @ApiOperation({ summary: 'Get saved bill notification preferences' })
+  getNotificationPreferences(@CurrentUser() user: User) {
+    return this.billCalendarService.getNotificationPreferences(user.id);
+  }
+
+  @Patch('notification-preferences')
+  @ApiBearerAuth()
+  @RequireFeature('bill_calendar')
+  @ApiOperation({ summary: 'Update bill notification preferences' })
+  updateNotificationPreferences(@CurrentUser() user: User, @Body() dto: BillNotificationPreferencesDto) {
+    return this.billCalendarService.updateNotificationPreferences(user.id, dto);
   }
 
   @Post('bills')

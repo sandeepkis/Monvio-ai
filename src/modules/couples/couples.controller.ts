@@ -1,8 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
 import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { User } from '../users/user.entity';
 import { AcceptInviteDto, CreateHouseholdDto, CreateInviteDto, HouseholdEntryDto, HouseholdSettingsDto, MergeBudgetDto } from './couples.dto';
@@ -12,29 +10,6 @@ import { CouplesService } from './couples.service';
 @Controller('couples')
 export class CouplesController {
   constructor(private readonly couplesService: CouplesService) {}
-
-  @Public()
-  @Get('demo')
-  @ApiOperation({ summary: 'Public dynamic household demo summary' })
-  demo() {
-    return this.couplesService.demoSummary();
-  }
-
-  @Public()
-  @Post('demo/invite')
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Public demo invite flow without persistence' })
-  demoInvite(@Body() dto: CreateInviteDto) {
-    return this.couplesService.demoInvite(dto);
-  }
-
-  @Public()
-  @Post('demo/entry')
-  @Throttle({ default: { limit: 60, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Public demo household entry calculation' })
-  demoEntry(@Body() dto: HouseholdEntryDto) {
-    return this.couplesService.demoEntry(dto);
-  }
 
   @Post()
   @ApiBearerAuth()

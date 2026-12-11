@@ -206,6 +206,7 @@ body::before{content:'';position:fixed;inset:0;
 .e-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:2px}
 .e-time{font-size:10px;color:var(--ink3)}
 .e-who{font-size:9px;font-weight:600;padding:2px 6px;border-radius:99px}
+.empty-household-state{padding:24px 16px;text-align:center;border:1px dashed var(--border2);border-radius:var(--r);font-size:13px;line-height:1.5;color:var(--ink3)}
 .e-who-you{background:var(--gold-bg);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
 .e-who-partner{background:var(--teal-bg);color:var(--teal);border:1px solid rgba(45,201,138,.2)}
 .e-row-new{animation:slideRight .28s ease}
@@ -288,16 +289,6 @@ body::before{content:'';position:fixed;inset:0;
   </div>
 </div>
 
-<!-- ─── Demo step nav ─── -->
-<div class="demo-nav" id="demo-nav">
-  <button class="demo-step active" onclick="goStep(0)">1. Setup</button>
-  <button class="demo-step"        onclick="goStep(1)">2. Send invite</button>
-  <button class="demo-step"        onclick="goStep(2)">3. Partner accepts</button>
-  <button class="demo-step"        onclick="goStep(3)">4. Merge budgets</button>
-  <button class="demo-step"        onclick="goStep(4)">5. Household live</button>
-  <button class="demo-step"        onclick="goStep(5)">6. Settings</button>
-</div>
-
 <!-- ═══════════════════════════════════════════════════════════════════════
      STEP 0 — SETUP SCREEN
 ════════════════════════════════════════════════════════════════════════ -->
@@ -340,10 +331,6 @@ body::before{content:'';position:fixed;inset:0;
   <button class="btn btn-primary" onclick="goStep(1)" style="margin-bottom:10px">
     Invite my partner &rarr;
   </button>
-  <button class="btn btn-ghost" onclick="goStep(4)">
-    Preview household view
-  </button>
-
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -356,18 +343,18 @@ body::before{content:'';position:fixed;inset:0;
     <div style="margin-bottom:24px">
       <div class="section-label">Invite your partner</div>
       <div style="font-family:var(--fd);font-size:26px;color:var(--ink);margin-bottom:6px;line-height:1.2">Enter their email<br>address</div>
-      <div style="font-size:13px;color:var(--ink3)">They'll receive a link to join your household. The invite expires in 7 days.</div>
+      <div style="font-size:13px;color:var(--ink3)">Create a private invite link to share with your partner. It expires in 7 days.</div>
     </div>
     <div class="field">
       <label>Partner's email</label>
-      <input type="email" id="partner-email" placeholder="partner@example.com" value="jordan@example.com">
+      <input type="email" id="partner-email" placeholder="partner@example.com" autocomplete="email" required>
     </div>
     <div style="background:var(--bg3);border-radius:var(--r);padding:13px 15px;margin-bottom:20px;font-size:12px;color:var(--ink3);line-height:1.6">
       <strong style="color:var(--ink2);display:block;margin-bottom:4px">What your partner will see in the invite email</strong>
-      Sam Chen is inviting you to a shared MONIVO household. You'll share a combined budget and daily spending view. Your individual income details stay private.
+      <span id="invite-copy-name">You</span> will invite your partner to a shared MONIVO household. You will share the household budget and spending entries. Personal income details remain private.
     </div>
-    <button class="btn btn-primary" id="send-invite-btn" onclick="sendInvite()">
-      Send invite
+      <button class="btn btn-primary" id="send-invite-btn" onclick="sendInvite()">
+      Create invite link
     </button>
   </div>
 
@@ -378,7 +365,7 @@ body::before{content:'';position:fixed;inset:0;
         <div class="inv-av inv-av-you">SC</div>
         <div class="inv-av inv-av-partner pending" id="partner-av-pending">?</div>
       </div>
-      <div style="font-family:var(--fd);font-size:22px;color:var(--ink);margin-bottom:6px">Invite sent!</div>
+      <div style="font-family:var(--fd);font-size:22px;color:var(--ink);margin-bottom:6px">Invite link ready</div>
       <div style="font-size:13px;color:var(--ink3);margin-bottom:20px" id="invite-sent-to">Waiting for jordan@example.com to accept</div>
 
       <div class="timer-badge" style="margin-bottom:20px">
@@ -396,9 +383,6 @@ body::before{content:'';position:fixed;inset:0;
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
           Share link
         </button>
-        <button class="btn btn-ghost" style="font-size:13px" onclick="goStep(2)">
-          Preview acceptance &rarr;
-        </button>
       </div>
     </div>
 
@@ -407,111 +391,6 @@ body::before{content:'';position:fixed;inset:0;
       <div style="font-size:13px;color:var(--ink2);line-height:1.6">Your household budget will be set up once your partner accepts. You can keep using MONIVO normally until then.</div>
     </div>
   </div>
-
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     STEP 2 — PARTNER ACCEPTS (partner's device view)
-════════════════════════════════════════════════════════════════════════ -->
-<div class="scr" id="step-2" style="padding-top:120px">
-
-  <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);font-size:11px;color:var(--teal);margin-bottom:18px;text-transform:uppercase;letter-spacing:.08em">
-    <span style="width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;display:block"></span>
-    Jordan's device
-  </div>
-
-  <div class="accept-card">
-    <div class="accept-from-av">SC</div>
-    <div class="accept-from-name">Sam Chen</div>
-    <div class="accept-from-sub">is inviting you to a shared household</div>
-
-    <div class="accept-what-list">
-      <div class="accept-what-row">
-        <span class="accept-what-dot" style="background:var(--teal)"></span>
-        You'll share a combined daily safe-to-spend number
-      </div>
-      <div class="accept-what-row">
-        <span class="accept-what-dot" style="background:var(--teal)"></span>
-        Both can log spending independently on your own devices
-      </div>
-      <div class="accept-what-row">
-        <span class="accept-what-dot" style="background:var(--teal)"></span>
-        Sam cannot see your salary or individual income
-      </div>
-      <div class="accept-what-row">
-        <span class="accept-what-dot" style="background:var(--teal)"></span>
-        You can leave the household at any time from Settings
-      </div>
-    </div>
-
-    <div style="background:var(--teal-bg);border:1px solid rgba(45,201,138,.15);border-radius:var(--r);padding:11px 14px;font-size:12px;color:var(--ink2);margin-bottom:20px;text-align:left">
-      <strong style="color:var(--teal);display:block;margin-bottom:3px">Privacy guarantee</strong>
-      Sam can only see your combined totals — never your salary, individual entries, or personal goals.
-    </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
-    <button class="btn btn-ghost" onclick="declineInvite()">Decline</button>
-    <button class="btn btn-primary" onclick="acceptInvite()">Join household</button>
-  </div>
-  <div style="text-align:center;font-size:12px;color:var(--ink3)">You can leave at any time from Settings</div>
-
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     STEP 3 — BUDGET CONFLICT RESOLUTION
-════════════════════════════════════════════════════════════════════════ -->
-<div class="scr" id="step-3" style="padding-top:120px">
-
-  <div style="margin-bottom:22px">
-    <div class="section-label">Almost there</div>
-    <div style="font-family:var(--fd);font-size:26px;color:var(--ink);margin-bottom:6px;line-height:1.2">Both of you have<br>budgets set up</div>
-    <div style="font-size:13px;color:var(--ink3);line-height:1.5">Choose which budget to use as your household starting point. The other is saved as personal history and not deleted.</div>
-  </div>
-
-  <div class="conflict-opt selected" id="conflict-a" onclick="selectConflict('a')">
-    <div class="conflict-opt-radio"></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <div class="av av-you" style="width:26px;height:26px;font-size:10px">SC</div>
-      <div style="font-size:12px;color:var(--ink3)">Sam's budget</div>
-    </div>
-    <div class="conflict-opt-title">Use Sam's budget</div>
-    <div class="conflict-opt-desc">$7,200/mo combined income &middot; $2,800 variable &middot; $1,200 savings</div>
-    <div class="conflict-budget-preview">
-      <div class="conflict-budget-row"><span>Rent</span><span style="font-family:var(--fd)">$1,850</span></div>
-      <div class="conflict-budget-row"><span>Groceries</span><span style="font-family:var(--fd)">$600</span></div>
-      <div class="conflict-budget-row"><span>Dining</span><span style="font-family:var(--fd)">$400</span></div>
-    </div>
-  </div>
-
-  <div class="conflict-opt" id="conflict-b" onclick="selectConflict('b')">
-    <div class="conflict-opt-radio"></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <div class="av av-partner" style="width:26px;height:26px;font-size:10px">JC</div>
-      <div style="font-size:12px;color:var(--ink3)">Jordan's budget</div>
-    </div>
-    <div class="conflict-opt-title">Use Jordan's budget</div>
-    <div class="conflict-opt-desc">$7,200/mo combined income &middot; $3,200 variable &middot; $900 savings</div>
-    <div class="conflict-budget-preview">
-      <div class="conflict-budget-row"><span>Rent</span><span style="font-family:var(--fd)">$1,850</span></div>
-      <div class="conflict-budget-row"><span>Groceries</span><span style="font-family:var(--fd)">$650</span></div>
-      <div class="conflict-budget-row"><span>Dining</span><span style="font-family:var(--fd)">$600</span></div>
-    </div>
-  </div>
-
-  <div class="conflict-opt" id="conflict-c" onclick="selectConflict('c')">
-    <div class="conflict-opt-radio"></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <div style="font-size:12px;color:var(--gold)">Merge both</div>
-    </div>
-    <div class="conflict-opt-title">Combine both budgets</div>
-    <div class="conflict-opt-desc">We'll average the variable amounts and keep the shared fixed costs. You can edit everything afterwards.</div>
-  </div>
-
-  <button class="btn btn-primary" style="margin-top:14px" onclick="setupHouseholdBudget()">
-    Set up household with this budget &rarr;
-  </button>
 
 </div>
 
@@ -527,8 +406,8 @@ body::before{content:'';position:fixed;inset:0;
       <div class="hb-av av-partner">JC</div>
     </div>
     <div class="hb-body">
-      <div class="hb-title">Sam &amp; Jordan's household</div>
-      <div class="hb-sub">Active &middot; Both logging today</div>
+      <div class="hb-title">Your household</div>
+      <div class="hb-sub" id="household-status">Active household</div>
     </div>
     <div class="hb-arrow">›</div>
   </div>
@@ -536,19 +415,19 @@ body::before{content:'';position:fixed;inset:0;
   <!-- Safe to spend -->
   <div class="sts-hero">
     <div class="sts-eye">Safe to spend today</div>
-    <div class="sts-amount" id="sts-amount">$88</div>
-    <div class="sts-sub" id="sts-sub">Combined household &middot; $142 spent today</div>
+    <div class="sts-amount" id="sts-amount">$0</div>
+    <div class="sts-sub" id="sts-sub">Loading household totals…</div>
     <div class="sts-members">
       <div class="sts-member">
         <div class="sts-member-av av-you">SC</div>
-        <div class="sts-member-name">Sam</div>
-        <div class="sts-member-spent" id="sam-spent">$97</div>
+        <div class="sts-member-name">You</div>
+        <div class="sts-member-spent" id="sam-spent">$0</div>
       </div>
       <div style="display:flex;align-items:center;padding-top:12px;color:var(--ink4);font-size:18px">+</div>
       <div class="sts-member">
         <div class="sts-member-av av-partner">JC</div>
-        <div class="sts-member-name">Jordan</div>
-        <div class="sts-member-spent" id="jordan-spent">$45</div>
+        <div class="sts-member-name">Partner</div>
+        <div class="sts-member-spent" id="jordan-spent">$0</div>
       </div>
     </div>
   </div>
@@ -556,11 +435,11 @@ body::before{content:'';position:fixed;inset:0;
   <!-- Progress bar -->
   <div class="prog-wrap">
     <div class="prog-track">
-      <div class="prog-fill" id="prog-fill" style="width:62%;background:var(--teal)"></div>
+      <div class="prog-fill" id="prog-fill" style="width:0%;background:var(--teal)"></div>
     </div>
     <div class="prog-meta">
       <span>Variable budget left today</span>
-      <span style="color:var(--teal)" id="prog-left">$88 left</span>
+      <span style="color:var(--teal)" id="prog-left">$0 left</span>
     </div>
   </div>
 
@@ -569,7 +448,7 @@ body::before{content:'';position:fixed;inset:0;
     <div style="font-size:22px">🍽️</div>
     <div>
       <div class="turn-label">Whose turn to pay?</div>
-      <div class="turn-name" id="turn-name">Jordan's turn</div>
+      <div class="turn-name" id="turn-name">Partner's turn</div>
     </div>
     <button class="turn-toggle" id="turn-toggle-btn">Switch</button>
   </div>
@@ -578,13 +457,13 @@ body::before{content:'';position:fixed;inset:0;
   <div class="health-row">
     <div class="health-tile">
       <div class="health-label">Household score</div>
-      <div class="health-score">76</div>
+      <div class="health-score">—</div>
       <div class="health-sub" style="color:var(--teal)">Good shape</div>
     </div>
     <div class="health-tile">
       <div class="health-label">Month forecast</div>
-      <div style="font-family:var(--fd);font-size:28px;line-height:1;margin-bottom:3px;color:var(--teal)">+$720</div>
-      <div class="health-sub">projected savings</div>
+      <div id="month-forecast" style="font-family:var(--fd);font-size:22px;line-height:1.2;margin-bottom:3px;color:var(--ink2)">—</div>
+      <div class="health-sub">Forecast unavailable</div>
     </div>
   </div>
 
@@ -595,72 +474,7 @@ body::before{content:'';position:fixed;inset:0;
   </div>
 
   <div id="entry-list">
-    <div class="e-row e-row-new">
-      <div class="e-dot dc-coffee"></div>
-      <div class="e-info"><div class="e-cat">Coffee</div></div>
-      <div class="e-right">
-        <div class="e-amt">$6.50</div>
-        <div class="e-meta">
-          <span class="e-time">8:14 AM</span>
-          <span class="e-who e-who-you">SC</span>
-        </div>
-      </div>
-    </div>
-    <div class="e-row">
-      <div class="e-dot dc-transport"></div>
-      <div class="e-info"><div class="e-cat">Transport</div><div class="e-note">Metro card top-up</div></div>
-      <div class="e-right">
-        <div class="e-amt">$22.00</div>
-        <div class="e-meta">
-          <span class="e-time">8:42 AM</span>
-          <span class="e-who e-who-partner">JC</span>
-        </div>
-      </div>
-    </div>
-    <div class="e-row">
-      <div class="e-dot dc-lunch"></div>
-      <div class="e-info"><div class="e-cat">Lunch</div></div>
-      <div class="e-right">
-        <div class="e-amt">$14.00</div>
-        <div class="e-meta">
-          <span class="e-time">12:31 PM</span>
-          <span class="e-who e-who-you">SC</span>
-        </div>
-      </div>
-    </div>
-    <div class="e-row">
-      <div class="e-dot dc-groceries"></div>
-      <div class="e-info"><div class="e-cat">Groceries</div><div class="e-note">Whole Foods</div></div>
-      <div class="e-right">
-        <div class="e-amt">$76.50</div>
-        <div class="e-meta">
-          <span class="e-time">1:08 PM</span>
-          <span class="e-who e-who-partner">JC</span>
-        </div>
-      </div>
-    </div>
-    <div class="e-row">
-      <div class="e-dot dc-coffee"></div>
-      <div class="e-info"><div class="e-cat">Coffee</div></div>
-      <div class="e-right">
-        <div class="e-amt">$5.50</div>
-        <div class="e-meta">
-          <span class="e-time">3:22 PM</span>
-          <span class="e-who e-who-you">SC</span>
-        </div>
-      </div>
-    </div>
-    <div class="e-row">
-      <div class="e-dot dc-fun"></div>
-      <div class="e-info"><div class="e-cat">Fun</div><div class="e-note">Cinema tickets</div></div>
-      <div class="e-right">
-        <div class="e-amt">$18.00</div>
-        <div class="e-meta">
-          <span class="e-time">6:45 PM</span>
-          <span class="e-who e-who-partner">JC</span>
-        </div>
-      </div>
-    </div>
+    <div class="empty-household-state">Loading today's shared spending…</div>
   </div>
 
   <!-- Bottom nav -->
@@ -683,19 +497,19 @@ body::before{content:'';position:fixed;inset:0;
       <div class="online-dot"></div>
     </div>
     <div class="member-body">
-      <div class="member-name">Sam Chen <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span></div>
-      <div class="member-meta">sam@example.com</div>
+      <div class="member-name">You</div>
+      <div class="member-meta"></div>
     </div>
     <div class="member-role">Owner</div>
   </div>
-  <div class="member-card">
+  <div class="member-card" id="partner-member-card" style="display:none">
     <div class="member-av-wrap">
       <div class="member-av av-partner">JC</div>
       <div class="online-dot"></div>
     </div>
     <div class="member-body">
-      <div class="member-name">Jordan Chen</div>
-      <div class="member-meta">jordan@example.com</div>
+      <div class="member-name">Partner</div>
+      <div class="member-meta"></div>
     </div>
     <button class="btn-sm" onclick="removePartner()">Remove</button>
   </div>
@@ -705,7 +519,7 @@ body::before{content:'';position:fixed;inset:0;
   <!-- Privacy notice -->
   <div class="privacy-notice">
     <div style="font-size:16px;flex-shrink:0">🔒</div>
-    <div><strong>Your financial data is private.</strong> Jordan cannot see your salary, personal income breakdown, or individual spending history prior to joining this household.</div>
+    <div><strong>Your financial data is private.</strong> Household members see shared household entries and totals, not another member's personal income or personal spending history.</div>
   </div>
 
   <!-- Settings toggles -->
@@ -735,7 +549,7 @@ body::before{content:'';position:fixed;inset:0;
       <div class="settings-icon">🔔</div>
       <div class="settings-body">
         <div class="settings-title">Notify partner when you log</div>
-        <div class="settings-desc">Sends a push notification to Jordan</div>
+        <div class="settings-desc">Preference only; push delivery is not available yet</div>
       </div>
       <div class="toggle-wrap" id="toggle-notify" onclick="toggleSetting('toggle-notify')">
         <div class="toggle-thumb"></div>
@@ -750,29 +564,29 @@ body::before{content:'';position:fixed;inset:0;
   <button class="btn btn-danger" onclick="openLeaveModal()" style="margin-bottom:8px">
     Leave household
   </button>
-  <div style="font-size:12px;color:var(--ink3);text-align:center;line-height:1.5">Leaving copies the shared budget to your personal account.<br>Your data is never deleted.</div>
+  <div style="font-size:12px;color:var(--ink3);text-align:center;line-height:1.5">Leaving does not copy the household budget. Your personal data stays in your account; shared household data stays with the household.</div>
 
 </div>
 
 <!-- ─── Bottom nav (shared across app states) ─── -->
 <nav class="app-nav" id="app-nav" style="display:none">
-  <button class="nav-b on" onclick="tab('today')">
+  <button class="nav-b on" onclick="tab('today',event)">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 15.5 14"/></svg>
     <span class="nav-label">Today</span>
   </button>
-  <button class="nav-b" onclick="tab('budget')">
+  <button class="nav-b" onclick="tab('budget',event)">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
     <span class="nav-label">Budget</span>
   </button>
-  <button class="nav-b" onclick="tab('log')">
+  <button class="nav-b" onclick="tab('log',event)">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
     <span class="nav-label">Log</span>
   </button>
-  <button class="nav-b" onclick="tab('reports')">
+  <button class="nav-b" onclick="tab('reports',event)">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     <span class="nav-label">Reports</span>
   </button>
-  <button class="nav-b" onclick="goStep(5)">
+  <button class="nav-b" onclick="tab('account',event)">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
     <span class="nav-label">Account</span>
   </button>
@@ -792,21 +606,21 @@ body::before{content:'';position:fixed;inset:0;
         <div style="font-size:18px;flex-shrink:0">📋</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">Budget is duplicated</div>
-          <div style="font-size:12px;color:var(--ink3);line-height:1.5">The shared budget is copied to both your and Jordan's personal accounts. Neither of you loses anything.</div>
+      <div style="font-size:12px;color:var(--ink3);line-height:1.5">Leaving does not copy the shared budget into your personal budget.</div>
         </div>
       </div>
       <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r);padding:12px 14px">
         <div style="font-size:18px;flex-shrink:0">📊</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">History stays read-only</div>
-          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Shared entries from this household are retained in both accounts as read-only history.</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Shared entries remain associated with this household.</div>
         </div>
       </div>
       <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r);padding:12px 14px">
         <div style="font-size:18px;flex-shrink:0">🔒</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">Data is never deleted</div>
-          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Your MONIVO account continues normally as a solo account.</div>
+      <div style="font-size:12px;color:var(--ink3);line-height:1.5">Your MONIVO account and personal data remain available.</div>
         </div>
       </div>
     </div>
@@ -847,9 +661,9 @@ body::before{content:'';position:fixed;inset:0;
 <div class="modal-bg" id="remove-modal" onclick="mClose('remove-modal',event)">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
-    <div class="modal-title">Remove Jordan?</div>
-    <div class="modal-sub" style="margin-bottom:20px">Jordan's Premium access through this household will end at the close of the current billing month. Their MONIVO account and personal data are unaffected.</div>
-    <button class="btn btn-danger" onclick="confirmRemove()" style="margin-bottom:10px">Remove Jordan from household</button>
+    <div class="modal-title">Remove partner?</div>
+    <div class="modal-sub" style="margin-bottom:20px">This removes the partner's active access to shared household data. Their personal MONIVO account remains separate.</div>
+    <button class="btn btn-danger" onclick="confirmRemove()" style="margin-bottom:10px">Remove partner from household</button>
     <button class="btn btn-ghost" onclick="mClose('remove-modal')">Cancel</button>
   </div>
 </div>
@@ -857,16 +671,15 @@ body::before{content:'';position:fixed;inset:0;
 <script>
 // ─── State ────────────────────────────────────────────────────────────────
 let currentStep = 0;
-let turnPerson  = 'Jordan';
-let totalSpent  = 142;
-let dailyBudget = 230;
+let turnPerson  = 'Partner';
+let totalSpent  = 0;
+let dailyBudget = 0;
 let entryCount = 0;
-let householdDemo = null;
 let currentHousehold = null;
 let currentSummary = null;
 let latestInvite = null;
 let couplesRealMode = false;
-let selectedMergeStrategy = 'owner';
+let currentUser = null;
 
 const CAT_COLORS = {
   coffee:'#C9A84C', groceries:'#C9A84C', dining:'#C9A84C', lunch:'#C9A84C',
@@ -892,44 +705,60 @@ async function apiErrorMessage(res, fallback) {
   return payload.error?.message || payload.message || fallback;
 }
 
-async function loadCouplesDemo() {
+async function loadCouplesPage() {
   try {
-    const summary = await couplesApi('current', null, 'GET');
-    if (summary?.household?.id) {
-      couplesRealMode = true;
-      currentHousehold = summary.household;
-      currentSummary = summary;
-      totalSpent = Number(summary.totalSpent || 0);
-      dailyBudget = Number(summary.household.dailyBudget || dailyBudget);
-      applyHouseholdSummary(summary);
-      goStep(4);
+    const meRes=await fetch('/api/v1/auth/me',{credentials:'include'});
+    if(!meRes.ok) throw new Error(meRes.status===401?'Sign in to use Couples Mode':'Could not load your account');
+    const meJson=await meRes.json();
+    currentUser=meJson.data??meJson;
+    const fullName=[currentUser.fname,currentUser.lname].filter(Boolean).join(' ')||currentUser.email||'You';
+    const initials=currentUser.initials||fullName.split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase()||'YO';
+    document.querySelectorAll('.av-you,.hb-av.av-you,.sts-member-av.av-you,.member-av.av-you,.accept-from-av,.inv-av-you').forEach(el=>el.textContent=initials);
+    const ownerName=document.querySelector('.member-card .member-name');
+    if(ownerName) ownerName.innerHTML=`${escapeHtml(fullName)} <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span>`;
+    const ownerEmail=document.querySelector('.member-card .member-meta');
+    if(ownerEmail) ownerEmail.textContent=currentUser.email||'';
+    const inviteName=document.getElementById('invite-copy-name');
+    if(inviteName) inviteName.textContent=fullName;
+    const currentInvite=new URLSearchParams(location.search).get('invite');
+    if(currentInvite){
+      const summary=await couplesApi('invites/accept',{token:currentInvite});
+      couplesRealMode=true;currentHousehold=summary.household;applyHouseholdSummary(summary);goStep(4);
+      history.replaceState({},'',location.pathname);
+      notifyCouples('You joined the household. The shared budget is ready.','teal');
       return;
     }
-  } catch {}
-  try {
-    householdDemo = await couplesApi('demo', null, 'GET');
-    totalSpent = householdDemo.totalSpent ?? totalSpent;
-    dailyBudget = householdDemo.household?.dailyBudget ?? dailyBudget;
-    applyHouseholdSummary(householdDemo);
-  } catch {}
+    const summary=await couplesApi('current',null,'GET');
+    if(summary?.household?.id){
+      couplesRealMode=true;currentHousehold=summary.household;applyHouseholdSummary(summary);goStep(4);return;
+    }
+    renderMembers([]);renderHouseholdEntries([]);goStep(0);
+  }catch(error){
+    renderMembers([]);renderHouseholdEntries([]);goStep(0);
+    notifyCouples(error.message||'Could not load household data. Please try again.','red');
+  }
 }
+
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 
 function applyHouseholdSummary(summary) {
   if (!summary) return;
   currentSummary = summary;
-  if (summary.household?.id && summary.household.id !== 'demo-household') currentHousehold = summary.household;
+  if (summary.household?.id) currentHousehold = summary.household;
   dailyBudget = Number(summary.household?.dailyBudget ?? summary.dailyBudget ?? dailyBudget);
   const left = Math.max(0, Number(summary.safeToSpend ?? dailyBudget - totalSpent));
   const spent = Number(summary.totalSpent ?? totalSpent);
   totalSpent = spent;
   const pct = Math.min(spent / Math.max(1, dailyBudget) * 100, 100);
-  const householdName = summary.household?.name || "Sam & Jordan's household";
+  const householdName = summary.household?.name || 'Your household';
   const title = document.querySelector('.hb-title');
   if (title) title.textContent = householdName;
+  const status=document.getElementById('household-status');
+  if(status) status.textContent=`${(summary.members||[]).filter(member=>member.status==='active').length} active member${(summary.members||[]).filter(member=>member.status==='active').length===1?'':'s'}`;
   const amount = document.getElementById('sts-amount');
   if (amount) amount.textContent = '$' + left.toFixed(0);
   const sub = document.getElementById('sts-sub');
-  if (sub) sub.textContent = `Combined household · $${spent.toFixed(0)} spent today`;
+  if (sub) sub.textContent = dailyBudget>0?`Combined household · $${spent.toFixed(0)} spent today`:'Add a variable budget to calculate safe-to-spend';
   const fill = document.getElementById('prog-fill');
   if (fill) {
     fill.style.width = pct.toFixed(1) + '%';
@@ -941,15 +770,25 @@ function applyHouseholdSummary(summary) {
     progLeft.style.color = pct > 85 ? 'var(--amber)' : 'var(--teal)';
   }
   const health = document.querySelector('.health-score');
-  if (health && summary.healthScore) health.textContent = summary.healthScore;
+  if (health) health.textContent = summary.healthScore ?? '—';
   if (summary.turnPerson) {
     turnPerson = summary.turnPerson;
     const turn = document.getElementById('turn-name');
     if (turn) turn.textContent = `${turnPerson}'s turn`;
   }
+  const turnCard=document.getElementById('turn-card');
+  if(turnCard) turnCard.style.display=settingsBoolean(summary,'turnNudges',true)?'flex':'none';
   if (Array.isArray(summary.members)) renderMembers(summary.members);
   if (Array.isArray(summary.entries)) renderHouseholdEntries(summary.entries);
+  const settings=summary.household?.settings||{};
+  [['toggle-turn','turnNudges'],['toggle-who','showEntryOwner'],['toggle-notify','partnerNotifications']].forEach(([id,key])=>{
+    const toggle=document.getElementById(id);if(toggle)toggle.classList.toggle('on',settings[key]??(key!=='partnerNotifications'));
+  });
+  const entryOwnerVisible=settingsBoolean(summary,'showEntryOwner',true);
+  document.querySelectorAll('.e-who').forEach(el=>el.style.display=entryOwnerVisible?'':'none');
 }
+
+function settingsBoolean(summary,key,fallback){return summary.household?.settings?.[key]??fallback;}
 
 function notifyCouples(message, tone='gold') {
   const host = document.querySelector('.scr.active') || document.getElementById('step-0');
@@ -967,51 +806,59 @@ function notifyCouples(message, tone='gold') {
 
 function renderHouseholdEntries(items) {
   const list = document.getElementById('entry-list');
-  if (!list || !Array.isArray(items) || !items.length) return;
+  if (!list || !Array.isArray(items)) return;
+  if(!items.length){list.innerHTML='<div class="empty-household-state">No shared spending yet. Log the first household purchase when you are ready.</div>';return;}
   list.innerHTML = items.map(entry => {
     const cat = (entry.category || 'other').toLowerCase();
     const color = CAT_COLORS[cat] || '#6E6B64';
-    const initials = entry.initials || entry.member?.initials || 'SC';
+    const initials = entry.initials || entry.member?.initials || '•';
     const note = entry.note || '';
     const time = entry.time || new Date(Number(entry.entryTs || Date.now())).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+    const showOwner=settingsBoolean(currentSummary||{},'showEntryOwner',true);
     return `<div class="e-row">
       <div class="e-dot" style="background:${color}"></div>
-      <div class="e-info"><div class="e-cat">${entry.category || 'Other'}</div>${note ? `<div class="e-note">${note}</div>` : ''}</div>
+      <div class="e-info"><div class="e-cat">${escapeHtml(entry.category || 'Other')}</div>${note ? `<div class="e-note">${escapeHtml(note)}</div>` : ''}</div>
       <div class="e-right">
         <div class="e-amt">$${Number(entry.amount || 0).toFixed(2)}</div>
-        <div class="e-meta"><span class="e-time">${time}</span><span class="e-who e-who-you">${initials}</span></div>
+        <div class="e-meta"><span class="e-time">${escapeHtml(time)}</span>${showOwner?`<span class="e-who e-who-you">${escapeHtml(initials)}</span>`:''}</div>
       </div>
     </div>`;
   }).join('');
 }
 
 function renderMembers(members) {
-  if (!Array.isArray(members) || !members.length) return;
-  const owner = members.find(m => m.role === 'owner') || members[0];
-  const partner = members.find(m => m.role !== 'owner') || members[1];
-  if (owner) {
-    document.querySelectorAll('.av-you,.hb-av.av-you,.sts-member-av.av-you,.member-av.av-you,.accept-from-av,.inv-av-you').forEach(el => { el.textContent = owner.initials || 'SC'; });
-    const ownerName = document.querySelectorAll('.member-name')[0];
-    if (ownerName) ownerName.innerHTML = `${owner.name || 'You'} <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span>`;
-    const ownerEmail = document.querySelectorAll('.member-meta')[0];
-    if (ownerEmail) ownerEmail.textContent = owner.email || '';
-    const samSpent = document.getElementById('sam-spent');
-    if (samSpent) samSpent.textContent = '$' + Number(owner.spentToday || 0).toFixed(0);
+  if (!Array.isArray(members)) return;
+  const self = members.find(m => m.userId === currentUser?.id) || members.find(m=>m.role==='owner') || members[0];
+  const other = members.find(m => m.id !== self?.id && ['active','invited'].includes(m.status));
+  const partnerCard=document.getElementById('partner-member-card');
+  if(partnerCard) partnerCard.style.display=other?'flex':'none';
+  document.querySelectorAll('.sts-member').forEach((card,index)=>{
+    card.style.display=index===0||other?.status==='active'?'':'none';
+    const member=index===0?self:other;
+    const name=card.querySelector('.sts-member-name');if(name)name.textContent=member?.name?.split(' ')[0]||(index===0?'You':'Partner');
+  });
+  document.querySelectorAll('.av-you,.hb-av.av-you,.sts-member-av.av-you,.member-av.av-you').forEach(el=>el.textContent=self?.initials||'YO');
+  document.querySelectorAll('.av-partner,.hb-av.av-partner,.sts-member-av.av-partner,.member-av.av-partner').forEach(el=>el.textContent=other?.initials||'PT');
+  const cards=document.querySelectorAll('.member-card');
+  if(cards[0]){
+    const name=cards[0].querySelector('.member-name');if(name)name.innerHTML=`${escapeHtml(self?.name||'You')} <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span>`;
+    const meta=cards[0].querySelector('.member-meta');if(meta)meta.textContent=self?.email||'';
+    const role=cards[0].querySelector('.member-role');if(role)role.textContent=self?.role==='owner'?'Owner':'Partner';
   }
-  if (partner) {
-    document.querySelectorAll('.av-partner,.hb-av.av-partner,.sts-member-av.av-partner,.member-av.av-partner').forEach(el => { el.textContent = partner.initials || 'PT'; });
-    const partnerName = document.querySelectorAll('.member-name')[1];
-    if (partnerName) partnerName.textContent = partner.name || 'Partner';
-    const partnerEmail = document.querySelectorAll('.member-meta')[1];
-    if (partnerEmail) partnerEmail.textContent = partner.email || '';
-    const jordanSpent = document.getElementById('jordan-spent');
-    if (jordanSpent) jordanSpent.textContent = '$' + Number(partner.spentToday || 0).toFixed(0);
+  if(cards[1]&&other){
+    const name=cards[1].querySelector('.member-name');if(name)name.textContent=other.name||other.email||'Partner';
+    const meta=cards[1].querySelector('.member-meta');if(meta)meta.textContent=other.status==='invited'?'Invite pending':other.email||'';
+    const button=cards[1].querySelector('button');if(button)button.style.display=self?.role==='owner'?'':'none';
+    const role=cards[1].querySelector('.member-role');if(role)role.textContent=other.status==='invited'?'Invited':other.role==='owner'?'Owner':'Partner';
   }
+  const mySpent=document.getElementById('sam-spent');if(mySpent)mySpent.textContent='$'+Number(self?.spentToday||0).toFixed(2);
+  const otherSpent=document.getElementById('jordan-spent');if(otherSpent)otherSpent.textContent='$'+Number(other?.spentToday||0).toFixed(2);
 }
 
 async function ensureHousehold() {
-  if (currentHousehold?.id && currentHousehold.id !== 'demo-household') return currentHousehold;
-  const summary = await couplesApi('', { name: 'Shared household', dailyBudget }, 'POST');
+  if (currentHousehold?.id) return currentHousehold;
+  const ownerName=[currentUser?.fname,currentUser?.lname].filter(Boolean).join(' ')||'My';
+  const summary = await couplesApi('', { name: `${ownerName}'s household` }, 'POST');
   couplesRealMode = true;
   currentHousehold = summary.household;
   applyHouseholdSummary(summary);
@@ -1020,14 +867,10 @@ async function ensureHousehold() {
 
 // ─── Navigation ───────────────────────────────────────────────────────────
 function goStep(n) {
+  if(![0,1,4,5].includes(n)) n=0;
+  if((n===4||n===5)&&!currentHousehold) n=0;
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.demo-step').forEach((b,i) => {
-    b.classList.remove('active');
-    if (i < n) b.classList.add('done');
-    else b.classList.remove('done');
-  });
   document.getElementById('step-' + n).classList.add('active');
-  document.querySelectorAll('.demo-step')[n].classList.add('active');
   currentStep = n;
 
   // Show avatars + bottom nav once household is active
@@ -1038,40 +881,39 @@ function goStep(n) {
   window.scrollTo(0, 0);
 }
 
-function tab(name) {
+function tab(name,e) {
   document.querySelectorAll('.nav-b').forEach(b => b.classList.remove('on'));
-  event.currentTarget.classList.add('on');
+  if(e?.currentTarget)e.currentTarget.classList.add('on');
   if (name === 'today') goStep(4);
+  else if(name==='account')goStep(5);
+  else window.location.href='/?tab='+encodeURIComponent(name);
 }
 
 // ─── Invite flow ──────────────────────────────────────────────────────────
 async function sendInvite() {
   const btn = document.getElementById('send-invite-btn');
-  const email = document.getElementById('partner-email').value.trim() || 'jordan@example.com';
+  const email = document.getElementById('partner-email').value.trim();
+  if(!email||!document.getElementById('partner-email').checkValidity()){document.getElementById('partner-email').reportValidity();return;}
   btn.disabled = true;
-  btn.innerHTML = '<div class="spinner"></div> Sending...';
-  let invite = null;
+  btn.innerHTML = '<div class="spinner"></div> Creating link...';
   try {
     const household = await ensureHousehold();
-    invite = await couplesApi(household.id + '/invites', { email, name: email.split('@')[0] });
+    const invite = await couplesApi(household.id + '/invites', { email, name: email.split('@')[0] });
     latestInvite = invite;
-    couplesRealMode = true;
-  } catch (e) {
-    try {
-      invite = await couplesApi('demo/invite', { email, name: 'Jordan Carter' });
-      latestInvite = invite;
-      couplesRealMode = false;
-      notifyCouples(e.message || 'Demo invite shown. Sign in with Premium to send a real invite.', 'gold');
-    } catch {}
-  }
-  setTimeout(() => {
     document.getElementById('invite-form-state').style.display = 'none';
     document.getElementById('invite-sent-state').style.display = 'block';
     document.getElementById('invite-sent-to').textContent = `Waiting for ${email} to accept`;
-    if (invite?.inviteLink) document.getElementById('invite-link-text').textContent = invite.inviteLink;
+    if (invite.inviteLink) document.getElementById('invite-link-text').textContent = new URL(invite.inviteLink,location.origin).href;
+    const expires=document.querySelector('.timer-badge');
+    if(expires&&invite.expiresAt){const days=Math.max(0,Math.ceil((new Date(invite.expiresAt)-Date.now())/86400000));expires.textContent=`Expires in ${days} day${days===1?'':'s'}`;}
+    applyHouseholdSummary(await couplesApi('current',null,'GET'));
+    notifyCouples('Invite sent. Your partner must sign in with the invited email to join.','teal');
+  }catch(error){
+    notifyCouples(error.message||'Could not send invite. No changes were saved.','red');
+  }finally{
     btn.disabled = false;
-    btn.innerHTML = 'Send invite';
-  }, 350);
+    btn.innerHTML = 'Create invite link';
+  }
 }
 
 async function copyLink() {
@@ -1090,70 +932,16 @@ async function shareInvite() {
   copyLink();
 }
 
-function declineInvite() {
-  document.getElementById('step-2').innerHTML = `
-    <div style="text-align:center;padding:60px 20px">
-      <div style="font-size:40px;margin-bottom:16px">👋</div>
-      <div style="font-family:var(--fd);font-size:22px;margin-bottom:8px">Invite declined</div>
-      <div style="font-size:13px;color:var(--ink3);margin-bottom:24px">Sam will be notified. You can always join later if you change your mind.</div>
-      <button class="btn btn-ghost" onclick="goStep(0)" style="max-width:280px;margin:0 auto">Back to setup</button>
-    </div>`;
-}
-
-async function acceptInvite() {
-  const btn = event.currentTarget;
-  btn.disabled = true;
-  btn.innerHTML = '<div class="spinner"></div> Joining...';
-  try {
-    if (latestInvite?.token && couplesRealMode) {
-      const summary = await couplesApi('invites/accept', { token: latestInvite.token });
-      applyHouseholdSummary(summary);
-    }
-    setTimeout(() => { btn.disabled = false; btn.innerHTML = 'Join household'; goStep(3); }, 500);
-  } catch (e) {
-    btn.disabled = false;
-    btn.innerHTML = 'Join household';
-    notifyCouples(e.message || 'Could not accept invite with this account. Preview mode remains available.', 'gold');
-    goStep(3);
-  }
-}
-
-// ─── Conflict resolution ──────────────────────────────────────────────────
-function selectConflict(id) {
-  ['a','b','c'].forEach(x => {
-    document.getElementById('conflict-' + x).classList.toggle('selected', x === id);
-  });
-  selectedMergeStrategy = id === 'b' ? 'partner' : id === 'c' ? 'combined' : 'owner';
-}
-
-async function setupHouseholdBudget() {
-  const btn = event.currentTarget;
-  btn.disabled = true;
-  btn.innerHTML = '<div class="spinner"></div> Setting up...';
-  try {
-    if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
-      const summary = await couplesApi(currentHousehold.id + '/merge', { strategy: selectedMergeStrategy }, 'PATCH');
-      applyHouseholdSummary(summary);
-      couplesRealMode = true;
-      goStep(4);
-      notifyCouples('Household budget updated.', 'teal');
-    } else {
-      goStep(4);
-    }
-  } catch (e) {
-    notifyCouples(e.message || 'Could not merge household budget.', 'red');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = 'Set up household with this budget &rarr;';
-  }
-}
-
 // ─── Today tab interactions ───────────────────────────────────────────────
-let turnIsJordan = true;
 
 function toggleTurn() {
-  turnIsJordan = !turnIsJordan;
-  document.getElementById('turn-name').textContent = (turnIsJordan ? 'Jordan' : 'Sam') + "'s turn";
+  const members=currentSummary?.members?.filter(member=>member.status==='active')||[];
+  if(members.length<2){notifyCouples('Invite your partner before assigning the next turn.','gold');return;}
+  const currentId=currentSummary.turnMemberId||members.find(member=>member.role==='partner')?.id;
+  const next=members.find(member=>member.id!==currentId);
+  couplesApi(currentHousehold.id+'/settings',{turnMemberId:next.id},'PATCH')
+    .then(applyHouseholdSummary)
+    .catch(error=>notifyCouples(error.message||'Could not update whose turn it is.','red'));
 }
 
 // ─── Log entry ────────────────────────────────────────────────────────────
@@ -1161,73 +949,25 @@ function addEntry() { mOpen('add-modal'); }
 
 async function submitEntry() {
   const amt  = parseFloat(document.getElementById('add-amount').value) || 0;
-  const cat  = (document.getElementById('add-category').value.trim() || 'Other').toLowerCase().replace(/\s+/g,'');
+  const label=(document.getElementById('add-category').value.trim() || 'Other');
+  const cat  = label.toLowerCase().replace(/\s+/g,'');
   const note = document.getElementById('add-note').value.trim();
-  if (!amt) return;
-
-  let apiResult = null;
-  let renderedFromServer = false;
+  if (!Number.isFinite(amt)||amt<=0){notifyCouples('Enter a spend amount greater than zero.','red');return;}
+  if(!currentHousehold){notifyCouples('Create or join a household before logging shared spending.','red');return;}
   try {
-    if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
-      apiResult = await couplesApi(currentHousehold.id + '/entries', { amount: amt, category: cat || 'Other', note });
-      applyHouseholdSummary(apiResult);
-      renderedFromServer = true;
-    } else {
-      apiResult = await couplesApi('demo/entry', { amount: amt, category: cat || 'Other', note });
-    }
-  } catch {}
-
-  totalSpent = apiResult?.totalSpent ?? (totalSpent + amt);
-  const left = Math.max(0, apiResult?.safeToSpend ?? (dailyBudget - totalSpent));
-  const pct  = Math.min(totalSpent / dailyBudget * 100, 100);
-
-  document.getElementById('sts-amount').textContent = '$' + left;
-  document.getElementById('sts-sub').textContent    = `Combined household \u00b7 $${totalSpent.toFixed(0)} spent today`;
-  document.getElementById('sam-spent').textContent  = '$' + (97 + amt).toFixed(0);
-  document.getElementById('prog-fill').style.width  = pct.toFixed(1) + '%';
-  document.getElementById('prog-fill').style.background = pct > 85 ? 'var(--amber)' : 'var(--teal)';
-  document.getElementById('prog-left').textContent  = `$${left.toFixed(0)} left`;
-  document.getElementById('prog-left').style.color  = pct > 85 ? 'var(--amber)' : 'var(--teal)';
-
-  const color = CAT_COLORS[cat] || '#6E6B64';
-  const now   = new Date();
-  const time  = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
-  const label = document.getElementById('add-category').value.trim() || 'Other';
-  const entry = apiResult?.entry;
-
-  if (!renderedFromServer) {
-    const row = document.createElement('div');
-    row.className = 'e-row e-row-new';
-    row.innerHTML = `
-      <div class="e-dot" style="background:${color}"></div>
-      <div class="e-info">
-        <div class="e-cat">${entry?.category || label}</div>
-        ${(entry?.note || note) ? `<div class="e-note">${entry?.note || note}</div>` : ''}
-      </div>
-      <div class="e-right">
-        <div class="e-amt">$${amt.toFixed(2)}</div>
-        <div class="e-meta">
-          <span class="e-time">${entry?.time || time}</span>
-          <span class="e-who e-who-you">${entry?.initials || 'SC'}</span>
-        </div>
-      </div>`;
-
-    const list = document.getElementById('entry-list');
-    list.insertBefore(row, list.firstChild);
-  }
-
-  // Reset form
-  document.getElementById('add-amount').value = '';
-  document.getElementById('add-category').value = '';
-  document.getElementById('add-note').value = '';
-  mClose('add-modal');
+    const result=await couplesApi(currentHousehold.id+'/entries',{amount:amt,category:label,note});
+    applyHouseholdSummary(result);
+    document.getElementById('add-amount').value='';document.getElementById('add-category').value='';document.getElementById('add-note').value='';
+    mClose('add-modal');notifyCouples('Shared spending saved.','teal');
+  }catch(error){notifyCouples(error.message||'Could not save shared spending.','red');}
 }
 
 // ─── Settings toggles ─────────────────────────────────────────────────────
 function toggleSetting(id) {
   const el = document.getElementById(id);
+  const previous=el.classList.contains('on');
   el.classList.toggle('on');
-  if (!currentHousehold?.id || currentHousehold.id === 'demo-household') return;
+  if (!currentHousehold?.id) {el.classList.toggle('on',previous);return;}
   const body = {
     turnNudges: document.getElementById('toggle-turn').classList.contains('on'),
     showEntryOwner: document.getElementById('toggle-who').classList.contains('on'),
@@ -1235,7 +975,7 @@ function toggleSetting(id) {
   };
   couplesApi(currentHousehold.id + '/settings', body, 'PATCH')
     .then(applyHouseholdSummary)
-    .catch(e => notifyCouples(e.message || 'Could not update setting.', 'red'));
+    .catch(e => {el.classList.toggle('on',previous);notifyCouples(e.message || 'Could not update setting.', 'red');});
 }
 
 // ─── Leave / remove modals ────────────────────────────────────────────────
@@ -1244,29 +984,17 @@ function removePartner()   { mOpen('remove-modal'); }
 
 async function confirmLeave() {
   mClose('leave-modal');
-  if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
-    try { await couplesApi(currentHousehold.id + '/leave', {}, 'POST'); }
-    catch (e) { notifyCouples(e.message || 'Could not leave household.', 'red'); return; }
-  }
-  setTimeout(() => {
-    document.getElementById('app-nav').style.display = 'none';
-    document.getElementById('top-avatars').style.display = 'none';
-    goStep(0);
-    const step5 = document.getElementById('step-0');
-    const toast = document.createElement('div');
-    toast.style.cssText = 'background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--teal);margin-bottom:16px;animation:fadeIn .4s ease';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.textContent = 'You have left the household. Your budget and history have been saved to your personal account.';
-    step5.insertBefore(toast, step5.firstChild);
-    setTimeout(() => toast.remove(), 5000);
-  }, 200);
+  try { await couplesApi(currentHousehold.id + '/leave', {}, 'POST'); }
+  catch (e) { notifyCouples(e.message || 'Could not leave household.', 'red'); return; }
+  currentHousehold=null;currentSummary=null;couplesRealMode=false;
+  document.getElementById('app-nav').style.display='none';document.getElementById('top-avatars').style.display='none';
+  goStep(0);notifyCouples('You left the household. Shared data remains with the household.','teal');
 }
 
 async function confirmRemove() {
   mClose('remove-modal');
   const partner = currentSummary?.members?.find(m => m.role !== 'owner');
-  if (currentHousehold?.id && partner?.id && currentHousehold.id !== 'demo-household') {
+  if (currentHousehold?.id && partner?.id) {
     try {
       const summary = await couplesApi(currentHousehold.id + '/members/' + partner.id, null, 'DELETE');
       applyHouseholdSummary(summary);
@@ -1275,13 +1003,7 @@ async function confirmRemove() {
       return;
     }
   }
-  const card = document.querySelectorAll('.member-card')[1];
-  card.style.opacity = '0.4';
-  card.style.pointerEvents = 'none';
-  const badge = document.createElement('div');
-  badge.style.cssText = 'font-size:11px;padding:3px 9px;border-radius:99px;background:var(--amber-bg);border:1px solid rgba(224,144,64,.25);color:var(--amber);display:inline-block;margin-top:6px';
-  badge.textContent = 'Removal scheduled end of billing period';
-  card.appendChild(badge);
+  notifyCouples('Partner removed from the household.','teal');
 }
 
 // ─── Modal helpers ────────────────────────────────────────────────────────
@@ -1292,7 +1014,7 @@ function mClose(id, e) {
   document.body.style.overflow = '';
 }
 
-loadCouplesDemo();
+loadCouplesPage();
 </script>
   <script src="coming-soon.js"></script>
 <script src="/navigation.js"></script>

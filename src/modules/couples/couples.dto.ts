@@ -1,4 +1,4 @@
-import { IsBoolean, IsEmail, IsIn, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsEmail, IsIn, IsNumber, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import type { MergeStrategy } from './household.entity';
 
 export class CreateHouseholdDto {
@@ -66,4 +66,8 @@ export class HouseholdSettingsDto {
   @IsOptional()
   @IsBoolean()
   partnerNotifications?: boolean;
+
+  @IsOptional()
+  @IsUUID()
+  turnMemberId?: string;
 }

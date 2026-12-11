@@ -65,6 +65,9 @@ export class User {
   @Column({ name: 'feature_overrides', type: 'jsonb', nullable: true })
   featureOverrides: FeatureOverrides | null;
 
+  @Column({ name: 'notification_preferences', type: 'jsonb', nullable: true })
+  notificationPreferences: Record<string, unknown> | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

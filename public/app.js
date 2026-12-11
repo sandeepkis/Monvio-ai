@@ -3413,12 +3413,12 @@ async function loadComingFeaturesMenu() {
     const mobile = document.getElementById('coming-features-mobile');
     if (desktop) {
       desktop.innerHTML = items.map(item =>
-        `<a href="${item.route}" class="dropdown-item"><span>${iconMap[item.key] || '•'}</span> ${item.label}</a>`
+        `<a href="${item.route}" class="dropdown-item"><span>${iconMap[item.key] || '•'}</span><span class="feature-menu-copy"><strong>${item.label}</strong><small>${item.description || ''}</small></span><span class="feature-status">${item.status === 'live' ? 'Open' : 'Soon'}</span></a>`
       ).join('');
     }
     if (mobile) {
       mobile.innerHTML = items.map(item =>
-        `<a href="${item.route}" style="color:${item.status === 'live' ? 'var(--teal)' : 'var(--ink2)'};font-size:14px" onclick="toggleMobileMenu()">${iconMap[item.key] || '•'} ${item.label}</a>`
+        `<a href="${item.route}" class="mobile-feature-link" onclick="toggleMobileMenu()"><span>${iconMap[item.key] || '•'}</span><span><strong>${item.label}</strong><small>${item.description || ''}</small></span><em>${item.status === 'live' ? 'Open' : 'Soon'}</em></a>`
       ).join('');
     }
   } catch {}

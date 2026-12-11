@@ -27,7 +27,7 @@ export class Household {
   status: HouseholdStatus;
 
   @Column({ type: 'jsonb', nullable: true })
-  settings: Record<string, boolean> | null;
+  settings: Record<string, boolean | string> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

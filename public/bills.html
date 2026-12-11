@@ -177,7 +177,21 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .np-action{flex:1;padding:8px;border-radius:var(--r);text-align:center;font-size:12px;font-weight:500;cursor:pointer;border:none}
 .np-action.primary{background:var(--gold);color:var(--bg)}
 .np-action.ghost{background:var(--bg3);color:var(--ink2)}
+.np-action:disabled{opacity:.45;cursor:not-allowed}
 .timing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.settings-card{background:linear-gradient(145deg,rgba(30,29,26,.98),rgba(22,21,19,.98));border:1px solid var(--border);border-radius:var(--r-lg);padding:15px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.notif-section-label{display:flex;align-items:center;gap:8px;margin:18px 2px 9px;font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.12em}
+.notif-section-label::after{content:'';height:1px;flex:1;background:var(--border)}
+.notif-preview{border-color:rgba(201,168,76,.22);background:radial-gradient(ellipse at 0 0,rgba(201,168,76,.09),transparent 70%),var(--bg2)}
+.timing-chip{border:1px solid var(--border);background:var(--bg3);color:var(--ink2);border-radius:10px;padding:9px 4px;font:600 11px var(--fb);cursor:pointer;transition:.18s}
+.timing-chip:hover{border-color:var(--gold-d);color:var(--ink)}
+.timing-chip.on{background:var(--gold-bg);border-color:rgba(201,168,76,.42);color:var(--gold)}
+.notif-row{min-height:66px}
+.notif-title{font-size:13px}
+.notif-desc{font-size:11px;line-height:1.4}
+.toggle{outline:none;padding:0}
+.toggle:focus-visible,.timing-chip:focus-visible{box-shadow:0 0 0 3px rgba(201,168,76,.28)}
+.preferences-status{min-height:16px;margin:2px 2px 0;font-size:11px;color:var(--ink3)}
 .timing-chip{padding:7px 0;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);font-size:11px;color:var(--ink2);text-align:center;cursor:pointer;transition:all .12s}
 .timing-chip.on{background:var(--gold-bg);border-color:rgba(201,168,76,.3);color:var(--gold);font-weight:600}
 
@@ -274,13 +288,13 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 <div class="tab-content on" id="tab-calendar">
   <div class="month-nav">
     <button class="mn-btn" onclick="changeMonth(-1)">&#8249;</button>
-    <div class="mn-title" id="cal-month-title">April 2026</div>
+      <div class="mn-title" id="cal-month-title"></div>
     <button class="mn-btn" onclick="changeMonth(1)">&#8250;</button>
   </div>
   <div class="month-strip">
-    <div class="ms-item"><div class="ms-val" id="ms-total">$2,847</div><div class="ms-lbl">This month</div></div>
-    <div class="ms-item"><div class="ms-val" id="ms-count" style="color:var(--teal)">11</div><div class="ms-lbl">Bills due</div></div>
-    <div class="ms-item"><div class="ms-val" id="ms-left" style="color:var(--amber)">$1,140</div><div class="ms-lbl">Still due</div></div>
+    <div class="ms-item"><div class="ms-val" id="ms-total">$0</div><div class="ms-lbl">This month</div></div>
+    <div class="ms-item"><div class="ms-val" id="ms-count" style="color:var(--teal)">0</div><div class="ms-lbl">Bills due</div></div>
+    <div class="ms-item"><div class="ms-val" id="ms-left" style="color:var(--amber)">$0</div><div class="ms-lbl">Still due</div></div>
   </div>
   <div class="cal-grid">
     <div class="cal-dow-row">
@@ -324,18 +338,14 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       </div>
       <svg width="60" height="60" viewBox="0 0 60 60">
         <circle cx="30" cy="30" r="24" fill="none" stroke="var(--bg4)" stroke-width="6"/>
-        <circle cx="30" cy="30" r="24" fill="none" stroke="var(--gold)" stroke-width="6" stroke-dasharray="150.8" stroke-dashoffset="48" stroke-linecap="round" transform="rotate(-90 30 30)"/>
-        <text x="30" y="34" text-anchor="middle" fill="var(--ink)" font-family="var(--fd)" font-size="11">68%</text>
+        <circle cx="30" cy="30" r="24" fill="none" stroke="var(--gold)" stroke-width="6" stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round" transform="rotate(-90 30 30)"/>
+        <text x="30" y="34" text-anchor="middle" fill="var(--ink)" font-family="var(--fd)" font-size="11">—</text>
       </svg>
     </div>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:8px" id="manage-income-pct">Bill load updates as bills change</div>
     <div style="height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:12px"><div id="manage-income-bar" style="height:100%;border-radius:2px;background:var(--gold);width:0%;transition:width .6s ease"></div></div>
     <div class="btb-breakdown">
-      <div class="btb-cat"><div class="btb-cat-dot" style="background:var(--red)"></div>Housing $1,850</div>
-      <div class="btb-cat"><div class="btb-cat-dot" style="background:var(--blue)"></div>Utilities $280</div>
-      <div class="btb-cat"><div class="btb-cat-dot" style="background:var(--purple)"></div>Subscriptions $127</div>
-      <div class="btb-cat"><div class="btb-cat-dot" style="background:var(--amber)"></div>Insurance $340</div>
-      <div class="btb-cat"><div class="btb-cat-dot" style="background:var(--teal)"></div>Loans $250</div>
+      <div class="btb-cat">Loading saved bills…</div>
     </div>
   </div>
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px">All recurring bills</div>
@@ -355,61 +365,62 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       <div class="np-app">MONIVO</div>
       <div class="np-time">now</div>
     </div>
-    <div class="np-title">&#128179; Rent due in 3 days</div>
-    <div class="np-body">Your rent of <strong>$1,850</strong> is due on April 6. You have $2,240 in your variable budget this week &mdash; you're covered.</div>
+    <div class="np-title">&#128179; Loading next bill…</div>
+      <div class="np-body" id="bill-reminder-preview">Your upcoming bill reminders will appear here.</div>
     <div class="np-action-row">
-      <button class="np-action primary" onclick="showToast('Rent marked as paid ✓','var(--teal)')">Mark as paid</button>
+      <button class="np-action primary" id="preview-open-bill" onclick="openUpcomingBill()" disabled>Open bill</button>
       <button class="np-action ghost" onclick="showTab('calendar',document.querySelectorAll('.sn-tab')[0])">View calendar</button>
     </div>
   </div>
 
   <div class="notif-section-label">Reminder timing</div>
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:14px">
+  <div class="settings-card">
     <div style="font-size:13px;color:var(--ink2);margin-bottom:10px">Remind me before bills are due</div>
     <div class="timing-grid">
-      <button class="timing-chip" onclick="selectTiming(this)">1 day</button>
-      <button class="timing-chip on" onclick="selectTiming(this)">3 days</button>
-      <button class="timing-chip" onclick="selectTiming(this)">5 days</button>
-      <button class="timing-chip" onclick="selectTiming(this)">1 week</button>
+      <button class="timing-chip" data-days="1" onclick="selectTiming(this)">1 day</button>
+      <button class="timing-chip on" data-days="3" onclick="selectTiming(this)">3 days</button>
+      <button class="timing-chip" data-days="5" onclick="selectTiming(this)">5 days</button>
+      <button class="timing-chip" data-days="7" onclick="selectTiming(this)">1 week</button>
     </div>
-    <div style="font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.5">Danger zone alerts fire automatically when 3+ bills fall within a 3-day window &mdash; regardless of this setting.</div>
+    <div style="font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.5">Busy due-date clusters are highlighted on your calendar. Reminder delivery is not enabled yet.</div>
   </div>
 
   <div class="notif-section-label">Notification types</div>
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:0 14px;margin-bottom:14px">
+  <div class="settings-card" style="padding:0 14px">
     <div class="notif-row">
       <div class="notif-icon" style="background:var(--red-bg)">&#128308;</div>
       <div class="notif-body"><div class="notif-title">Danger zone alert</div><div class="notif-desc">3+ bills in a 3-day window &mdash; fires automatically</div></div>
-      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle on" type="button" data-pref="dangerZone" role="switch" aria-checked="true" aria-label="Danger zone alerts"><span class="toggle-thumb"></span></button>
     </div>
     <div class="notif-row">
       <div class="notif-icon" style="background:var(--amber-bg)">&#9888;&#65039;</div>
       <div class="notif-body"><div class="notif-title">Upcoming bill reminder</div><div class="notif-desc">Per your timing setting above</div></div>
-      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle on" type="button" data-pref="upcomingBill" role="switch" aria-checked="true" aria-label="Upcoming bill reminders"><span class="toggle-thumb"></span></button>
     </div>
     <div class="notif-row">
       <div class="notif-icon" style="background:var(--teal-bg)">&#9989;</div>
       <div class="notif-body"><div class="notif-title">Payment confirmed</div><div class="notif-desc">When you mark a bill as paid</div></div>
-      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle on" type="button" data-pref="paymentConfirmed" role="switch" aria-checked="true" aria-label="Payment confirmations"><span class="toggle-thumb"></span></button>
     </div>
     <div class="notif-row">
       <div class="notif-icon" style="background:var(--blue-bg)">&#128202;</div>
       <div class="notif-body"><div class="notif-title">Monthly bills summary</div><div class="notif-desc">First of the month overview</div></div>
-      <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle" type="button" data-pref="monthlySummary" role="switch" aria-checked="false" aria-label="Monthly bills summary"><span class="toggle-thumb"></span></button>
     </div>
     <div class="notif-row" style="border-bottom:none">
       <div class="notif-icon" style="background:var(--purple-bg)">&#128161;</div>
       <div class="notif-body"><div class="notif-title">Safe-to-spend reminder</div><div class="notif-desc">Daily 8am check-in</div></div>
-      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle on" type="button" data-pref="safeToSpend" role="switch" aria-checked="true" aria-label="Safe to spend reminders"><span class="toggle-thumb"></span></button>
     </div>
   </div>
+  <div id="preferences-status" class="preferences-status" role="status" aria-live="polite"></div>
 
   <div class="notif-section-label">Quiet hours</div>
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:14px">
+  <div class="settings-card">
     <div style="display:flex;align-items:center;gap:12px">
       <div class="notif-icon" style="background:var(--bg3)">&#127769;</div>
       <div class="notif-body"><div class="notif-title">Do not disturb</div><div class="notif-desc">No notifications between 10 PM and 8 AM</div></div>
-      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+      <button class="toggle on" type="button" data-pref="quietHours" role="switch" aria-checked="true" aria-label="Quiet hours"><span class="toggle-thumb"></span></button>
     </div>
   </div>
 </div>
@@ -501,23 +512,14 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 </div>
 
 <script>
-const TODAY_DAY = 3, TODAY_MONTH = 3, TODAY_YEAR = 2026;
-let currentMonth = 3, currentYear = 2026, selectedDay = null, editBillId = null, selectedIcon = '🏠';
-let billAnalysis = null, billAnalysisSeq = 0, billsSynced = false;
+const now = new Date();
+const TODAY_DAY = now.getDate(), TODAY_MONTH = now.getMonth(), TODAY_YEAR = now.getFullYear();
+let currentMonth = TODAY_MONTH, currentYear = TODAY_YEAR, selectedDay = null, editBillId = null, selectedIcon = '🏠';
+let billAnalysis = null, billAnalysisSeq = 0, billsSynced = false, billsLoadFailed = false, monthlyIncome = 0;
+const NOTIFICATION_DEFAULTS={reminderDays:3,dangerZone:true,upcomingBill:true,paymentConfirmed:true,monthlySummary:false,safeToSpend:true,quietHours:true};
+let notificationPreferences={...NOTIFICATION_DEFAULTS},preferencesSaveTimer=null,upcomingPreviewBillId=null;
 
-let BILLS = [
-  {id:1, name:'Rent',            amount:1850,day:1, cat:'housing',      icon:'🏠',recur:'monthly',paid:true},
-  {id:2, name:'Electricity',     amount:95,  day:5, cat:'utilities',    icon:'⚡',recur:'monthly',paid:false},
-  {id:3, name:'Internet',        amount:65,  day:5, cat:'utilities',    icon:'📡',recur:'monthly',paid:false},
-  {id:4, name:'Water & Gas',     amount:80,  day:6, cat:'utilities',    icon:'💧',recur:'monthly',paid:false},
-  {id:5, name:'Netflix',         amount:18,  day:7, cat:'subscriptions',icon:'🎬',recur:'monthly',paid:false},
-  {id:6, name:'Spotify',         amount:11,  day:8, cat:'subscriptions',icon:'🎵',recur:'monthly',paid:false},
-  {id:7, name:'iCloud',          amount:3,   day:12,cat:'subscriptions',icon:'☁️',recur:'monthly',paid:false},
-  {id:8, name:'Car Insurance',   amount:180, day:15,cat:'insurance',    icon:'🚗',recur:'monthly',paid:false},
-  {id:9, name:'Health Insurance',amount:160, day:15,cat:'insurance',    icon:'🏥',recur:'monthly',paid:false},
-  {id:10,name:'Student Loan',    amount:250, day:20,cat:'loans',        icon:'💳',recur:'monthly',paid:false},
-  {id:11,name:'Phone Plan',      amount:45,  day:28,cat:'utilities',    icon:'📱',recur:'monthly',paid:false},
-];
+let BILLS = [];
 
 const CAT_COLORS={housing:'#E05252',utilities:'#5B8DEF',subscriptions:'#9B72EF',insurance:'#E09040',loans:'#2DC98A',transport:'#9B72EF',other:'#6E6B64'};
 
@@ -537,7 +539,7 @@ async function apiErrorMessage(res, fallback) {
   return payload.error?.message || payload.message || fallback;
 }
 
-async function billApi(path, opts = {}) {
+async function billApi(path, opts = {}, retried = false) {
   const headers = { ...(opts.headers || {}) };
   if (opts.body && !(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
   const res = await fetch('/api/v1/bill-calendar' + path, {
@@ -545,6 +547,10 @@ async function billApi(path, opts = {}) {
     headers,
     credentials: 'include',
   });
+  if (res.status === 401 && !retried) {
+    const refresh = await fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' }).catch(() => null);
+    if (refresh?.ok) return billApi(path, opts, true);
+  }
   if (res.status === 204) return null;
   if (!res.ok) throw new Error(await apiErrorMessage(res, 'Bill calendar API failed'));
   const json = await res.json();
@@ -570,17 +576,31 @@ async function loadSavedBills() {
     if (Array.isArray(saved)) {
       BILLS = saved.map(normalizeBill);
       billsSynced = true;
+      billsLoadFailed = false;
       showToast('Bills synced', 'var(--teal)');
     }
-  } catch {
+  } catch (error) {
     billsSynced = false;
+    billsLoadFailed = true;
+    BILLS = [];
+    showToast(error.message || 'Sign in to load and save your bills', 'var(--red)');
   }
+}
+
+async function loadBillIncome() {
+  try {
+    const res = await fetch('/api/v1/income', { credentials: 'include' });
+    if (!res.ok) return;
+    const json = await res.json();
+    const income = json.data ?? json;
+    monthlyIncome = ['salary', 'side', 'passive'].reduce((sum, key) => sum + (Number(income[key]) || 0), 0);
+  } catch { monthlyIncome = 0; }
 }
 
 async function analyzeBills(){
   const seq=++billAnalysisSeq;
   try{
-    const result=await postTool('bill-calendar/analyze',{monthlyIncome:5200,todayDay:TODAY_DAY,bills:BILLS});
+    const result=await postTool('bill-calendar/analyze',{monthlyIncome:monthlyIncome || undefined,todayDay:TODAY_DAY,bills:BILLS.map(({id,...bill})=>bill)});
     if(seq!==billAnalysisSeq)return;
     billAnalysis=result;
     renderCalendar();renderTimeline();renderManageList();
@@ -600,6 +620,12 @@ function showTab(id,btn){
 }
 
 function getBillsForDay(d){return BILLS.filter(b=>b.day===d)}
+
+function daysUntilBill(day){
+  const due=new Date(currentYear,currentMonth,day);
+  const today=new Date(TODAY_YEAR,TODAY_MONTH,TODAY_DAY);
+  return Math.round((due-today)/86400000);
+}
 
 function detectDangerZones(){
   if(billAnalysis?.dangerDays)return billAnalysis.dangerDays;
@@ -644,7 +670,7 @@ function renderCalendar(){
         const dd=document.createElement('div');dd.className='cal-dots';
         bills.slice(0,4).forEach(b=>{
           const dot=document.createElement('div');dot.className='cal-dot';
-          const du=dn-TODAY_DAY;
+          const du=daysUntilBill(dn);
           dot.style.background=b.paid?'var(--teal)':du<0?'var(--red)':du<=3?'var(--amber)':'var(--gold)';
           dd.appendChild(dot);
         });
@@ -662,7 +688,7 @@ function updateStrip(){
   const total=billAnalysis?.total ?? BILLS.reduce((s,b)=>s+b.amount,0);
   const left=billAnalysis?.unpaid ?? BILLS.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
   const count=billAnalysis?.count ?? BILLS.length;
-  const incomePct=billAnalysis?.incomePercent ?? (5200 ? total / 5200 * 100 : 0);
+  const incomePct=billAnalysis?.incomePercent ?? (monthlyIncome ? total / monthlyIncome * 100 : null);
   document.getElementById('ms-total').textContent='$'+total.toLocaleString();
   document.getElementById('ms-count').textContent=count;
   document.getElementById('ms-left').textContent='$'+left.toLocaleString();
@@ -676,9 +702,9 @@ function updateStrip(){
   const manageSub=document.getElementById('manage-total-sub');
   if(manageSub) manageSub.textContent='Across '+count+' recurring bill'+(count===1?'':'s');
   const pctText=document.getElementById('manage-income-pct');
-  if(pctText) pctText.textContent=Math.round(incomePct)+'% of take-home income goes to fixed bills';
+  if(pctText) pctText.textContent=incomePct === null ? 'Add your monthly income to see bill load' : Math.round(incomePct)+'% of take-home income goes to fixed bills';
   const pctBar=document.getElementById('manage-income-bar');
-  if(pctBar) pctBar.style.width=Math.min(100,Math.max(0,incomePct)).toFixed(1)+'%';
+  if(pctBar) pctBar.style.width=incomePct === null ? '0%' : Math.min(100,Math.max(0,incomePct)).toFixed(1)+'%';
 }
 
 function renderDangerZoneCards(){
@@ -687,7 +713,8 @@ function renderDangerZoneCards(){
     billAnalysis.clusters.filter(c=>c.severity==='red').forEach(c=>{
       const card=document.createElement('div');
       card.className='danger-card';
-      card.innerHTML=`<div class="dz-head"><div class="dz-icon">🔴</div><div><div class="dz-title">Danger zone: Apr ${c.startDay}&ndash;${c.endDay}</div><div class="dz-sub">${c.bills.length} bills &middot; $${c.total.toFixed(0)} in 3 days</div></div></div><div class="dz-bills">${c.bills.map(b=>`<div class="dz-bill-row"><div class="dz-bill-icon">${b.icon||'•'}</div><div class="dz-bill-name">${b.name}</div><div class="dz-bill-date">Apr ${b.day}</div><div class="dz-bill-amt">$${b.amount}</div></div>`).join('')}</div>`;
+      const monthName=new Date(currentYear,currentMonth,1).toLocaleDateString('en-US',{month:'short'});
+      card.innerHTML=`<div class="dz-head"><div class="dz-icon">🔴</div><div><div class="dz-title">Danger zone: ${monthName} ${c.startDay}&ndash;${c.endDay}</div><div class="dz-sub">${c.bills.length} bills &middot; $${c.total.toFixed(0)} in 3 days</div></div></div><div class="dz-bills">${c.bills.map(b=>`<div class="dz-bill-row"><div class="dz-bill-icon">${b.icon||'•'}</div><div class="dz-bill-name">${b.name}</div><div class="dz-bill-date">${monthName} ${b.day}</div><div class="dz-bill-amt">$${b.amount}</div></div>`).join('')}</div>`;
       wrap.appendChild(card);
     });
     if(!wrap.children.length){
@@ -703,12 +730,13 @@ function renderDangerZoneCards(){
     const newBills=bw.filter(b=>!seen.has(b.id));
     if(newBills.length<3) continue;
     newBills.forEach(b=>seen.add(b.id));
-    const urgent=newBills.some(b=>!b.paid&&(b.actualDay-TODAY_DAY)<=3&&(b.actualDay-TODAY_DAY)>=-1);
+    const urgent=newBills.some(b=>!b.paid&&daysUntilBill(b.actualDay)<=3&&daysUntilBill(b.actualDay)>=-1);
     const card=document.createElement('div');
     card.className='danger-card'+(urgent?'':' amber');
     const tot=newBills.reduce((s,b)=>s+b.amount,0);
     const ed=d+2;
-    card.innerHTML=`<div class="dz-head"><div class="dz-icon">${urgent?'🔴':'⚠️'}</div><div><div class="dz-title${urgent?'':" amber"}">${urgent?'Danger zone':'Bill cluster'}: Apr ${d}&ndash;${ed}</div><div class="dz-sub">${newBills.length} bills &middot; $${tot.toFixed(0)} in 3 days</div></div></div><div class="dz-bills">${newBills.map(b=>`<div class="dz-bill-row"><div class="dz-bill-icon">${b.icon}</div><div class="dz-bill-name">${b.name}</div><div class="dz-bill-date">Apr ${b.actualDay}</div><div class="dz-bill-amt">$${b.amount}</div></div>`).join('')}</div>`;
+    const monthName=new Date(currentYear,currentMonth,1).toLocaleDateString('en-US',{month:'short'});
+    card.innerHTML=`<div class="dz-head"><div class="dz-icon">${urgent?'🔴':'⚠️'}</div><div><div class="dz-title${urgent?'':" amber"}">${urgent?'Danger zone':'Bill cluster'}: ${monthName} ${d}&ndash;${ed}</div><div class="dz-sub">${newBills.length} bills &middot; $${tot.toFixed(0)} in 3 days</div></div></div><div class="dz-bills">${newBills.map(b=>`<div class="dz-bill-row"><div class="dz-bill-icon">${b.icon}</div><div class="dz-bill-name">${b.name}</div><div class="dz-bill-date">${monthName} ${b.actualDay}</div><div class="dz-bill-amt">$${b.amount}</div></div>`).join('')}</div>`;
     wrap.appendChild(card);
   }
 }
@@ -717,18 +745,19 @@ function renderDayDetail(){
   const wrap=document.getElementById('day-detail-wrap');
   if(!selectedDay){wrap.innerHTML='';return;}
   const bills=getBillsForDay(selectedDay);
-  if(!bills.length){wrap.innerHTML=`<div class="day-detail"><div class="dd-head"><div class="dd-date">April ${selectedDay}</div><div class="dd-count">No bills</div></div><div style="font-size:13px;color:var(--ink3);text-align:center;padding:14px 0">No bills due on this day.</div></div>`;return;}
-  const du=selectedDay-TODAY_DAY;
+  const monthName=new Date(currentYear,currentMonth,1).toLocaleDateString('en-US',{month:'long'});
+  if(!bills.length){wrap.innerHTML=`<div class="day-detail"><div class="dd-head"><div class="dd-date">${monthName} ${selectedDay}</div><div class="dd-count">No bills</div></div><div style="font-size:13px;color:var(--ink3);text-align:center;padding:14px 0">No bills due on this day.</div></div>`;return;}
+  const du=daysUntilBill(selectedDay);
   const rows=bills.map(b=>{
-    let sc='upcoming',st='Apr '+b.day;
+    let sc='upcoming',st=monthName+' '+b.day;
     if(b.paid){sc='paid';st='Paid';}
     else if(du<0){sc='overdue';st=Math.abs(du)+'d overdue';}
     else if(du===0){sc='due';st='Due today';}
     else if(du<=3){sc='due';st='Due in '+du+'d';}
     const color=CAT_COLORS[b.cat]||'#6E6B64';
-    return `<div class="dd-bill"><div class="dd-icon" style="background:${color}22;border:1px solid ${color}33">${b.icon}</div><div class="dd-body"><div class="dd-name">${b.name}</div><div class="dd-meta">${b.recur} &middot; ${b.cat}</div><span class="dd-status ${sc}">${st}</span></div><div style="text-align:right"><div style="font-family:var(--fd);font-size:16px;color:var(--ink)">$${b.amount.toFixed(2)}</div>${!b.paid?`<button style="margin-top:4px;padding:3px 9px;border-radius:99px;border:1px solid rgba(45,201,138,.3);background:transparent;font-size:10px;color:var(--teal);cursor:pointer" onclick="markPaid(${b.id},event)">Mark paid</button>`:''}</div></div>`;
+    return `<div class="dd-bill"><div class="dd-icon" style="background:${color}22;border:1px solid ${color}33">${b.icon}</div><div class="dd-body"><div class="dd-name">${b.name}</div><div class="dd-meta">${b.recur} &middot; ${b.cat}</div><span class="dd-status ${sc}">${st}</span></div><div style="text-align:right"><div style="font-family:var(--fd);font-size:16px;color:var(--ink)">$${b.amount.toFixed(2)}</div>${!b.paid?`<button style="margin-top:4px;padding:3px 9px;border-radius:99px;border:1px solid rgba(45,201,138,.3);background:transparent;font-size:10px;color:var(--teal);cursor:pointer" onclick="markPaid('${b.id}',event)">Mark paid</button>`:''}</div></div>`;
   }).join('');
-  wrap.innerHTML=`<div class="day-detail"><div class="dd-head"><div class="dd-date">April ${selectedDay}</div><div class="dd-count">${bills.length} bill${bills.length>1?'s':''} &middot; $${bills.reduce((s,b)=>s+b.amount,0).toFixed(0)}</div></div>${rows}</div>`;
+  wrap.innerHTML=`<div class="day-detail"><div class="dd-head"><div class="dd-date">${monthName} ${selectedDay}</div><div class="dd-count">${bills.length} bill${bills.length>1?'s':''} &middot; $${bills.reduce((s,b)=>s+b.amount,0).toFixed(0)}</div></div>${rows}</div>`;
 }
 
 async function markPaid(id,e){
@@ -738,7 +767,7 @@ async function markPaid(id,e){
   const nextPaid = !b.paid;
   b.paid=nextPaid;renderCalendar();renderTimeline();renderManageList();analyzeBills();
   try {
-    if (billsSynced) Object.assign(b, normalizeBill(await billApi('/bills/'+encodeURIComponent(id), { method:'PATCH', body: JSON.stringify({ paid: nextPaid }) })));
+    Object.assign(b, normalizeBill(await billApi('/bills/'+encodeURIComponent(id), { method:'PATCH', body: JSON.stringify({ paid: nextPaid }) })));
     showToast(b.paid?b.name+' marked paid ✓':b.name+' marked unpaid',b.paid?'var(--teal)':'var(--amber)');
   } catch (err) {
     b.paid=!nextPaid;renderCalendar();renderTimeline();renderManageList();analyzeBills();
@@ -763,18 +792,19 @@ function renderTimeline(){
   days.forEach(day=>{
     const bills=groups[day];
     const tot=bills.reduce((s,b)=>s+b.amount,0);
-    const du=day-TODAY_DAY;
+    const du=daysUntilBill(day);
     let dl;
-    if(du<0) dl=`April ${day} · ${Math.abs(du)} days ago`;
-    else if(du===0) dl=`Today · April ${day}`;
-    else dl=`April ${day} · in ${du} day${du>1?'s':''}`;
+    const monthName=new Date(currentYear,currentMonth,1).toLocaleDateString('en-US',{month:'long'});
+    if(du<0) dl=`${monthName} ${day} · ${Math.abs(du)} days ago`;
+    else if(du===0) dl=`Today · ${monthName} ${day}`;
+    else dl=`${monthName} ${day} · in ${du} day${du>1?'s':''}`;
     const h=document.createElement('div');
     h.className='tl-section-head';
     h.innerHTML=`<div class="tl-date-label">${dl}</div><div class="tl-date-total">$${tot.toFixed(0)}</div>`;
     list.appendChild(h);
     bills.forEach((b,idx)=>{
       const item=document.createElement('div');
-      const du2=b.day-TODAY_DAY;
+      const du2=daysUntilBill(b.day);
       item.className='tl-item';
       if(b.paid) item.classList.add('paid');
       else if(du2<0) item.classList.add('overdue');
@@ -786,7 +816,7 @@ function renderTimeline(){
       else if(du2<0){sc='overdue';st=Math.abs(du2)+'d overdue';}
       else if(du2===0){sc='due';st='Due today';}
       else if(du2<=3){sc='due';st='Due in '+du2+'d';}
-      else{sc='upcoming';st='Apr '+b.day;}
+      else{sc='upcoming';st=new Date(currentYear,currentMonth,b.day).toLocaleDateString('en-US',{month:'short',day:'numeric'});}
       const c=CAT_COLORS[b.cat]||'#6E6B64';
       item.innerHTML=`<div class="tl-icon" style="background:${c}18;border:1px solid ${c}28">${b.icon}</div><div class="tl-body"><div class="tl-name">${b.name}</div><div class="tl-meta">${b.recur} &middot; ${b.cat}</div></div><div class="tl-right"><div class="tl-amount">$${b.amount.toFixed(2)}</div><div class="tl-status ${sc}">${st}</div></div>`;
       item.onclick=()=>openEditBillModal(b.id);
@@ -800,20 +830,31 @@ function renderTimeline(){
 function renderManageList(){
   const list=document.getElementById('manage-list');list.innerHTML='';
   updateStrip();
+  const totals={};
+  BILLS.forEach(b=>{totals[b.cat]=(totals[b.cat]||0)+b.amount;});
+  const breakdown=document.querySelector('.btb-breakdown');
+  if(breakdown){
+    breakdown.innerHTML=Object.keys(totals).length ? Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([cat,total])=>`<div class="btb-cat"><div class="btb-cat-dot" style="background:${CAT_COLORS[cat]||CAT_COLORS.other}"></div>${cat[0].toUpperCase()+cat.slice(1)} $${total.toFixed(2)}</div>`).join('') : '<div class="btb-cat">Add bills to see category totals</div>';
+  }
+  const pct=billAnalysis?.incomePercent ?? (monthlyIncome ? BILLS.reduce((sum,b)=>sum+b.amount,0)/monthlyIncome*100 : null);
+  const gauge=document.querySelector('.bills-total-bar svg circle:nth-child(2)');
+  if(gauge) gauge.setAttribute('stroke-dashoffset',String(pct===null?150.8:150.8*(1-Math.min(100,pct)/100)));
+  const gaugeText=document.querySelector('.bills-total-bar svg text');
+  if(gaugeText) gaugeText.textContent=pct===null?'—':`${Math.round(pct)}%`;
   if(!BILLS.length){list.innerHTML='<div class="day-detail"><div style="font-size:13px;color:var(--ink3);text-align:center;padding:14px 0">No saved bills yet.</div></div>';return;}
   [...BILLS].sort((a,b)=>a.day-b.day).forEach(b=>{
-    const du=b.day-TODAY_DAY;
+    const du=daysUntilBill(b.day);
     let dt;
     if(b.paid) dt='Paid this month';
     else if(du<0) dt=Math.abs(du)+'d overdue';
     else if(du===0) dt='Due today';
     else if(du===1) dt='Due tomorrow';
-    else dt='Due Apr '+b.day;
+    else dt='Due '+new Date(currentYear,currentMonth,1).toLocaleDateString('en-US',{month:'short'})+' '+b.day;
     const dtColor=b.paid?'var(--teal)':du<0?'var(--red)':du<=3?'var(--amber)':'var(--ink3)';
     const c=CAT_COLORS[b.cat]||'#6E6B64';
     const row=document.createElement('div');
     row.className='bill-manage-row';
-    row.innerHTML=`<div class="bm-icon" style="background:${c}18;border:1px solid ${c}28">${b.icon}</div><div class="bm-body"><div class="bm-name">${b.name}</div><div class="bm-meta">${b.recur} &middot; ${b.cat}</div></div><div class="bm-right"><div class="bm-amount">$${b.amount.toFixed(2)}</div><div class="bm-due" style="color:${dtColor}">${dt}</div><div class="bm-actions">${!b.paid?`<button class="bm-btn" onclick="markPaid(${b.id},event)">Mark paid</button>`:''}<button class="bm-btn edit" onclick="openEditBillModal(${b.id})">Edit</button></div></div>`;
+    row.innerHTML=`<div class="bm-icon" style="background:${c}18;border:1px solid ${c}28">${b.icon}</div><div class="bm-body"><div class="bm-name">${b.name}</div><div class="bm-meta">${b.recur} &middot; ${b.cat}</div></div><div class="bm-right"><div class="bm-amount">$${b.amount.toFixed(2)}</div><div class="bm-due" style="color:${dtColor}">${dt}</div><div class="bm-actions">${!b.paid?`<button class="bm-btn" onclick="markPaid('${b.id}',event)">Mark paid</button>`:''}<button class="bm-btn edit" onclick="openEditBillModal('${b.id}')">Edit</button></div></div>`;
     list.appendChild(row);
   });
 }
@@ -863,10 +904,18 @@ async function saveBill(){
   const day=parseInt(document.getElementById('bm-day').value)||0;
   const cat=document.getElementById('bm-cat').value;
   const recur=document.getElementById('bm-recur').value;
-  if(!name||!amount||!day||day<1||day>31){
+  if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(day)||day<1||day>31){
     if(!name) document.getElementById('bm-name').style.borderColor='var(--red)';
+    else document.getElementById('bm-name').style.borderColor='';
+    if(!Number.isFinite(amount)||amount<=0) document.getElementById('bm-amount').style.borderColor='var(--red)';
+    else document.getElementById('bm-amount').style.borderColor='';
+    if(!Number.isInteger(day)||day<1||day>31) document.getElementById('bm-day').style.borderColor='var(--red)';
+    else document.getElementById('bm-day').style.borderColor='';
+    showToast('Enter a bill name, positive amount, and due day from 1 to 31', 'var(--red)');
     return;
   }
+  ['bm-name','bm-amount','bm-day'].forEach(id=>document.getElementById(id).style.borderColor='');
+  if(!billsSynced){showToast(billsLoadFailed?'Could not connect to bills. Sign in and try again.':'Bills are still loading. Try again in a moment.', 'var(--red)');return;}
   const payload = {name,amount,day,cat,recur,icon:selectedIcon};
   if(editBillId){
     const b=BILLS.find(x=>x.id===editBillId);
@@ -874,7 +923,7 @@ async function saveBill(){
     if(b) Object.assign(b,payload);
     closeBillModal();renderCalendar();renderTimeline();renderManageList();analyzeBills();
     try {
-      if (billsSynced && b) Object.assign(b, normalizeBill(await billApi('/bills/'+encodeURIComponent(editBillId), { method:'PATCH', body: JSON.stringify(payload) })));
+      if (b) Object.assign(b, normalizeBill(await billApi('/bills/'+encodeURIComponent(editBillId), { method:'PATCH', body: JSON.stringify(payload) })));
       showToast(name+' updated','var(--gold)');
     } catch (err) {
       if (b && previous) Object.assign(b, previous);
@@ -886,11 +935,9 @@ async function saveBill(){
     BILLS.push(temp);
     closeBillModal();renderCalendar();renderTimeline();renderManageList();analyzeBills();
     try {
-      if (billsSynced) {
-        const created = normalizeBill(await billApi('/bills', { method:'POST', body: JSON.stringify({...payload, paid:false}) }));
-        const idx=BILLS.findIndex(b=>b.id===temp.id);
-        if(idx!==-1) BILLS[idx]=created;
-      }
+      const created = normalizeBill(await billApi('/bills', { method:'POST', body: JSON.stringify({...payload, paid:false}) }));
+      const idx=BILLS.findIndex(b=>b.id===temp.id);
+      if(idx!==-1) BILLS[idx]=created;
       showToast(name+' added','var(--teal)');
     } catch (err) {
       BILLS=BILLS.filter(b=>b.id!==temp.id);
@@ -907,7 +954,7 @@ async function deleteBill(){
   BILLS=BILLS.filter(x=>x.id!==editBillId);
   closeBillModal();renderCalendar();renderTimeline();renderManageList();analyzeBills();
   try {
-    if (billsSynced) await billApi('/bills/'+encodeURIComponent(editBillId), { method:'DELETE' });
+    await billApi('/bills/'+encodeURIComponent(editBillId), { method:'DELETE' });
     showToast(b.name+' removed','var(--red)');
   } catch (err) {
     if (previous) BILLS.push(previous);
@@ -917,10 +964,65 @@ async function deleteBill(){
 }
 
 function selectTiming(el){
-  document.querySelectorAll('.timing-chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  showToast('Reminder timing updated','var(--teal)');
+  notificationPreferences.reminderDays=Number(el.dataset.days);
+  renderNotificationPreferences();
+  saveNotificationPreferences();
 }
+
+function renderNotificationPreferences(){
+  document.querySelectorAll('.timing-chip').forEach(chip=>chip.classList.toggle('on',Number(chip.dataset.days)===notificationPreferences.reminderDays));
+  document.querySelectorAll('.toggle[data-pref]').forEach(toggle=>{
+    const enabled=Boolean(notificationPreferences[toggle.dataset.pref]);
+    toggle.classList.toggle('on',enabled);
+    toggle.setAttribute('aria-checked',String(enabled));
+  });
+  const timing=document.querySelector('.notif-row [data-pref="upcomingBill"]')?.closest('.notif-row')?.querySelector('.notif-desc');
+  if(timing) timing.textContent=`Reminder preference: ${notificationPreferences.reminderDays} day${notificationPreferences.reminderDays===1?'':'s'} before due date`;
+}
+
+async function loadNotificationPreferences(){
+  try{
+    const saved=await billApi('/notification-preferences');
+    notificationPreferences={...NOTIFICATION_DEFAULTS,...saved};
+    renderNotificationPreferences();
+  }catch(error){
+    const status=document.getElementById('preferences-status');
+    if(status) status.textContent=error.message||'Could not load reminder preferences';
+  }
+}
+
+async function saveNotificationPreferences(){
+  clearTimeout(preferencesSaveTimer);
+  const status=document.getElementById('preferences-status');
+  if(status) status.textContent='Saving preferences…';
+  preferencesSaveTimer=setTimeout(async()=>{
+    try{
+      const saved=await billApi('/notification-preferences',{method:'PATCH',body:JSON.stringify(notificationPreferences)});
+      notificationPreferences={...NOTIFICATION_DEFAULTS,...saved};
+      renderNotificationPreferences();
+      if(status) status.textContent='Preferences saved to your account';
+    }catch(error){
+      if(status) status.textContent=error.message||'Could not save preferences';
+      showToast('Could not save reminder settings','var(--red)');
+    }
+  },250);
+}
+
+function openUpcomingBill(){
+  const bill=BILLS.find(item=>item.id===upcomingPreviewBillId);
+  showTab('calendar',document.querySelectorAll('.sn-tab')[0]);
+  if(!bill) return;
+  currentMonth=TODAY_MONTH;currentYear=TODAY_YEAR;selectedDay=bill.day;
+  renderCalendar();
+  document.getElementById('day-detail-wrap')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+document.querySelectorAll('.toggle[data-pref]').forEach(toggle=>toggle.addEventListener('click',()=>{
+  const key=toggle.dataset.pref;
+  notificationPreferences[key]=!notificationPreferences[key];
+  renderNotificationPreferences();
+  saveNotificationPreferences();
+}));
 
 let toastTimer;
 function showToast(msg,color='var(--teal)'){
@@ -935,7 +1037,15 @@ function showToast(msg,color='var(--teal)'){
 }
 
 async function initBillsPage(){
-  await loadSavedBills();
+  await Promise.all([loadSavedBills(), loadBillIncome(), loadNotificationPreferences()]);
+  const nextBill=[...BILLS].filter(b=>!b.paid).sort((a,b)=>((a.day-TODAY_DAY+31)%31)-((b.day-TODAY_DAY+31)%31))[0];
+  upcomingPreviewBillId=nextBill?.id ?? null;
+  const preview=document.getElementById('bill-reminder-preview');
+  const previewTitle=document.querySelector('.np-title');
+  if(previewTitle) previewTitle.textContent=nextBill ? `🔔 ${nextBill.name} · $${nextBill.amount.toFixed(2)}` : billsLoadFailed?'🔔 Bills unavailable':'🔔 No upcoming bills';
+  if(preview) preview.textContent=nextBill ? `Due ${nextBill.day===TODAY_DAY?'today':`on ${new Date(currentYear,currentMonth,nextBill.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})}`}. Your reminder preference is ${notificationPreferences.reminderDays} days before.` : billsLoadFailed?'Could not load bills. Sign in with Bill Calendar access and retry.':'No unpaid bills. Add a bill to see your next due date here.';
+  const previewButton=document.getElementById('preview-open-bill');
+  if(previewButton) previewButton.disabled=!nextBill;
   renderCalendar();renderTimeline();renderManageList();analyzeBills();
 }
 

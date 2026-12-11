@@ -154,14 +154,16 @@ describe('Real-data system smoke test', () => {
         paypal: { configured: false, credentialMode: 'test', env: 'sandbox' },
       })),
       setActiveEnvironment: jest.fn((mode: 'test' | 'live') => ({ active: mode })),
+      teamPriceCents: jest.fn((plan: string) => plan === 'growth' ? 1000 : 1200),
+      secretKey: jest.fn(() => undefined),
     };
-    const notifications = {
+    const teamNotifications = {
       isEmailDeliveryConfigured: jest.fn(() => true),
       queueTeamInvite: jest.fn().mockResolvedValue(undefined),
       queueTeamMemberJoined: jest.fn().mockResolvedValue(undefined),
       queueTeamPaymentConfirmed: jest.fn().mockResolvedValue(undefined),
     };
-    const teamsService = new TeamsService(teams as any, members as any, config as any, paymentEnv as any, notifications as any);
+    const teamsService = new TeamsService(teams as any, members as any, config as any, paymentEnv as any, teamNotifications as any);
     const admin = new AdminService(
       config as any,
       {} as any,
@@ -233,17 +235,16 @@ describe('Real-data system smoke test', () => {
 
     const updatedPortal = await teamsService.updateSettingsForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, {
       companyName: 'Nimbus Finance Group',
-      adminEmail: 'ops@nimbusfinance.com',
       senderName: 'Nimbus People Team',
     });
     expect(updatedPortal.team).toEqual(expect.objectContaining({
       companyName: 'Nimbus Finance Group',
-      adminEmail: 'ops@nimbusfinance.com',
+      adminEmail: 'alex.admin@nimbusfinance.com',
       senderName: 'Nimbus People Team',
     }));
 
     teams.rows[0].seatCount = 7;
-    const bulkPortal = await teamsService.bulkInviteForAdmin('ops@nimbusfinance.com', teams.rows[0].id, {
+    const bulkPortal = await teamsService.bulkInviteForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, {
       invites: [
         { email: 'bulk.one@nimbusfinance.com', name: 'Bulk One' },
         { email: 'Bulk.Two@NimbusFinance.com', name: 'Bulk Two' },
@@ -259,16 +260,16 @@ describe('Real-data system smoke test', () => {
     const fiveInvite = members.rows.find((member) => member.email === 'five@nimbusfinance.com');
     expect(fiveInvite).toBeDefined();
     const previousInviteExpiry = fiveInvite!.inviteExpiresAt;
-    const resentPortal = await teamsService.resendInviteForAdmin('ops@nimbusfinance.com', teams.rows[0].id, fiveInvite!.id);
+    const resentPortal = await teamsService.resendInviteForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, fiveInvite!.id);
     const resentInvite = resentPortal.members.find((member) => member.email === 'five@nimbusfinance.com');
     expect(resentInvite).toEqual(expect.objectContaining({ status: 'pending' }));
     expect(members.rows.find((member) => member.id === fiveInvite!.id)?.inviteExpiresAt).not.toBe(previousInviteExpiry);
 
-    await expect(teamsService.updateSeatsForAdmin('ops@nimbusfinance.com', teams.rows[0].id, {
+    await expect(teamsService.updateSeatsForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, {
       seatCount: 4,
     })).rejects.toThrow(BadRequestException);
 
-    const cancelledPortal = await teamsService.cancelInviteForAdmin('ops@nimbusfinance.com', teams.rows[0].id, fiveInvite!.id);
+    const cancelledPortal = await teamsService.cancelInviteForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, fiveInvite!.id);
     expect(cancelledPortal.members.some((member) => member.email === 'five@nimbusfinance.com')).toBe(false);
     expect(cancelledPortal.metrics).toEqual(expect.objectContaining({
       activeEmployees: 2,
@@ -280,7 +281,7 @@ describe('Real-data system smoke test', () => {
 
     const activeMember = members.rows.find((member) => member.email === 'one@nimbusfinance.com');
     expect(activeMember).toBeDefined();
-    const removedPortal = await teamsService.removeMemberForAdmin('ops@nimbusfinance.com', teams.rows[0].id, activeMember!.id);
+    const removedPortal = await teamsService.removeMemberForAdmin('alex.admin@nimbusfinance.com', teams.rows[0].id, activeMember!.id);
     expect(removedPortal.members.some((member) => member.email === 'one@nimbusfinance.com')).toBe(false);
     expect(removedPortal.metrics).toEqual(expect.objectContaining({
       activeEmployees: 1,
@@ -293,7 +294,7 @@ describe('Real-data system smoke test', () => {
     const accounts = await teamsService.listAccounts(10);
     expect(accounts[0]).toEqual(expect.objectContaining({
       companyName: 'Nimbus Finance Group',
-      adminEmail: 'ops@nimbusfinance.com',
+      adminEmail: 'alex.admin@nimbusfinance.com',
       activeMembers: 1,
       pendingInvites: 4,
       usedSeats: 5,
