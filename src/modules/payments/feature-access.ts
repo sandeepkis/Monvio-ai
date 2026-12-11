@@ -1,0 +1,127 @@
+import type { SubscriptionPlan } from './subscription.entity';
+
+export type AccessPlan = 'free' | 'trial' | 'enterprise' | SubscriptionPlan;
+
+export type FeatureKey =
+  | 'core_app'
+  | 'income'
+  | 'budget'
+  | 'entries'
+  | 'streak'
+  | 'goals'
+  | 'reports'
+  | 'ai_recommendations'
+  | 'bank_sync'
+  | 'subscription_detector'
+  | 'bill_calendar'
+  | 'receipt_ocr'
+  | 'true_cost_full'
+  | 'couples_household';
+
+export interface FeatureDefinition {
+  key: FeatureKey;
+  label: string;
+  description: string;
+  plans: AccessPlan[];
+}
+
+export const ACCESS_PLANS: AccessPlan[] = ['free', 'trial', 'pro', 'premium', 'enterprise'];
+
+export const FEATURE_CATALOG: Record<FeatureKey, FeatureDefinition> = {
+  core_app: {
+    key: 'core_app',
+    label: 'Core app',
+    description: 'Dashboard, safe-to-spend number, and account data.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  income: {
+    key: 'income',
+    label: 'Income setup',
+    description: 'Monthly income, savings target, and invest target.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  budget: {
+    key: 'budget',
+    label: 'Budgeting',
+    description: 'Fixed, variable, and financial budget categories.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  entries: {
+    key: 'entries',
+    label: 'Spending entries',
+    description: 'Manual spending logs and transaction history.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  streak: {
+    key: 'streak',
+    label: 'Streaks',
+    description: 'Daily logging streak and habit reminders.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  goals: {
+    key: 'goals',
+    label: 'Goals',
+    description: 'Savings, debt, emergency, house, and vacation goals.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  reports: {
+    key: 'reports',
+    label: 'Reports',
+    description: 'Monthly, daily, benchmark, and budget-vs-actual reports.',
+    plans: ['trial', 'pro', 'premium', 'enterprise'],
+  },
+  ai_recommendations: {
+    key: 'ai_recommendations',
+    label: 'AI recommendations',
+    description: 'Personalized spending insights and financial Q&A.',
+    plans: ['pro', 'premium', 'enterprise'],
+  },
+  bank_sync: {
+    key: 'bank_sync',
+    label: 'Bank sync',
+    description: 'Plaid connection and automatic transaction sync.',
+    plans: ['premium', 'enterprise'],
+  },
+  subscription_detector: {
+    key: 'subscription_detector',
+    label: 'Subscription detector',
+    description: 'Detect recurring subscription-style spending.',
+    plans: ['pro', 'premium', 'enterprise'],
+  },
+  bill_calendar: {
+    key: 'bill_calendar',
+    label: 'Bill calendar',
+    description: 'Bill calendar and danger-zone alerts.',
+    plans: ['pro', 'premium', 'enterprise'],
+  },
+  receipt_ocr: {
+    key: 'receipt_ocr',
+    label: 'Receipt photo logging',
+    description: 'OCR-powered receipt capture.',
+    plans: ['pro', 'premium', 'enterprise'],
+  },
+  true_cost_full: {
+    key: 'true_cost_full',
+    label: 'True Cost full insights',
+    description: 'All True Cost converter insights.',
+    plans: ['pro', 'premium', 'enterprise'],
+  },
+  couples_household: {
+    key: 'couples_household',
+    label: 'Couples and household mode',
+    description: 'Shared household budgeting and partner access.',
+    plans: ['premium', 'enterprise'],
+  },
+};
+
+export const FEATURE_KEYS = Object.keys(FEATURE_CATALOG) as FeatureKey[];
+
+export function featureAllowedForPlan(feature: FeatureKey, plan: AccessPlan): boolean {
+  return FEATURE_CATALOG[feature].plans.includes(plan);
+}
+
+export function featuresForPlan(plan: AccessPlan): FeatureDefinition[] {
+  return FEATURE_KEYS
+    .filter((feature) => featureAllowedForPlan(feature, plan))
+    .map((feature) => FEATURE_CATALOG[feature]);
+}

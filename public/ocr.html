@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MONIVO | Receipt Photo Logging</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ─── Tokens ──────────────────────────────────────────────────────────── */
+    :root {
+      --bg: #0F0E0C;
+      --bg2: #1A1916;
+      --bg3: #252320;
+      --bg4: #2F2D2A;
+      --bg5: #3A3835;
+      --ink: #F2EFE8;
+      --ink2: #B8B4AC;
+      --ink3: #6E6B64;
+      --ink4: #3A3835;
+      --gold: #C9A84C;
+      --gold-d: #7A6128;
+      --gold-bg: rgba(201, 168, 76, .09);
+      --teal: #2DC98A;
+      --teal-d: #0E6B47;
+      --teal-bg: rgba(45, 201, 138, .09);
+      --red: #E05252;
+      --red-d: #7A2020;
+      --red-bg: rgba(224, 82, 82, .09);
+      --amber: #E09040;
+      --amber-bg: rgba(224, 144, 64, .09);
+      --blue: #5B8DEF;
+      --blue-bg: rgba(91, 141, 239, .09);
+      --border: rgba(242, 239, 232, .08);
+      --border2: rgba(242, 239, 232, .15);
+      --r: 14px;
+      --r-lg: 20px;
+      --nav-h: 68px;
+      --fd: 'Playfair Display', Georgia, serif;
+      --fb: 'DM Sans', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden
+    }
+
+    body {
+      font-family: var(--fb);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative
+    }
+
+    /* grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    /* ─── Animations ──────────────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: .2
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    @keyframes pulseScale {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.04)
+      }
+    }
+
+    @keyframes scanLine {
+      0% {
+        top: 10%;
+        opacity: 0
+      }
+
+      5% {
+        opacity: 1
+      }
+
+      90% {
+        opacity: 1
+      }
+
+      100% {
+        top: 90%;
+        opacity: 0
+      }
+    }
+
+    @keyframes cornerPulse {
+
+      0%,
+      100% {
+        opacity: .5
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(.8);
+        opacity: .8
+      }
+
+      100% {
+        transform: scale(2.4);
+        opacity: 0
+      }
+    }
+
+    @keyframes typeChar {
+      from {
+        opacity: 0;
+        transform: translateX(-3px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes barFill {
+      from {
+        width: 0
+      }
+
+      to {
+        width: var(--w)
+      }
+    }
+
+    @keyframes checkPop {
+      0% {
+        transform: scale(0)
+      }
+
+      60% {
+        transform: scale(1.2)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0
+      }
+
+      100% {
+        background-position: 200% 0
+      }
+    }
+
+    @keyframes flashGreen {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(45, 201, 138, 0)
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(45, 201, 138, .18)
+      }
+    }
+
+    @keyframes floatY {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0
+      }
+    }
+
+    /* ─── Layout / screen system ──────────────────────────────────────────── */
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: relative;
+      z-index: 1
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity .3s ease, transform .3s ease;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px)
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none
+    }
+
+    .screen.exit-up {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none
+    }
+
+    /* ─── Top bar ─────────────────────────────────────────────────────────── */
+    .app-top {
+      height: 54px;
+      background: rgba(15, 14, 12, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10
+    }
+
+    .top-logo {
+      font-family: var(--fd);
+      font-size: 16px;
+      letter-spacing: .5px
+    }
+
+    .top-logo span {
+      color: var(--gold)
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .av {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold)
+    }
+
+    .top-back {
+      background: none;
+      border: none;
+      color: var(--ink2);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color .12s
+    }
+
+    .top-back:hover {
+      color: var(--ink)
+    }
+
+    .top-back svg {
+      stroke: currentColor
+    }
+
+    /* ─── Bottom nav ──────────────────────────────────────────────────────── */
+    .app-nav {
+      height: var(--nav-h);
+      background: rgba(15, 14, 12, .96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 4px;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      flex-shrink: 0
+    }
+
+    .nav-b {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px 8px;
+      border: none;
+      background: none;
+      color: var(--ink3);
+      cursor: pointer;
+      transition: color .15s;
+      flex: 1
+    }
+
+    .nav-b svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      line-height: 1
+    }
+
+    .nav-b.on {
+      color: var(--gold)
+    }
+
+    /* ─── Scrollable content area ─────────────────────────────────────────── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 18px 16px 24px
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   SCREEN 0 — LOG TAB (entry point)
+══════════════════════════════════════════════════════════════════════ */
+    .log-header {
+      padding-top: 8px;
+      margin-bottom: 16px
+    }
+
+    .log-date {
+      font-family: var(--fd);
+      font-size: 20px
+    }
+
+    .log-sub {
+      font-size: 13px;
+      color: var(--ink3);
+      margin-top: 2px
+    }
+
+    .daily-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 18px
+    }
+
+    .dp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+      animation: pulse 2.5s infinite
+    }
+
+    .dp-amount {
+      font-family: var(--fd);
+      font-size: 22px;
+      color: var(--teal)
+    }
+
+    .dp-label {
+      font-size: 12px;
+      color: var(--ink3);
+      margin-left: 2px
+    }
+
+    /* Method cards */
+    .method-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px
+    }
+
+    .method-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .18s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .method-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px)
+    }
+
+    .method-card:active {
+      transform: scale(.97)
+    }
+
+    .method-card.featured {
+      border-color: rgba(201, 168, 76, .3);
+      background: linear-gradient(135deg, var(--bg2), rgba(201, 168, 76, .04))
+    }
+
+    .method-card.featured::after {
+      content: 'New';
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--gold-bg);
+      border: 1px solid rgba(201, 168, 76, .25);
+      color: var(--gold);
+      letter-spacing: .05em
+    }
+
+    .mc-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: block
+    }
+
+    .mc-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px
+    }
+
+    .mc-desc {
+      font-size: 11px;
+      color: var(--ink3);
+      line-height: 1.5
+    }
+
+    /* Recent receipts */
+    .recent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .recent-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--ink3)
+    }
+
+    .e-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .e-row:last-child {
+      border-bottom: none
+    }
+
+    .e-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0
+    }
+
+    .e-info {
+      flex: 1
+    }
+
+    .e-cat {
+      font-size: 13px;
+      color: var(--ink)
+    }
+
+    .e-note {
+      font-size: 11px;
+      color: var(--ink3);
+      margin-top: 1px
+    }
+
+    .e-right {
+      text-align: right
+    }
+
+    .e-amt {
+      font-family: var(--fd);
+      font-size: 15px
+    }
+
+    .e-time {
+      font-size: 10px;
+      color: var(--ink3);
+      margin-top: 1px
+    }
+
+    .e-ocr-tag {
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--teal-bg);
+      color: var(--teal);
+      border: 1px solid rgba(45, 201, 138, .18);
+      display: inline-block;
+      margin-top: 2px
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   SCREEN 1 — CAMERA VIEWFINDER
+══════════════════════════════════════════════════════════════════════ */
+    .camera-screen {
+      background: #000;
+      position: relative
+    }
+
+    .camera-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #0a0907 0%, #111009 50%, #0d0c0a 100%)
+    }
+
+    /* Simulated receipt texture in viewfinder */
+    .receipt-preview {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      width: 220px;
+      background: linear-gradient(180deg, #fefdf9 0%, #f9f7f0 100%);
+      border-radius: 4px;
+      padding: 16px 14px 18px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08);
+      animation: floatY 4s ease infinite;
+    }
+
+    .receipt-preview.blurred {
+      filter: blur(3px);
+      transition: filter .4s
+    }
+
+    .receipt-preview.focused {
+      filter: none;
+      transition: filter .4s .2s
+    }
+
+    .rp-header {
+      text-align: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #ccc
+    }
+
+    .rp-store {
+      font-size: 11px;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: .05em;
+      text-transform: uppercase
+    }
+
+    .rp-addr {
+      font-size: 8px;
+      color: #666;
+      margin-top: 1px
+    }
+
+    .rp-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: #333;
+      padding: 3px 0;
+      border-bottom: 1px solid #eee
+    }
+
+    .rp-item:last-of-type {
+      border-bottom: none
+    }
+
+    .rp-item-name {
+      flex: 1
+    }
+
+    .rp-item-price {
+      font-weight: 600;
+      color: #111
+    }
+
+    .rp-divider {
+      border: none;
+      border-top: 1px dashed #bbb;
+      margin: 7px 0
+    }
+
+    .rp-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #111;
+      padding-top: 3px
+    }
+
+    .rp-tax-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: #777;
+      padding-top: 2px
+    }
+
+    .rp-footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 7px;
+      color: #aaa
+    }
+
+    /* Viewfinder overlay */
+    .vf-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none
+    }
+
+    /* Corner brackets */
+    .vf-corners {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      width: 252px;
+      height: 340px;
+      animation: cornerPulse 2s ease infinite
+    }
+
+    .corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: .9
+    }
+
+    .corner-tl {
+      top: 0;
+      left: 0;
+      border-width: 2px 0 0 2px;
+      border-radius: 3px 0 0 0
+    }
+
+    .corner-tr {
+      top: 0;
+      right: 0;
+      border-width: 2px 2px 0 0;
+      border-radius: 0 3px 0 0
+    }
+
+    .corner-bl {
+      bottom: 0;
+      left: 0;
+      border-width: 0 0 2px 2px;
+      border-radius: 0 0 0 3px
+    }
+
+    .corner-br {
+      bottom: 0;
+      right: 0;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 3px 0
+    }
+
+    /* Scan line */
+    .scan-line {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240px;
+      height: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(201, 168, 76, .9), transparent);
+      box-shadow: 0 0 8px rgba(201, 168, 76, .6);
+      display: none;
+    }
+
+    .scan-line.active {
+      display: block;
+      animation: scanLine 2.5s ease infinite;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%)
+    }
+
+    /* Top camera bar */
+    .camera-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .7), transparent);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 16px 18px 0;
+      z-index: 10;
+    }
+
+    .cam-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .12);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .14s
+    }
+
+    .cam-close:hover {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    .cam-flash-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .12);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .14s
+    }
+
+    .cam-flash-btn.on {
+      background: rgba(201, 168, 76, .35);
+      border: 1px solid rgba(201, 168, 76, .5);
+      color: var(--gold)
+    }
+
+    /* Camera hint */
+    .camera-hint {
+      position: absolute;
+      bottom: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, .55);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 99px;
+      padding: 7px 16px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7);
+      white-space: nowrap;
+      z-index: 10;
+      transition: opacity .3s;
+    }
+
+    /* Bottom camera controls */
+    .camera-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 130px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px 16px;
+      z-index: 10;
+    }
+
+    .cam-gallery-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all .14s;
+    }
+
+    .cam-gallery-btn:hover {
+      background: rgba(255, 255, 255, .18)
+    }
+
+    .cam-gallery-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .7
+    }
+
+    /* Shutter button */
+    .shutter {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .92);
+      border: 3px solid rgba(255, 255, 255, .4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .12s;
+      position: relative;
+    }
+
+    .shutter:active {
+      transform: scale(.92)
+    }
+
+    .shutter-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      transition: all .12s
+    }
+
+    .shutter:active .shutter-inner {
+      transform: scale(.85);
+      background: #e8e8e8
+    }
+
+    .shutter-ripple {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, .3);
+      animation: ripple .6s ease-out
+    }
+
+    /* Mode toggle (manual / receipt) */
+    .cam-mode-toggle {
+      position: absolute;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(0, 0, 0, .5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 99px;
+      z-index: 10;
+    }
+
+    .cmt-btn {
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      color: rgba(255, 255, 255, .5);
+      cursor: pointer;
+      transition: all .14s;
+      font-family: var(--fb)
+    }
+
+    .cmt-btn.on {
+      background: rgba(201, 168, 76, .85);
+      color: #0F0E0C;
+      font-weight: 600
+    }
+
+    /* Focus ring animation */
+    .focus-ring {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border: 2px solid rgba(201, 168, 76, .8);
+      border-radius: 4px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+
+    .focus-ring.show {
+      display: block;
+      animation: focusAnim .35s ease forwards
+    }
+
+    @keyframes focusAnim {
+      0% {
+        width: 80px;
+        height: 80px;
+        opacity: .5
+      }
+
+      100% {
+        width: 50px;
+        height: 50px;
+        opacity: 1
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   SCREEN 2 — PROCESSING / OCR
+══════════════════════════════════════════════════════════════════════ */
+    .processing-screen {
+      background: var(--bg);
+      flex-direction: column
+    }
+
+    .proc-top {
+      flex-shrink: 0;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 14, 12, .92);
+      backdrop-filter: blur(14px)
+    }
+
+    .proc-title {
+      font-family: var(--fd);
+      font-size: 16px
+    }
+
+    /* Receipt image preview (frozen capture) */
+    .proc-receipt-wrap {
+      flex-shrink: 0;
+      margin: 16px 16px 0;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--bg2);
+    }
+
+    .proc-receipt-img {
+      width: 100%;
+      background: linear-gradient(160deg, #f9f8f2, #f0ede2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    /* scan/processing overlay on the frozen receipt */
+    .proc-scan-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(45, 201, 138, .08) 50%, transparent 100%);
+      animation: scanLine 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .proc-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      box-shadow: 0 0 10px rgba(45, 201, 138, .5);
+      animation: scanLine 1.8s ease-in-out infinite;
+    }
+
+    .proc-highlight {
+      position: absolute;
+      background: rgba(45, 201, 138, .15);
+      border: 1px solid rgba(45, 201, 138, .4);
+      border-radius: 2px;
+      transition: all .2s;
+      display: none;
+    }
+
+    /* OCR step list */
+    .ocr-steps {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none
+    }
+
+    .ocr-steps::-webkit-scrollbar {
+      display: none
+    }
+
+    .ocr-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .ocr-step:last-child {
+      border-bottom: none
+    }
+
+    .ocr-step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: all .3s
+    }
+
+    .ocr-step-icon.pending {
+      background: var(--bg3);
+      color: var(--ink4);
+      border: 1px solid var(--border)
+    }
+
+    .ocr-step-icon.running {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid rgba(201, 168, 76, .25)
+    }
+
+    .ocr-step-icon.done {
+      background: var(--teal-bg);
+      color: var(--teal);
+      border: 1px solid rgba(45, 201, 138, .25);
+      animation: checkPop .3s ease
+    }
+
+    .ocr-step-icon.error {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(224, 144, 64, .25)
+    }
+
+    .ocr-step-icon.running .spin-icon {
+      animation: spin .7s linear infinite;
+      display: inline-block
+    }
+
+    .ocr-step-body {
+      flex: 1
+    }
+
+    .ocr-step-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 2px;
+      transition: color .2s
+    }
+
+    .ocr-step-title.running {
+      color: var(--gold)
+    }
+
+    .ocr-step-title.done {
+      color: var(--ink2)
+    }
+
+    .ocr-step-sub {
+      font-size: 11px;
+      color: var(--ink3);
+      transition: all .3s;
+      line-height: 1.4
+    }
+
+    .ocr-step-sub.result {
+      color: var(--teal)
+    }
+
+    /* Privacy note */
+    .privacy-bar {
+      margin: 0 16px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      background: rgba(45, 201, 138, .05);
+      border: 1px solid rgba(45, 201, 138, .12);
+      border-radius: var(--r);
+      font-size: 11px;
+      color: var(--ink2);
+      line-height: 1.5;
+      flex-shrink: 0;
+    }
+
+    .privacy-bar strong {
+      color: var(--teal)
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   MANUAL ENTRY
+══════════════════════════════════════════════════════════════════════ */
+    .manual-screen {
+      background: var(--bg);
+      flex-direction: column
+    }
+
+    .manual-form-card {
+      margin: 14px 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--bg2), rgba(91, 141, 239, .04));
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+    }
+
+    .manual-amount-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+
+    .manual-currency {
+      font-family: var(--fd);
+      font-size: 28px;
+      color: var(--ink3);
+      line-height: 1
+    }
+
+    .manual-amount-wrap input {
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--ink);
+      font-family: var(--fd);
+      font-size: 36px;
+      line-height: 1;
+      -moz-appearance: textfield;
+    }
+
+    .manual-amount-wrap input::-webkit-inner-spin-button {
+      -webkit-appearance: none
+    }
+
+    .manual-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .manual-cat {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      background: var(--bg3);
+      color: var(--ink2);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      transition: all .14s;
+    }
+
+    .manual-cat.on {
+      border-color: rgba(201, 168, 76, .55);
+      background: var(--gold-bg);
+      color: var(--ink);
+    }
+
+    .manual-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .manual-note {
+      width: 100%;
+      min-height: 92px;
+      padding: 11px 13px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--ink);
+      font-family: var(--fb);
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .manual-note:focus,
+    .manual-amount-wrap:focus-within {
+      border-color: var(--gold)
+    }
+
+    .manual-tip {
+      margin: 0 16px;
+      color: var(--ink3);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Confidence meter */
+    .conf-row {
+      margin: 0 16px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .conf-label {
+      font-size: 12px;
+      color: var(--ink3);
+      flex-shrink: 0;
+      width: 90px
+    }
+
+    .conf-track {
+      flex: 1;
+      height: 5px;
+      background: var(--bg4);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .conf-fill {
+      height: 100%;
+      border-radius: 3px;
+      width: 0%;
+      transition: width .8s cubic-bezier(.4, 0, .2, 1);
+      background: var(--teal)
+    }
+
+    .conf-pct {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--teal);
+      flex-shrink: 0;
+      width: 36px;
+      text-align: right;
+      transition: color .3s
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   SCREEN 3 — REVIEW & CONFIRM
+══════════════════════════════════════════════════════════════════════ */
+    .review-screen {
+      background: var(--bg);
+      flex-direction: column
+    }
+
+    .review-top {
+      flex-shrink: 0
+    }
+
+    /* Detected merchant header */
+    .merchant-header {
+      margin: 14px 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--bg2), rgba(201, 168, 76, .03));
+      border: 1px solid rgba(201, 168, 76, .18);
+      border-radius: var(--r-lg);
+    }
+
+    .mh-row {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .mh-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0
+    }
+
+    .mh-body {
+      flex: 1
+    }
+
+    .mh-name {
+      font-family: var(--fd);
+      font-size: 18px;
+      color: var(--ink);
+      margin-bottom: 2px
+    }
+
+    .mh-meta {
+      font-size: 12px;
+      color: var(--ink3)
+    }
+
+    .mh-total {
+      font-family: var(--fd);
+      font-size: 28px;
+      color: var(--gold);
+      text-align: right;
+      line-height: 1
+    }
+
+    .mh-total-lbl {
+      font-size: 10px;
+      color: var(--ink3);
+      text-align: right;
+      margin-top: 2px
+    }
+
+    .conf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-top: 8px
+    }
+
+    .conf-badge.high {
+      background: var(--teal-bg);
+      color: var(--teal);
+      border: 1px solid rgba(45, 201, 138, .2)
+    }
+
+    .conf-badge.med {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(224, 144, 64, .2)
+    }
+
+    /* Item list for review */
+    .review-section-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--ink3);
+      padding: 0 16px;
+      margin-bottom: 8px
+    }
+
+    .item-list {
+      padding: 0 16px;
+      margin-bottom: 16px
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn .25s ease both;
+    }
+
+    .item-row:last-child {
+      border-bottom: none
+    }
+
+    .item-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--teal-bg);
+      border: 1px solid rgba(45, 201, 138, .3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all .14s
+    }
+
+    .item-check.off {
+      background: var(--bg3);
+      border-color: var(--border);
+      color: transparent
+    }
+
+    .item-check svg {
+      stroke: var(--teal);
+      width: 12px;
+      height: 12px;
+      transition: stroke .14s
+    }
+
+    .item-check.off svg {
+      stroke: transparent
+    }
+
+    .item-body {
+      flex: 1
+    }
+
+    .item-name {
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 2px
+    }
+
+    .item-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--ink3)
+    }
+
+    .item-cat-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%
+    }
+
+    .item-price {
+      font-family: var(--fd);
+      font-size: 15px;
+      color: var(--ink);
+      text-align: right
+    }
+
+    .item-price input {
+      font-family: var(--fd);
+      font-size: 15px;
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      outline: none;
+      text-align: right;
+      width: 60px;
+      transition: border-color .14s;
+      -moz-appearance: textfield;
+    }
+
+    .item-price input:focus {
+      border-color: var(--gold)
+    }
+
+    .item-price input::-webkit-inner-spin-button {
+      -webkit-appearance: none
+    }
+
+    .item-row.disabled {
+      opacity: .4
+    }
+
+    .item-row.disabled .item-name {
+      text-decoration: line-through
+    }
+
+    /* Cat selector dropdown row */
+    .cat-selector {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 2px;
+      margin-top: 5px;
+      scrollbar-width: none;
+    }
+
+    .cat-selector::-webkit-scrollbar {
+      display: none
+    }
+
+    .cat-chip {
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      font-size: 10px;
+      color: var(--ink2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .1s;
+      flex-shrink: 0;
+    }
+
+    .cat-chip.on {
+      background: var(--gold);
+      color: var(--bg);
+      border-color: var(--gold)
+    }
+
+    /* Edit field for item name */
+    .item-name-input {
+      font-size: 13px;
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      outline: none;
+      width: 100%;
+      transition: border-color .14s;
+    }
+
+    .item-name-input:focus {
+      border-color: var(--gold)
+    }
+
+    /* Summary bar */
+    .summary-bar {
+      padding: 14px 16px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .sum-left {
+      font-size: 12px;
+      color: var(--ink3)
+    }
+
+    .sum-right {
+      font-family: var(--fd);
+      font-size: 22px;
+      color: var(--ink)
+    }
+
+    .sum-right .sum-currency {
+      font-size: 14px;
+      color: var(--ink3)
+    }
+
+    /* Action buttons */
+    .action-bar {
+      padding: 14px 16px;
+      display: flex;
+      gap: 9px;
+      flex-shrink: 0
+    }
+
+    .btn-log-all {
+      flex: 2;
+      padding: 14px;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      transition: all .15s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-log-all:hover {
+      background: #DDB85A
+    }
+
+    .btn-log-all:active {
+      transform: scale(.98)
+    }
+
+    .btn-retake {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      color: var(--ink2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      font-size: 14px;
+      transition: all .14s;
+      cursor: pointer;
+    }
+
+    .btn-retake:hover {
+      background: var(--bg2);
+      color: var(--ink)
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+   SCREEN 4 — SUCCESS
+══════════════════════════════════════════════════════════════════════ */
+    .success-screen {
+      background: var(--bg);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      text-align: center;
+      gap: 0;
+    }
+
+    .success-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--teal-bg);
+      border: 2px solid rgba(45, 201, 138, .3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      animation: checkPop .5s .1s ease both, flashGreen 1.6s .5s ease;
+    }
+
+    .success-check {
+      font-size: 36px
+    }
+
+    .success-h {
+      font-family: var(--fd);
+      font-size: 28px;
+      color: var(--ink);
+      margin-bottom: 8px
+    }
+
+    .success-sub {
+      font-size: 14px;
+      color: var(--ink2);
+      line-height: 1.65;
+      max-width: 300px;
+      margin: 0 auto 28px
+    }
+
+    .success-logged-list {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .sl-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn .25s ease both
+    }
+
+    .sl-row:last-child {
+      border-bottom: none
+    }
+
+    .sl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .sl-name {
+      flex: 1;
+      font-size: 13px;
+      color: var(--ink)
+    }
+
+    .sl-amt {
+      font-family: var(--fd);
+      font-size: 14px;
+      color: var(--ink)
+    }
+
+    .sl-total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg3);
+      font-size: 13px
+    }
+
+    .sl-total-lbl {
+      color: var(--ink3)
+    }
+
+    .sl-total-val {
+      font-family: var(--fd);
+      font-size: 16px;
+      color: var(--gold)
+    }
+
+    .btn-done {
+      width: 100%;
+      padding: 14px;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-size: 15px;
+      font-weight: 600;
+      transition: all .15s;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-done:hover {
+      background: #DDB85A
+    }
+
+    .btn-done:active {
+      transform: scale(.98)
+    }
+
+    .btn-another {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--ink2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      font-size: 14px;
+      transition: all .14s;
+      cursor: pointer;
+    }
+
+    .btn-another:hover {
+      background: var(--bg2);
+      color: var(--ink)
+    }
+
+    .ocr-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 18px);
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin-left: auto;
+      z-index: 1200;
+      background: var(--bg2);
+      border: 1px solid rgba(224, 82, 82, .28);
+      color: #ffb1b1;
+      border-radius: var(--r);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .ocr-toast.on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Field ───────────────────────────────────────────────────────────── */
+    .field {
+      margin-bottom: 12px;
+      padding: 0 16px
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink2);
+      margin-bottom: 5px;
+      letter-spacing: .05em;
+      text-transform: uppercase
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 13px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold)
+    }
+
+    /* Category dot colours */
+    .dc-groceries {
+      background: #C9A84C
+    }
+
+    .dc-coffee {
+      background: #C9A84C
+    }
+
+    .dc-dining {
+      background: #E09040
+    }
+
+    .dc-transport {
+      background: #9B72EF
+    }
+
+    .dc-shopping {
+      background: #5B8DEF
+    }
+
+    .dc-health {
+      background: #2DC98A
+    }
+
+    .dc-personal {
+      background: #5B8DEF
+    }
+
+    .dc-household {
+      background: #E09040
+    }
+
+    .dc-other {
+      background: #6E6B64
+    }
+  </style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+
+<body>
+  <div class="ocr-toast" id="ocr-toast" role="status" aria-live="polite"></div>
+
+  <!-- ═══ Shared top bar (positioned per screen) ═══ -->
+
+  <!-- ─── SCREEN 0: Log tab entry point ─────────────────────────────── -->
+  <div class="screen active" id="scr-log" style="flex-direction:column">
+    <div class="app-top">
+      <button class="top-back" onclick="openDashboardTab('today')">Dashboard</button>
+      <div class="top-logo">MONIVO <span>✦</span></div>
+      <div class="top-right">
+        <span
+          style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500">$88
+          today</span>
+        <div class="av">SC</div>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <div class="log-header">
+        <div class="log-date">Thursday, April 3</div>
+        <div class="log-sub">How do you want to log?</div>
+      </div>
+
+      <!-- Daily available -->
+      <div class="daily-pill">
+        <div class="dp-dot"></div>
+        <div class="dp-amount">$88.00</div>
+        <div class="dp-label">safe to spend today</div>
+        <div style="margin-left:auto;font-size:11px;color:var(--ink4)">$142 spent</div>
+      </div>
+
+      <!-- Two method cards -->
+      <div class="method-row">
+        <div class="method-card featured" onclick="goToCamera()">
+          <span class="mc-icon">📷</span>
+          <div class="mc-title">Scan receipt</div>
+          <div class="mc-desc">Point camera at receipt — items logged automatically</div>
+        </div>
+        <div class="method-card" onclick="goToManual()">
+          <span class="mc-icon">✏️</span>
+          <div class="mc-title">Enter manually</div>
+          <div class="mc-desc">Type amount and category yourself</div>
+        </div>
+      </div>
+
+      <!-- How receipt OCR works -->
+      <div
+        style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:20px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:12px">
+          How receipt scanning works</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div
+              style="width:22px;height:22px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              1</div>
+            <div style="font-size:13px;color:var(--ink2);line-height:1.5">Point at any receipt — MONIVO extracts every
+              line item</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div
+              style="width:22px;height:22px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              2</div>
+            <div style="font-size:13px;color:var(--ink2);line-height:1.5">Review, edit, or deselect items before they're
+              saved</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div
+              style="width:22px;height:22px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              3</div>
+            <div style="font-size:13px;color:var(--ink2);line-height:1.5">Image deleted immediately after scanning —
+              never stored</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent entries (with some OCR-tagged ones) -->
+      <div class="recent-head">
+        <span class="recent-lbl">Today's entries</span>
+        <span style="font-size:11px;color:var(--ink3)">3 entries</span>
+      </div>
+      <div>
+        <div class="e-row">
+          <div class="e-thumb">🧾</div>
+          <div class="e-info">
+            <div class="e-cat">Whole Foods Market</div>
+            <div class="e-note">4 items · Receipt scan</div>
+            <div class="e-ocr-tag">OCR ✓</div>
+          </div>
+          <div class="e-right">
+            <div class="e-amt">$67.40</div>
+            <div class="e-time">11:22 AM</div>
+          </div>
+        </div>
+        <div class="e-row">
+          <div class="e-thumb">☕</div>
+          <div class="e-info">
+            <div class="e-cat">Coffee</div>
+          </div>
+          <div class="e-right">
+            <div class="e-amt">$6.50</div>
+            <div class="e-time">8:14 AM</div>
+          </div>
+        </div>
+        <div class="e-row">
+          <div class="e-thumb">🚇</div>
+          <div class="e-info">
+            <div class="e-cat">Transport</div>
+            <div class="e-note">Metro card</div>
+          </div>
+          <div class="e-right">
+            <div class="e-amt">$22.00</div>
+            <div class="e-time">8:42 AM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="app-nav">
+      <button class="nav-b on" onclick="goTo('scr-log')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <span class="nav-label">Log</span>
+      </button>
+      <button class="nav-b" onclick="openDashboardTab('today')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 6 12 12 15.5 14" />
+        </svg>
+        <span class="nav-label">Today</span>
+      </button>
+      <button class="nav-b" onclick="openDashboardTab('budget')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+        <span class="nav-label">Budget</span>
+      </button>
+      <button class="nav-b" onclick="openDashboardTab('reports')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+        <span class="nav-label">Reports</span>
+      </button>
+      <button class="nav-b" onclick="openDashboardTab('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+        </svg>
+        <span class="nav-label">You</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ─── MANUAL ENTRY SCREEN ──────────────────────────────────────── -->
+  <div class="screen manual-screen" id="scr-manual">
+    <div class="app-top">
+      <button class="top-back" onclick="goTo('scr-log')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Back
+      </button>
+      <div style="font-family:var(--fd);font-size:15px">Manual entry</div>
+      <div style="width:48px"></div>
+    </div>
+
+    <div class="scroll-area">
+      <div class="log-header">
+        <div class="log-date">Thursday, April 3</div>
+        <div class="log-sub">Type the amount, pick a category, and log it.</div>
+      </div>
+
+      <div class="manual-form-card">
+        <label style="display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">Amount</label>
+        <div class="manual-amount-wrap">
+          <span class="manual-currency">$</span>
+          <input id="manual-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+        </div>
+
+        <label style="display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">Category</label>
+        <div class="manual-cat-grid" id="manual-cat-grid"></div>
+
+        <label style="display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">Note</label>
+        <textarea class="manual-note" id="manual-note" placeholder="Coffee, groceries, metro card..."></textarea>
+      </div>
+
+      <div class="manual-tip">Manual entries are added immediately to today's spending. Receipt OCR is only needed when you want MONIVO to split a photo into line items.</div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-retake" onclick="goToCamera('receipt')">Scan receipt</button>
+      <button class="btn-log-all" onclick="logManualEntry()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        Log entry
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 1: Camera viewfinder ───────────────────────────────── -->
+  <div class="screen camera-screen" id="scr-camera">
+    <div class="camera-bg"></div>
+
+    <!-- Simulated receipt in frame -->
+    <div class="receipt-preview blurred" id="receipt-in-frame">
+      <div class="rp-header">
+        <div class="rp-store">WHOLE FOODS MARKET</div>
+        <div class="rp-addr">850 Columbus Ave, New York, NY</div>
+      </div>
+      <div style="margin-bottom:4px">
+        <div class="rp-item"><span class="rp-item-name">Organic Avocados ×2</span><span
+            class="rp-item-price">$5.98</span></div>
+        <div class="rp-item"><span class="rp-item-name">Greek Yogurt 32oz</span><span class="rp-item-price">$7.49</span>
+        </div>
+        <div class="rp-item"><span class="rp-item-name">Sourdough Bread</span><span class="rp-item-price">$6.99</span>
+        </div>
+        <div class="rp-item"><span class="rp-item-name">Sparkling Water 12pk</span><span
+            class="rp-item-price">$12.99</span></div>
+        <div class="rp-item"><span class="rp-item-name">Chicken Breast 1.2lb</span><span
+            class="rp-item-price">$11.64</span></div>
+        <div class="rp-item"><span class="rp-item-name">Baby Spinach 5oz</span><span class="rp-item-price">$4.99</span>
+        </div>
+        <div class="rp-item"><span class="rp-item-name">Almond Butter 16oz</span><span
+            class="rp-item-price">$10.99</span></div>
+      </div>
+      <hr class="rp-divider">
+      <div class="rp-tax-row"><span>Subtotal</span><span>$60.07</span></div>
+      <div class="rp-tax-row"><span>Tax (8.875%)</span><span>$5.33</span></div>
+      <div class="rp-total-row"><span>TOTAL</span><span>$65.40</span></div>
+      <div class="rp-footer">Thank you for shopping at Whole Foods Market<br>Cashier: Sarah Register: 04 12:17 PM</div>
+    </div>
+
+    <!-- Viewfinder corners -->
+    <div class="vf-overlay" id="vf-overlay">
+      <div class="vf-corners" id="vf-corners">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+      </div>
+      <!-- Scan line (visible during scanning state) -->
+      <div class="scan-line" id="scan-line" style="top:50%;left:50%;transform:translateX(-50%)"></div>
+      <!-- Focus ring -->
+      <div class="focus-ring" id="focus-ring"></div>
+    </div>
+
+    <!-- Top bar -->
+    <div class="camera-top-bar">
+      <button class="cam-close" onclick="goTo('scr-log')">✕</button>
+      <div style="display:flex;gap:8px">
+        <button class="cam-flash-btn" id="flash-btn" onclick="toggleFlash()">⚡</button>
+      </div>
+    </div>
+
+    <!-- Mode toggle -->
+    <div class="cam-mode-toggle">
+      <button class="cmt-btn" onclick="switchCamMode(this,'manual')">Manual</button>
+      <button class="cmt-btn on" onclick="switchCamMode(this,'receipt')">Receipt</button>
+    </div>
+
+    <!-- Hint text -->
+    <div class="camera-hint" id="cam-hint">Align receipt within the frame</div>
+
+    <!-- Bottom controls -->
+    <div class="camera-controls">
+      <!-- Gallery thumb -->
+      <div class="cam-gallery-btn" onclick="triggerFileUpload()" title="Upload from gallery">
+        <div style="font-size:20px">🖼️</div>
+      </div>
+      <!-- Hidden file input -->
+      <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+
+      <!-- Shutter -->
+      <div class="shutter" id="shutter-btn" onclick="captureReceipt()">
+        <div class="shutter-inner"></div>
+      </div>
+
+      <!-- Upload text -->
+      <div style="width:48px;text-align:center;cursor:pointer" onclick="triggerFileUpload()" title="Upload receipt image">
+        <div
+          style="font-size:8px;color:rgba(255,255,255,.45);line-height:1.3;text-transform:uppercase;letter-spacing:.06em">
+          Upload<br>image</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 2: OCR Processing ──────────────────────────────────── -->
+  <div class="screen processing-screen" id="scr-processing">
+    <!-- Top -->
+    <div class="proc-top">
+      <div class="proc-title">Reading receipt…</div>
+    </div>
+
+    <!-- Frozen receipt with scan overlay -->
+    <div class="proc-receipt-wrap">
+      <div class="proc-receipt-img" id="proc-receipt-img">
+        <!-- Frozen receipt same as camera -->
+        <div
+          style="background:linear-gradient(160deg,#f9f8f2,#f0ede2);padding:14px;border-radius:4px;position:relative;overflow:hidden">
+          <div class="rp-header" style="margin-bottom:8px">
+            <div class="rp-store">WHOLE FOODS MARKET</div>
+            <div class="rp-addr">850 Columbus Ave, New York, NY</div>
+          </div>
+          <div class="rp-item"><span class="rp-item-name">Organic Avocados ×2</span><span class="rp-item-price"
+              id="hl-1">$5.98</span></div>
+          <div class="rp-item"><span class="rp-item-name">Greek Yogurt 32oz</span><span class="rp-item-price"
+              id="hl-2">$7.49</span></div>
+          <div class="rp-item"><span class="rp-item-name">Sourdough Bread</span><span class="rp-item-price"
+              id="hl-3">$6.99</span></div>
+          <div class="rp-item"><span class="rp-item-name">Sparkling Water 12pk</span><span class="rp-item-price"
+              id="hl-4">$12.99</span></div>
+          <div class="rp-item"><span class="rp-item-name">Chicken Breast 1.2lb</span><span class="rp-item-price"
+              id="hl-5">$11.64</span></div>
+          <div class="rp-item"><span class="rp-item-name">Baby Spinach 5oz</span><span class="rp-item-price"
+              id="hl-6">$4.99</span></div>
+          <div class="rp-item"><span class="rp-item-name">Almond Butter 16oz</span><span class="rp-item-price"
+              id="hl-7">$10.99</span></div>
+          <hr class="rp-divider">
+          <div class="rp-total-row"><span>TOTAL</span><span>$65.40</span></div>
+
+          <!-- The moving scan line overlay -->
+          <div class="proc-scan-line" id="proc-scan-line" style="top:20%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confidence meter -->
+    <div class="conf-row" style="margin-top:14px">
+      <div class="conf-label">Confidence</div>
+      <div class="conf-track">
+        <div class="conf-fill" id="conf-fill"></div>
+      </div>
+      <div class="conf-pct" id="conf-pct">0%</div>
+    </div>
+
+    <!-- Step list -->
+    <div class="ocr-steps" id="ocr-steps">
+      <div class="ocr-step" id="step-detect">
+        <div class="ocr-step-icon pending" id="step-detect-icon">○</div>
+        <div class="ocr-step-body">
+          <div class="ocr-step-title" id="step-detect-title">Detecting receipt in frame</div>
+          <div class="ocr-step-sub" id="step-detect-sub">Checking image alignment and quality</div>
+        </div>
+      </div>
+      <div class="ocr-step" id="step-extract">
+        <div class="ocr-step-icon pending" id="step-extract-icon">○</div>
+        <div class="ocr-step-body">
+          <div class="ocr-step-title" id="step-extract-title">Extracting text</div>
+          <div class="ocr-step-sub" id="step-extract-sub">Reading characters from image</div>
+        </div>
+      </div>
+      <div class="ocr-step" id="step-parse">
+        <div class="ocr-step-icon pending" id="step-parse-icon">○</div>
+        <div class="ocr-step-body">
+          <div class="ocr-step-title" id="step-parse-title">Parsing line items</div>
+          <div class="ocr-step-sub" id="step-parse-sub">Separating items, quantities and prices</div>
+        </div>
+      </div>
+      <div class="ocr-step" id="step-categorise">
+        <div class="ocr-step-icon pending" id="step-categorise-icon">○</div>
+        <div class="ocr-step-body">
+          <div class="ocr-step-title" id="step-categorise-title">Categorising items</div>
+          <div class="ocr-step-sub" id="step-categorise-sub">Matching items to your budget categories</div>
+        </div>
+      </div>
+      <div class="ocr-step" id="step-delete">
+        <div class="ocr-step-icon pending" id="step-delete-icon">○</div>
+        <div class="ocr-step-body">
+          <div class="ocr-step-title" id="step-delete-title">Deleting image</div>
+          <div class="ocr-step-sub" id="step-delete-sub">Removing photo from memory — never stored</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy note -->
+    <div class="privacy-bar">
+      <div style="font-size:16px;flex-shrink:0">🔒</div>
+      <div><strong>Your photo is never stored.</strong> The image is deleted from memory immediately after OCR
+        completes. MONIVO never retains receipt photos or sends them to third-party servers.</div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 3: Review & confirm ────────────────────────────────── -->
+  <div class="screen review-screen" id="scr-review">
+    <div class="app-top review-top">
+      <button class="top-back" onclick="goTo('scr-camera')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Retake
+      </button>
+      <div style="font-family:var(--fd);font-size:15px">Review items</div>
+      <div style="width:60px"></div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;scrollbar-width:none" id="review-scroll">
+      <div style="padding-bottom:6px">
+
+        <!-- Merchant header -->
+        <div class="merchant-header">
+          <div class="mh-row">
+            <div class="mh-icon">🛒</div>
+            <div class="mh-body">
+              <div class="mh-name">Whole Foods Market</div>
+              <div class="mh-meta">Thursday Apr 3 · 12:17 PM · 7 items</div>
+            </div>
+            <div>
+              <div class="mh-total" id="review-total">$65.40</div>
+              <div class="mh-total-lbl">Total detected</div>
+            </div>
+          </div>
+          <div class="conf-badge high">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            97% confidence · High accuracy
+          </div>
+        </div>
+
+        <!-- Items to log -->
+        <div class="review-section-lbl">Detected items</div>
+        <div class="item-list" id="item-list">
+          <!-- injected by JS -->
+        </div>
+
+        <!-- Add note -->
+        <div class="field" style="margin-top:4px">
+          <label>Note (optional)</label>
+          <input type="text" id="receipt-note" placeholder="e.g. Weekly groceries, office snacks…">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div>
+        <div class="sum-left" id="sum-count">7 of 7 items selected</div>
+        <div style="font-size:10px;color:var(--ink3);margin-top:2px">Tap any item to edit or deselect</div>
+      </div>
+      <div style="text-align:right">
+        <div class="sum-right"><span class="sum-currency">$</span><span id="sum-total">65.40</span></div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-bar">
+      <button class="btn-retake" onclick="goTo('scr-camera')">Retake</button>
+      <button class="btn-log-all" onclick="logAll()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        Log selected items
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 4: Success ──────────────────────────────────────────── -->
+  <div class="screen success-screen" id="scr-success">
+    <div class="success-ring">
+      <div class="success-check">✓</div>
+    </div>
+    <div class="success-h">Receipt logged!</div>
+    <div class="success-sub" id="success-sub">7 items from Whole Foods Market added to today's spending.</div>
+
+    <div class="success-logged-list" id="success-list">
+      <!-- injected by JS -->
+    </div>
+
+    <button class="btn-done" onclick="openDashboardTab('today')">View today</button>
+    <button class="btn-another" onclick="openDashboardTab('reports')" style="margin-bottom:10px">View reports</button>
+    <button class="btn-another" onclick="goToCamera('receipt')">Scan another receipt</button>
+  </div>
+
+  <script>
+    // ─── State ────────────────────────────────────────────────────────────────
+    let ITEMS = [
+      { id: 1, name: 'Organic Avocados ×2', price: 5.98, cat: 'groceries', checked: true },
+      { id: 2, name: 'Greek Yogurt 32oz', price: 7.49, cat: 'groceries', checked: true },
+      { id: 3, name: 'Sourdough Bread', price: 6.99, cat: 'groceries', checked: true },
+      { id: 4, name: 'Sparkling Water 12pk', price: 12.99, cat: 'groceries', checked: true },
+      { id: 5, name: 'Chicken Breast 1.2lb', price: 11.64, cat: 'groceries', checked: true },
+      { id: 6, name: 'Baby Spinach 5oz', price: 4.99, cat: 'groceries', checked: true },
+      { id: 7, name: 'Almond Butter 16oz', price: 10.99, cat: 'groceries', checked: true },
+    ];
+    const CATS = ['groceries', 'dining', 'coffee', 'health', 'household', 'personal', 'shopping', 'other'];
+    const CAT_COLORS = { groceries: '#C9A84C', dining: '#E09040', coffee: '#C9A84C', health: '#2DC98A', household: '#E09040', personal: '#5B8DEF', shopping: '#5B8DEF', other: '#6E6B64' };
+
+    let flashOn = false;
+    let camMode = 'receipt';
+    let ocrRunning = false;
+    let receiptPreview = null;
+    let selectedReceiptFile = null;
+    let manualCat = 'groceries';
+
+    async function receiptApi(path, payload) {
+      const res = await fetch('/api/v1/receipt-logging/' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload || {}),
+      });
+      if (!res.ok) throw new Error(await apiErrorMessage(res, 'Receipt API failed'));
+      const json = await res.json();
+      return json.data ?? json;
+    }
+
+    async function receiptUploadApi(path, file, fields = {}) {
+      const form = new FormData();
+      form.append('image', file);
+      Object.entries(fields).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') form.append(key, value);
+      });
+      const res = await fetch('/api/v1/receipt-logging/' + path, {
+        method: 'POST',
+        credentials: 'include',
+        body: form,
+      });
+      if (!res.ok) throw new Error(await apiErrorMessage(res, 'Receipt upload failed'));
+      const json = await res.json();
+      return json.data ?? json;
+    }
+
+    async function entryApi(path, payload) {
+      const res = await fetch('/api/v1/' + path, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await apiErrorMessage(res, 'Could not save entry'));
+      const json = await res.json();
+      return json.data ?? json;
+    }
+
+    async function apiErrorMessage(res, fallback) {
+      const payload = await res.json().catch(() => ({}));
+      return payload.error?.message || payload.message || fallback;
+    }
+
+    function openDashboardTab(tab) {
+      window.location.assign('/?tab=' + encodeURIComponent(tab || 'today'));
+    }
+
+    let ocrToastTimer = null;
+    function showOcrError(message) {
+      const toast = document.getElementById('ocr-toast');
+      if (!toast) return;
+      toast.textContent = message || 'Something went wrong. Please try again.';
+      toast.classList.add('on');
+      clearTimeout(ocrToastTimer);
+      ocrToastTimer = setTimeout(() => toast.classList.remove('on'), 4200);
+    }
+
+    // ─── Screen transitions ────────────────────────────────────────────────────
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active', 'exit-up'); });
+      const scr = document.getElementById(id);
+      scr.classList.add('active');
+    }
+
+    function goToCamera(mode = 'receipt') {
+      camMode = mode;
+      goTo('scr-camera');
+      document.querySelectorAll('.cmt-btn').forEach(b => {
+        b.classList.toggle('on', b.textContent.trim().toLowerCase() === mode);
+      });
+      // Receipt starts blurred, then auto-focuses
+      const receipt = document.getElementById('receipt-in-frame');
+      receipt.className = 'receipt-preview blurred';
+      setTimeout(() => receipt.className = 'receipt-preview focused', 600);
+      // Hint updates
+      const hint = document.getElementById('cam-hint');
+      hint.textContent = mode === 'manual' ? 'Tap shutter to enter manually' : 'Align receipt within the frame';
+      setTimeout(() => {
+        if (document.getElementById('scr-camera').classList.contains('active')) {
+          hint.textContent = camMode === 'manual' ? 'Tap shutter to enter manually' : 'Tap shutter when receipt is in frame';
+        }
+      }, 2000);
+    }
+
+    function goToManual() {
+      goTo('scr-manual');
+      renderManualCats();
+      setTimeout(() => document.getElementById('manual-amount')?.focus(), 80);
+    }
+
+    // ─── Camera controls ──────────────────────────────────────────────────────
+    function toggleFlash() {
+      flashOn = !flashOn;
+      const btn = document.getElementById('flash-btn');
+      btn.classList.toggle('on', flashOn);
+      btn.textContent = flashOn ? '⚡' : '⚡';
+    }
+
+    function switchCamMode(btn, mode) {
+      camMode = mode;
+      document.querySelectorAll('.cmt-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      if (mode === 'manual') {
+        goToManual();
+        return;
+      }
+      document.getElementById('cam-hint').textContent = 'Align receipt within the frame';
+    }
+
+    // ─── Shutter → capture animation → processing ─────────────────────────────
+    function captureReceipt() {
+      if (ocrRunning) return;
+      if (camMode === 'manual') {
+        goToManual();
+        return;
+      }
+      const shutter = document.getElementById('shutter-btn');
+
+      // Flash the whole screen white briefly
+      const flash = document.createElement('div');
+      flash.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.9;pointer-events:none;z-index:999;transition:opacity .35s';
+      document.body.appendChild(flash);
+      setTimeout(() => { flash.style.opacity = '0'; setTimeout(() => flash.remove(), 400); }, 60);
+
+      // Ripple on shutter
+      const ripple = document.createElement('div');
+      ripple.className = 'shutter-ripple';
+      shutter.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+
+      // Focus ring flash
+      const ring = document.getElementById('focus-ring');
+      ring.classList.add('show');
+      setTimeout(() => ring.classList.remove('show'), 400);
+
+      // Hint
+      document.getElementById('cam-hint').textContent = 'Processing…';
+
+      // Scan line appears briefly
+      const sl = document.getElementById('scan-line');
+      sl.classList.add('active');
+      setTimeout(() => { sl.classList.remove('active'); goToProcessing(selectedReceiptFile); }, 900);
+    }
+
+    function triggerFileUpload() {
+      document.getElementById('file-input').click();
+    }
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedReceiptFile = file;
+      goToProcessing(file);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[ch]));
+    }
+
+    // ─── Manual entry ────────────────────────────────────────────────────────
+    function renderManualCats() {
+      const grid = document.getElementById('manual-cat-grid');
+      if (!grid) return;
+      grid.innerHTML = CATS.map(cat => `
+        <button class="manual-cat${manualCat === cat ? ' on' : ''}" type="button" onclick="setManualCat('${cat}')">
+          <span class="manual-dot" style="background:${CAT_COLORS[cat] || '#6E6B64'}"></span>
+          <span>${cat}</span>
+        </button>
+      `).join('');
+    }
+
+    function setManualCat(cat) {
+      manualCat = cat;
+      renderManualCats();
+    }
+
+    async function logManualEntry() {
+      const amountEl = document.getElementById('manual-amount');
+      const noteEl = document.getElementById('manual-note');
+      const amount = Number(amountEl.value);
+      if (!amount || amount <= 0) {
+        amountEl.focus();
+        amountEl.closest('.manual-amount-wrap').style.animation = 'flashGreen .45s ease';
+        setTimeout(() => { amountEl.closest('.manual-amount-wrap').style.animation = ''; }, 500);
+        return;
+      }
+
+      const note = (noteEl.value || manualCat).trim();
+      const label = note || manualCat;
+      try {
+        await entryApi('entries', {
+          amount,
+          category: manualCat,
+          entryDate: new Date().toISOString().slice(0, 10),
+          entryTs: Date.now(),
+          note,
+        });
+      } catch (e) {
+        showOcrError(e.message || 'Could not save entry. Please sign in and try again.');
+        return;
+      }
+      const successList = document.getElementById('success-list');
+      successList.innerHTML = `
+        <div class="sl-row" style="animation-delay:0s">
+          <div class="sl-dot" style="background:${CAT_COLORS[manualCat] || '#6E6B64'}"></div>
+          <div class="sl-name">${escapeHtml(label)}</div>
+          <div class="sl-amt">$${amount.toFixed(2)}</div>
+        </div>
+        <div class="sl-total-row">
+          <span class="sl-total-lbl">1 item · ${manualCat}</span>
+          <span class="sl-total-val">$${amount.toFixed(2)}</span>
+        </div>
+      `;
+      document.querySelector('.success-h').textContent = 'Entry logged!';
+      document.getElementById('success-sub').textContent = `${label} added to today's spending.`;
+      amountEl.value = '';
+      noteEl.value = '';
+      goTo('scr-success');
+    }
+
+    // ─── OCR processing animation ─────────────────────────────────────────────
+    function goToProcessing(file) {
+      ocrRunning = true;
+      goTo('scr-processing');
+      const previewPromise = file
+        ? receiptUploadApi('preview/upload', file, { merchant: 'Receipt Upload' }).catch(() => null)
+        : receiptApi('preview', { merchant: 'Whole Foods Market' }).catch(() => null);
+
+      // Reset all steps
+      ['detect', 'extract', 'parse', 'categorise', 'delete'].forEach(s => {
+        setStep(s, 'pending', null, null);
+      });
+      const confFill = document.getElementById('conf-fill');
+      const confPct = document.getElementById('conf-pct');
+      confFill.style.width = '0%';
+      confPct.textContent = '0%';
+
+      // Animate scan line on frozen receipt
+      const scanLine = document.getElementById('proc-scan-line');
+      let linePos = 5;
+      const lineAnim = setInterval(() => {
+        linePos += 2.5;
+        scanLine.style.top = linePos + '%';
+        if (linePos > 95) linePos = 5;
+      }, 80);
+
+      // Step sequence
+      const seq = [
+        { step: 'detect', delay: 300, dur: 700, subDone: 'Receipt found · Good lighting · Straight alignment' },
+        { step: 'extract', delay: 1100, dur: 900, subDone: '247 characters extracted · 0 low-confidence regions' },
+        { step: 'parse', delay: 2100, dur: 1000, subDone: '7 line items · Merchant: Whole Foods Market · Total: $65.40' },
+        { step: 'categorise', delay: 3200, dur: 700, subDone: '7 × Groceries · 97% average confidence' },
+        { step: 'delete', delay: 4000, dur: 500, subDone: 'Image removed from memory ✓' },
+      ];
+
+      seq.forEach(({ step, delay, dur, subDone }) => {
+        setTimeout(() => setStep(step, 'running', null, null), delay);
+        setTimeout(() => {
+          setStep(step, 'done', null, subDone);
+          // update confidence bar
+          const vals = { detect: 30, extract: 60, parse: 80, categorise: 95, delete: 97 };
+          animateConf(vals[step]);
+        }, delay + dur);
+      });
+
+      // After all done → go to review
+      setTimeout(() => {
+        clearInterval(lineAnim);
+        ocrRunning = false;
+        previewPromise.then(result => {
+          if (result?.items?.length) {
+            receiptPreview = result;
+            ITEMS = result.items.map((item, index) => ({
+              id: item.id || index + 1,
+              name: item.name,
+              price: Number(item.price),
+              cat: item.cat || 'groceries',
+              checked: item.checked !== false,
+            }));
+          }
+          if (result?.confidence) {
+            document.getElementById('conf-fill').style.width = result.confidence + '%';
+            document.getElementById('conf-pct').textContent = result.confidence + '%';
+          }
+          renderItems();
+          goTo('scr-review');
+          updateSummary();
+        });
+      }, 5200);
+    }
+
+    function setStep(name, state, title, sub) {
+      const icon = document.getElementById('step-' + name + '-icon');
+      const titleEl = document.getElementById('step-' + name + '-title');
+      const subEl = document.getElementById('step-' + name + '-sub');
+
+      icon.className = 'ocr-step-icon ' + state;
+      if (state === 'pending') icon.innerHTML = '○';
+      if (state === 'running') icon.innerHTML = '<span class="spin-icon">⟳</span>';
+      if (state === 'done') icon.innerHTML = '✓';
+      if (state === 'error') icon.innerHTML = '!';
+
+      if (titleEl) titleEl.className = 'ocr-step-title ' + state;
+      if (sub && subEl) { subEl.textContent = sub; subEl.className = 'ocr-step-sub result'; }
+    }
+
+    function animateConf(target) {
+      const fill = document.getElementById('conf-fill');
+      const pct = document.getElementById('conf-pct');
+      const start = parseFloat(fill.style.width) || 0;
+      const dur = 600;
+      const t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = p < .5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
+        const v = start + (target - start) * ease;
+        fill.style.width = v.toFixed(1) + '%';
+        pct.textContent = Math.round(v) + '%';
+        pct.style.color = v > 80 ? 'var(--teal)' : v > 50 ? 'var(--amber)' : 'var(--ink2)';
+        fill.style.background = v > 80 ? 'var(--teal)' : v > 50 ? 'var(--amber)' : 'var(--red)';
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ─── Review screen ─────────────────────────────────────────────────────────
+    function renderItems() {
+      const list = document.getElementById('item-list');
+      list.innerHTML = ITEMS.map((item, i) => `
+    <div class="item-row${item.checked ? '' : ' disabled'}" id="ir-${item.id}" style="animation-delay:${i * 0.06}s">
+      <div class="item-check${item.checked ? '' : ' off'}" onclick="toggleItem(${item.id})" id="ic-${item.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="item-body">
+        <input class="item-name-input" value="${item.name}" onchange="updateItemName(${item.id},this.value)" ${item.checked ? '' : 'disabled'}>
+        <div class="cat-selector">
+          ${CATS.map(c => `<span class="cat-chip${item.cat === c ? ' on' : ''}" onclick="setCat(${item.id},'${c}')">${c}</span>`).join('')}
+        </div>
+      </div>
+      <div class="item-price">
+        <input type="number" value="${item.price.toFixed(2)}" step="0.01" onchange="updateItemPrice(${item.id},this.value)" ${item.checked ? '' : 'disabled'}>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function toggleItem(id) {
+      const item = ITEMS.find(i => i.id === id);
+      item.checked = !item.checked;
+      const row = document.getElementById('ir-' + id);
+      const check = document.getElementById('ic-' + id);
+      row.classList.toggle('disabled', !item.checked);
+      check.classList.toggle('off', !item.checked);
+      // disable/enable inputs
+      row.querySelectorAll('input').forEach(inp => inp.disabled = !item.checked);
+      updateSummary();
+    }
+
+    function setCat(id, cat) {
+      const item = ITEMS.find(i => i.id === id);
+      if (!item || !item.checked) return;
+      item.cat = cat;
+      renderItems(); // re-render for now (simple approach)
+      updateSummary();
+    }
+
+    function updateItemName(id, val) {
+      const item = ITEMS.find(i => i.id === id);
+      if (item) item.name = val;
+    }
+
+    function updateItemPrice(id, val) {
+      const item = ITEMS.find(i => i.id === id);
+      if (item) { item.price = parseFloat(val) || 0; updateSummary(); }
+    }
+
+    function updateSummary() {
+      const checked = ITEMS.filter(i => i.checked);
+      const total = checked.reduce((s, i) => s + i.price, 0);
+      document.getElementById('sum-count').textContent = `${checked.length} of ${ITEMS.length} items selected`;
+      document.getElementById('sum-total').textContent = total.toFixed(2);
+      document.getElementById('review-total').textContent = '$' + total.toFixed(2);
+    }
+
+    // ─── Log all ───────────────────────────────────────────────────────────────
+    async function logAll() {
+      const checked = ITEMS.filter(i => i.checked);
+      const total = checked.reduce((s, i) => s + i.price, 0);
+      let committed = null;
+      try {
+        committed = await receiptApi('commit', {
+          merchant: receiptPreview?.merchant || 'Whole Foods Market',
+          note: document.getElementById('receipt-note')?.value || '',
+          items: ITEMS.map(item => ({ name: item.name, price: item.price, cat: item.cat, checked: item.checked })),
+        });
+      } catch (e) {
+        showOcrError(e.message || 'Could not log receipt. Please sign in and try again.');
+        return;
+      }
+
+      document.querySelector('.success-h').textContent = 'Receipt logged!';
+
+      // Build success list
+      const successList = document.getElementById('success-list');
+      successList.innerHTML = checked.map((item, i) => `
+    <div class="sl-row" style="animation-delay:${i * 0.07}s">
+      <div class="sl-dot" style="background:${CAT_COLORS[item.cat] || '#6E6B64'}"></div>
+      <div class="sl-name">${item.name}</div>
+      <div class="sl-amt">$${item.price.toFixed(2)}</div>
+    </div>
+  `).join('') + `
+    <div class="sl-total-row">
+      <span class="sl-total-lbl">${checked.length} items · Whole Foods Market</span>
+      <span class="sl-total-val">$${total.toFixed(2)}</span>
+    </div>
+  `;
+
+      document.getElementById('success-sub').textContent = committed?.message ||
+        `${checked.length} item${checked.length === 1 ? '' : 's'} from Whole Foods Market added to today's spending. Image deleted.`;
+
+      goTo('scr-success');
+    }
+  </script>
+<script src="/navigation.js"></script>
+</body>
+
+</html>

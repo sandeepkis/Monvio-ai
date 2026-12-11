@@ -1,0 +1,875 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>MONIVO Product Functionality Guide</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1f2933; line-height: 1.55; max-width: 900px; margin: 40px auto; padding: 0 28px; }
+    h1 { font-size: 30px; color: #111827; border-bottom: 2px solid #d5b84c; padding-bottom: 12px; }
+    h2 { font-size: 22px; color: #111827; margin-top: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    h3 { font-size: 17px; color: #111827; margin-top: 24px; }
+    p, li { font-size: 11.5pt; }
+    code { font-family: Consolas, monospace; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+    pre { background: #f8fafc; border: 1px solid #e5e7eb; padding: 12px; white-space: pre-wrap; }
+    blockquote { border-left: 4px solid #d5b84c; margin-left: 0; padding-left: 14px; color: #374151; }
+  </style>
+</head>
+<body>
+<h1>MONIVO Product Functionality Guide</h1>
+<p>This document explains what MONIVO does, how each feature works, how financial calculations are made, and how the same backend supports web, Android, and iOS.</p>
+<p>Related technical docs:</p>
+<ul>
+<li><code>PROJECT_FLOW.md</code>: high-level product and route flow.</li>
+<li><code>MOBILE_API_CONTRACT.md</code>: mobile API response contract.</li>
+<li><code>TEST_ACCOUNTS.md</code>: seeded accounts for QA.</li>
+</ul>
+<h2>Product Idea</h2>
+<p>MONIVO is a personal finance clarity app. The main promise is simple:</p>
+<blockquote>
+<p>Every day, the user should know one clear number: how much they can safely spend today.</p>
+</blockquote>
+<p>The product does this by combining:</p>
+<ul>
+<li>Monthly income.</li>
+<li>Fixed expenses.</li>
+<li>Variable spending budget.</li>
+<li>Financial goals like savings and investments.</li>
+<li>Actual logged spending.</li>
+<li>Subscription/feature access.</li>
+<li>Optional premium modules like receipt logging, bill calendar, couples mode, and AI recommendations.</li>
+</ul>
+<p>The app is designed so web and mobile can use the same backend routes, same JSON response format, same auth model, and same feature permissions.</p>
+<h2>Main Users And Roles</h2>
+<p>MONIVO currently has these user types:</p>
+<ul>
+<li>Normal user: uses the main finance app, logs spending, sees dashboard, budget, reports, goals, and subscription.</li>
+<li>Paid user: has plan-based access to premium modules.</li>
+<li>Couples user: can create or join a shared household.</li>
+<li>Team admin: manages a company/team dashboard, seats, invites, employees, and adoption.</li>
+<li>Team member: accepts team invite and uses the app; streak data can feed team metrics.</li>
+<li>Platform admin: uses <code>/admin/</code> to manage users, subscriptions, teams, analytics, exports, and feature access.</li>
+</ul>
+<h2>App Entry Points</h2>
+<ul>
+<li><code>/</code>: main MONIVO web app.</li>
+<li><code>/checkout/</code>: subscription checkout.</li>
+<li><code>/teams.html</code>: team marketing page and team dashboard.</li>
+<li><code>/couples.html</code>: couples mode experience.</li>
+<li><code>/ocr.html</code>: receipt logging.</li>
+<li><code>/quiz.html</code>: personality quiz.</li>
+<li><code>/bills.html</code>: bill calendar.</li>
+<li><code>/true-cost.html</code>: true cost converter.</li>
+<li><code>/afford-it.html</code>: can I afford it calculator.</li>
+<li><code>/admin/</code>: platform admin dashboard.</li>
+</ul>
+<h2>Standard Backend Response</h2>
+<p>All web and mobile clients should expect the same response wrapper.</p>
+<p>Success:</p>
+<pre><code>{
+  &quot;success&quot;: true,
+  &quot;data&quot;: {},
+  &quot;message&quot;: &quot;Optional success message&quot;,
+  &quot;meta&quot;: {
+    &quot;timestamp&quot;: &quot;2026-08-05T00:00:00.000Z&quot;,
+    &quot;requestId&quot;: &quot;client-or-server-request-id&quot;
+  }
+}</code></pre>
+<p>Error:</p>
+<pre><code>{
+  &quot;success&quot;: false,
+  &quot;statusCode&quot;: 400,
+  &quot;path&quot;: &quot;/api/v1/auth/signup&quot;,
+  &quot;message&quot;: &quot;email must be an email&quot;,
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;BAD_REQUEST&quot;,
+    &quot;message&quot;: &quot;email must be an email&quot;,
+    &quot;details&quot;: {
+      &quot;messages&quot;: [&quot;email must be an email&quot;]
+    }
+  },
+  &quot;meta&quot;: {
+    &quot;timestamp&quot;: &quot;2026-08-05T00:00:00.000Z&quot;,
+    &quot;requestId&quot;: &quot;client-or-server-request-id&quot;
+  }
+}</code></pre>
+<p>Client rule:</p>
+<ul>
+<li>Branch on <code>success</code>.</li>
+<li>Show <code>error.message</code> first for user-facing errors.</li>
+<li>Fallback to top-level <code>message</code>.</li>
+<li>Send <code>X-Request-Id</code> from web/mobile when possible for debugging.</li>
+</ul>
+<h2>Auth Flow</h2>
+<p>Signup route:</p>
+<pre><code>POST /api/v1/auth/signup</code></pre>
+<p>On signup, backend creates:</p>
+<ul>
+<li>User record.</li>
+<li>7-day trial end date.</li>
+<li>Income row.</li>
+<li>Default budget categories.</li>
+<li>Empty streak row.</li>
+<li>Email verification code.</li>
+<li>Access token and refresh token.</li>
+</ul>
+<p>In non-production, verification code is <code>12345</code>.</p>
+<p>Signin route:</p>
+<pre><code>POST /api/v1/auth/signin</code></pre>
+<p>Admin signin route:</p>
+<pre><code>POST /api/v1/auth/admin/signin</code></pre>
+<p>Admin access is allowed only when the user's email is present in <code>ADMIN_EMAILS</code>.</p>
+<p>Mobile token handling:</p>
+<ul>
+<li>Android should store tokens in Keystore.</li>
+<li>iOS should store tokens in Keychain.</li>
+<li>Send <code>Authorization: Bearer &lt;accessToken&gt;</code>.</li>
+<li>Refresh using refresh token when access token expires.</li>
+</ul>
+<p>Web can continue using its existing browser storage/cookie/session behavior.</p>
+<h2>App Bootstrap</h2>
+<p>The app should load this after login:</p>
+<pre><code>GET /api/v1/app/bootstrap</code></pre>
+<p>It returns the current user's starting state:</p>
+<ul>
+<li>User.</li>
+<li>Income.</li>
+<li>Budget.</li>
+<li>Streak.</li>
+<li>Goals.</li>
+<li>Recent entries.</li>
+<li>Current subscription.</li>
+<li>Entitlements.</li>
+</ul>
+<p>This is the best route for mobile apps to hydrate the home screen in one call.</p>
+<h2>Subscription And Feature Access</h2>
+<p>Feature gates are handled by backend entitlements, not by only hiding buttons in UI.</p>
+<p>Plans:</p>
+<ul>
+<li><code>free</code></li>
+<li><code>trial</code></li>
+<li><code>pro</code></li>
+<li><code>premium</code></li>
+<li><code>enterprise</code></li>
+</ul>
+<p>Trial includes core app features:</p>
+<ul>
+<li><code>core_app</code></li>
+<li><code>income</code></li>
+<li><code>budget</code></li>
+<li><code>entries</code></li>
+<li><code>streak</code></li>
+<li><code>goals</code></li>
+<li><code>reports</code></li>
+</ul>
+<p>Pro includes:</p>
+<ul>
+<li>Core trial features.</li>
+<li><code>ai_recommendations</code></li>
+<li><code>subscription_detector</code></li>
+<li><code>bill_calendar</code></li>
+<li><code>receipt_ocr</code></li>
+<li><code>true_cost_full</code></li>
+</ul>
+<p>Premium includes:</p>
+<ul>
+<li>Pro features.</li>
+<li><code>bank_sync</code></li>
+<li><code>couples_household</code></li>
+</ul>
+<p>Enterprise includes all configured paid features.</p>
+<p>Important behavior:</p>
+<ul>
+<li>New signup gets trial access, but paid modules are not automatically unlocked.</li>
+<li>Paid feature APIs return access errors when the user's entitlement does not allow the feature.</li>
+<li>Admin can update plan/features and user subscription state.</li>
+<li>Frontend should show upgrade messaging when backend returns a feature access error.</li>
+</ul>
+<p>Entitlement route:</p>
+<pre><code>GET /api/v1/payments/entitlements</code></pre>
+<p>Payment routes:</p>
+<ul>
+<li><code>GET /api/v1/payments/config</code></li>
+<li><code>GET /api/v1/payments/features</code></li>
+<li><code>POST /api/v1/payments/subscriptions</code></li>
+<li><code>POST /api/v1/payments/subscriptions/confirm</code></li>
+<li><code>POST /api/v1/payments/paypal/subscriptions/confirm</code></li>
+<li><code>GET /api/v1/payments/subscription</code></li>
+<li><code>POST /api/v1/payments/portal</code></li>
+<li><code>POST /api/v1/payments/cancel</code></li>
+</ul>
+<p>Billing portal UX:</p>
+<ul>
+<li>Manage billing opens in a new tab.</li>
+<li>Original MONIVO tab stays open so user can return after Stripe billing management.</li>
+</ul>
+<h2>Financial Setup</h2>
+<h3>Income</h3>
+<p>Income stores:</p>
+<ul>
+<li>Salary.</li>
+<li>Side income.</li>
+<li>Passive income.</li>
+<li>Savings goal.</li>
+<li>Investment goal.</li>
+</ul>
+<p>Total monthly income:</p>
+<pre><code>totalIncome = salary + side + passive</code></pre>
+<p>On signup:</p>
+<pre><code>savingsGoal = income * 10%
+investGoal = income * 5%</code></pre>
+<h3>Default Budget</h3>
+<p>Default budget uses income. If income is missing, it uses <code>4000</code> as fallback.</p>
+<p>Fixed categories:</p>
+<ul>
+<li>Rent / mortgage: 30% of income.</li>
+<li>Utilities: 5%.</li>
+<li>Insurance: 4%.</li>
+<li>Car payment: 0.</li>
+<li>Phone bill: 80.</li>
+<li>Subscriptions: 60.</li>
+<li>Bank fees / loans: 0.</li>
+</ul>
+<p>Variable categories:</p>
+<ul>
+<li>Groceries: 12%.</li>
+<li>Dining and coffee: 7%.</li>
+<li>Gas / fuel: 4%.</li>
+<li>Transport: 3%.</li>
+<li>Health and medical: 3%.</li>
+<li>Shopping: 5%.</li>
+<li>Entertainment: 4%.</li>
+<li>Personal care: 2%.</li>
+</ul>
+<p>Financial categories:</p>
+<ul>
+<li>Savings: 10%.</li>
+<li>Investments: 5%.</li>
+<li>Debt paydown: 0.</li>
+</ul>
+<p>Budget groups:</p>
+<ul>
+<li>Fixed: regular monthly obligations.</li>
+<li>Variable: daily flexible spending.</li>
+<li>Financial: savings, investing, debt paydown.</li>
+</ul>
+<p>Autopilot modes apply to variable budgets:</p>
+<ul>
+<li>Aggressive: variable budgets become 80% of base amount.</li>
+<li>Balanced: variable budgets remain 100%.</li>
+<li>Free: variable budgets become 115%.</li>
+</ul>
+<h2>Safe-To-Spend Calculation</h2>
+<p>MONIVO uses safe-to-spend as the user's daily decision number.</p>
+<p>On the web daily log and today screen:</p>
+<pre><code>variableMonthly = sum(all variable budget categories)
+variableDaily = variableMonthly / daysInCurrentMonth
+todayVariableSpent = sum(today spending in variable categories)
+safeToSpendToday = max(0, variableDaily - todayVariableSpent)</code></pre>
+<p>The label changes by status:</p>
+<ul>
+<li>If safe amount is positive: &quot;safe to spend today&quot;.</li>
+<li>If today's variable spending reaches the limit: &quot;over today's variable budget&quot;.</li>
+<li>If safe amount is under 20% of daily variable budget: warning color.</li>
+<li>If safe amount is zero: danger color.</li>
+</ul>
+<p>AI recommendations use a monthly remaining version:</p>
+<pre><code>variableSpentThisMonth = sum(current month variable entries)
+remainingVariableBudget = max(variableMonthly - variableSpentThisMonth, 0)
+remainingDays = daysInMonth - dayOfMonth + 1
+safeToSpendDaily = remainingVariableBudget / remainingDays</code></pre>
+<p>This gives AI a more realistic month-end projection while the main daily log gives an immediate &quot;today&quot; number.</p>
+<h2>Spending Entries</h2>
+<p>Manual spending log route:</p>
+<pre><code>POST /api/v1/entries</code></pre>
+<p>Each entry stores:</p>
+<ul>
+<li>Amount.</li>
+<li>Category.</li>
+<li>Note.</li>
+<li>Entry date.</li>
+<li>Entry timestamp.</li>
+<li>User ID.</li>
+</ul>
+<p>Entries are returned newest first with pagination cursor support.</p>
+<p>When an entry is created:</p>
+<ul>
+<li>Backend saves it.</li>
+<li>Backend updates streak.</li>
+<li>If the user is an active team member, team member streak is also updated.</li>
+<li>Frontend recalculates safe-to-spend and shows a toast.</li>
+</ul>
+<p>Toast behavior:</p>
+<ul>
+<li>Success and warning messages appear in the top-right.</li>
+<li>Spending close to the daily budget shows warning.</li>
+<li>Overspending shows danger.</li>
+<li>Save failure rolls back optimistic entry and shows an error.</li>
+</ul>
+<h2>Streak Calculation</h2>
+<p>Streak tracks consistent daily logging.</p>
+<p>Rules:</p>
+<ul>
+<li>First log: streak becomes 1.</li>
+<li>Same day log: no streak change.</li>
+<li>Logged yesterday and logs today: streak increments by 1.</li>
+<li>Missed one day and grace was not used: streak increments and <code>graceUsed = true</code>.</li>
+<li>Larger gap: streak resets to 1 and grace resets.</li>
+</ul>
+<h2>Money Health Score</h2>
+<p>The frontend health score is a directional clarity score, not a credit score.</p>
+<p>Base:</p>
+<pre><code>score = 50</code></pre>
+<p>Savings rate adds up to 25 points:</p>
+<pre><code>savingsRate = financialMonthlyBudget / totalIncome
+points = min(savingsRate * 200, 25)</code></pre>
+<p>Budget adherence adds up to 20 points after day 3 when spending exists:</p>
+<pre><code>expectedSpend = totalMonthlyBudget * (currentDay / daysInMonth)
+ratio = monthToDateSpent / expectedSpend</code></pre>
+<p>Points:</p>
+<ul>
+<li>Ratio &lt;= 1.0: +20.</li>
+<li>Ratio &lt;= 1.1: +12.</li>
+<li>Ratio &lt;= 1.2: +5.</li>
+<li>Above 1.2: +0.</li>
+</ul>
+<p>Streak adds up to 5 points:</p>
+<pre><code>points = min(streakDays, 5)</code></pre>
+<p>Final score is clamped from 0 to 100.</p>
+<p>The UI only shows the numeric score after at least 3 entries, so new users are guided to log more data first.</p>
+<h2>Reports</h2>
+<p>Reports summarize real user entries and budgets.</p>
+<p>Backend report functions include:</p>
+<ul>
+<li>Monthly summary by category.</li>
+<li>Current month breakdown.</li>
+<li>Daily totals.</li>
+<li>Peer benchmarks.</li>
+<li>Weekly summary.</li>
+</ul>
+<p>Current month breakdown:</p>
+<pre><code>totalIncome = salary + side + passive
+variableMonthly = sum(variable budget categories)
+dailyAllowance = variableMonthly / daysInMonth</code></pre>
+<p>Weekly budget:</p>
+<pre><code>weekBudget = (variableMonthly / 30) * 7
+difference = totalSpentThisWeek - weekBudget
+savingsOpportunity = max(0, difference) * 0.5</code></pre>
+<p>Benchmarks compare categories against static peer averages:</p>
+<ul>
+<li>Dining: 320.</li>
+<li>Groceries: 280.</li>
+<li>Transport: 180.</li>
+<li>Shopping: 240.</li>
+<li>Fun: 150.</li>
+<li>Health: 90.</li>
+</ul>
+<p>Category is marked over benchmark when:</p>
+<pre><code>userCategorySpend &gt;= peerAverage * 1.1</code></pre>
+<h2>Goals</h2>
+<p>Goals allow users to track planned outcomes.</p>
+<p>Supported goal types:</p>
+<ul>
+<li>Emergency.</li>
+<li>Vacation.</li>
+<li>House.</li>
+<li>Debt.</li>
+<li>Invest.</li>
+<li>Other.</li>
+</ul>
+<p>Each goal stores:</p>
+<ul>
+<li>Name.</li>
+<li>Target amount.</li>
+<li>Saved amount.</li>
+<li>Type.</li>
+</ul>
+<p>Progress:</p>
+<pre><code>progressPercent = saved / target * 100
+remaining = max(target - saved, 0)</code></pre>
+<h2>AI Recommendations</h2>
+<p>AI route requires <code>ai_recommendations</code> entitlement.</p>
+<p>Backend builds context from:</p>
+<ul>
+<li>Income.</li>
+<li>Budget.</li>
+<li>Last 30 days of entries.</li>
+<li>Current month entries.</li>
+<li>Goals.</li>
+<li>Streak.</li>
+<li>Top spending categories.</li>
+<li>Highest spend day.</li>
+<li>Remaining variable budget.</li>
+<li>Safe-to-spend daily estimate.</li>
+<li>Savings rate.</li>
+</ul>
+<p>If Anthropic is configured, AI returns personalized recommendations.</p>
+<p>If <code>ANTHROPIC_API_KEY</code> is missing or AI output is malformed, backend returns calculated fallback recommendations. This keeps the product usable in dev, staging, and degraded production states.</p>
+<p>AI rule:</p>
+<ul>
+<li>Use only provided user context.</li>
+<li>Do not invent balances, debts, or transactions.</li>
+<li>Keep responses specific and shame-free.</li>
+</ul>
+<h2>True Cost Converter</h2>
+<p>Route:</p>
+<pre><code>POST /api/v1/true-cost/calculate</code></pre>
+<p>Purpose:</p>
+<p>Shows the real cost of a purchase in work time, daily budget percentage, future value, and habit cost.</p>
+<p>Constants:</p>
+<pre><code>monthlyWorkWeeks = 4.33
+defaultWeeklyHours = 40
+investmentReturn = 7%</code></pre>
+<p>Formulas:</p>
+<pre><code>hourlyRate = monthlyIncome / (weeklyWorkHours * 4.33)
+workMinutes = amount / hourlyRate * 60
+incomeDays = amount / (monthlyIncome / 30.44)
+percentOfDailyBudget = amount / dailyBudget * 100
+investedTenYearValue = amount * (1.07 ^ 10)
+habitMonthly = amount * 30
+habitTenYearValue = future value of yearly habit spend for 10 years at 7%
+todayBudgetPercent = todayVariableTotal / dailyBudget * 100</code></pre>
+<p>Status:</p>
+<ul>
+<li><code>ok</code>: today budget percent &lt;= 80%.</li>
+<li><code>warn</code>: today budget percent &gt; 80%.</li>
+<li><code>bad</code>: today budget percent &gt; 100%.</li>
+</ul>
+<p>Insight examples:</p>
+<ul>
+<li>Small spend: keep logging to see pattern.</li>
+<li>Habit spend: show monthly and 10-year effect.</li>
+<li>Fixed cost: explain it affects monthly planning, not daily variable budget.</li>
+<li>Savings: show future value at 7%.</li>
+</ul>
+<h2>Can I Afford It</h2>
+<p>Route:</p>
+<pre><code>POST /api/v1/afford-it/calculate</code></pre>
+<p>Purpose:</p>
+<p>Gives a yes/stretch/no verdict for a planned purchase.</p>
+<p>Daily budget can be supplied by client. If missing:</p>
+<pre><code>dailyBudget = max(1, (monthlyIncome - monthlyBills - monthlySavings) / daysLeft)</code></pre>
+<p>Other formulas:</p>
+<pre><code>hourlyRate = monthlyIncome / (weeklyWorkHours * 4.33)
+workHours = amount / hourlyRate
+incomeDays = amount / (monthlyIncome / 30.44)
+percentOfDailyBudget = amount / dailyBudget * 100
+investedTenYearValue = amount * (1.07 ^ 10)
+saveDaysAtThirtyPercent = ceil(amount / max(1, dailyBudget * 0.3))
+saveMonthsAtTenPercent = ceil(amount / max(1, monthlyIncome * 0.1))</code></pre>
+<p>Verdict:</p>
+<ul>
+<li><code>yes</code>: percent &lt;= 50 and work hours &lt;= 2.</li>
+<li><code>yes</code>: percent &lt;= 100, but it uses the day's budget.</li>
+<li><code>stretch</code>: percent &lt;= 300.</li>
+<li><code>no</code>: percent &gt; 300.</li>
+</ul>
+<h2>Bill Calendar</h2>
+<p>Routes:</p>
+<ul>
+<li><code>POST /api/v1/bill-calendar/analyze</code></li>
+<li><code>GET /api/v1/bill-calendar/bills</code></li>
+<li><code>POST /api/v1/bill-calendar/bills</code></li>
+<li><code>PATCH /api/v1/bill-calendar/bills/:id</code></li>
+<li><code>DELETE /api/v1/bill-calendar/bills/:id</code></li>
+</ul>
+<p>Saved bill CRUD requires <code>bill_calendar</code> entitlement.</p>
+<p>Analyze can calculate:</p>
+<ul>
+<li>Total bill amount.</li>
+<li>Unpaid bill amount.</li>
+<li>Bill count.</li>
+<li>Percentage of income used by fixed bills.</li>
+<li>Upcoming unpaid bills.</li>
+<li>Danger-day clusters.</li>
+</ul>
+<p>Cluster logic:</p>
+<ul>
+<li>Backend scans day 1 to 31.</li>
+<li>A 3-day window is checked: <code>day</code> through <code>day + 2</code>.</li>
+<li>If 2 bills fall in the window, severity is <code>amber</code>.</li>
+<li>If 3 or more bills fall in the window, severity is <code>red</code>.</li>
+<li>Duplicate clusters are removed.</li>
+</ul>
+<p>Income pressure:</p>
+<pre><code>incomePercent = totalBills / monthlyIncome * 100</code></pre>
+<p>Insight:</p>
+<ul>
+<li>If bills use more than 60% of income, warn user to review subscriptions and due dates.</li>
+<li>If clusters exist, suggest moving one due date to smooth cash flow.</li>
+<li>If all bills are paid, show paid confirmation.</li>
+<li>Otherwise show unpaid total.</li>
+</ul>
+<h2>Receipt Logging</h2>
+<p>Routes:</p>
+<ul>
+<li><code>POST /api/v1/receipt-logging/preview</code></li>
+<li><code>POST /api/v1/receipt-logging/upload</code></li>
+<li><code>POST /api/v1/receipt-logging/commit</code></li>
+</ul>
+<p>Receipt OCR requires <code>receipt_ocr</code> entitlement for authenticated saved usage.</p>
+<p>Supported upload image types:</p>
+<ul>
+<li>JPEG.</li>
+<li>PNG.</li>
+<li>WEBP.</li>
+<li>HEIC.</li>
+<li>HEIF.</li>
+</ul>
+<p>Privacy behavior:</p>
+<ul>
+<li>Uploaded image is validated.</li>
+<li>Image bytes are not retained.</li>
+<li>Response includes <code>imageRetained: false</code> or <code>retained: false</code>.</li>
+</ul>
+<p>If OCR provider is not configured:</p>
+<ul>
+<li>Upload still works.</li>
+<li>Backend returns demo/fallback parsed items.</li>
+<li>Message explains that OCR provider is not configured.</li>
+</ul>
+<p>Text parsing:</p>
+<ul>
+<li>Raw receipt text is split by line.</li>
+<li>Lines ending in a price are parsed as items.</li>
+<li>Summary lines like subtotal, total, tax, tip, cash, card, payment are ignored.</li>
+</ul>
+<p>Category detection:</p>
+<ul>
+<li>Coffee, latte, espresso, tea: <code>coffee</code>.</li>
+<li>Restaurant, burger, pizza, taco, dinner, lunch: <code>dining</code>.</li>
+<li>Vitamin, pharmacy, medicine, health: <code>health</code>.</li>
+<li>Shirt, shoe, jeans, bag: <code>shopping</code>.</li>
+<li>Soap, detergent, paper, cleaner: <code>household</code>.</li>
+<li>Default: <code>groceries</code>.</li>
+</ul>
+<p>Commit behavior:</p>
+<ul>
+<li>Only checked items are logged.</li>
+<li>Each checked item becomes a normal spending entry.</li>
+<li>Notes include merchant, item name, and optional note.</li>
+<li>Streak and team member streak update through the normal entry flow.</li>
+</ul>
+<h2>Personality Quiz</h2>
+<p>Route:</p>
+<pre><code>POST /api/v1/personality-quiz/score</code></pre>
+<p>The quiz counts answers into four types:</p>
+<ul>
+<li><code>planner</code></li>
+<li><code>splurger</code></li>
+<li><code>avoider</code></li>
+<li><code>balancer</code></li>
+</ul>
+<p>Highest count wins. Tie priority:</p>
+<pre><code>planner &gt; splurger &gt; avoider &gt; balancer</code></pre>
+<p>Each result returns:</p>
+<ul>
+<li>Type.</li>
+<li>Score counts.</li>
+<li>Name.</li>
+<li>Description.</li>
+<li>Traits.</li>
+<li>Suggested budget split.</li>
+</ul>
+<p>Budget splits:</p>
+<ul>
+<li>Planner: fixed 35%, variable 30%, savings 25%, buffer 10%.</li>
+<li>Splurger: fixed 35%, variable 40%, savings 10%, buffer 15%.</li>
+<li>Avoider: fixed 35%, variable 40%, savings 15%, buffer 10%.</li>
+<li>Balancer: fixed 35%, variable 30%, savings 20%, buffer 15%.</li>
+</ul>
+<h2>Couples Mode</h2>
+<p>Routes:</p>
+<ul>
+<li><code>GET /api/v1/couples/demo</code></li>
+<li><code>POST /api/v1/couples/demo/invite</code></li>
+<li><code>POST /api/v1/couples/demo/entries</code></li>
+<li><code>POST /api/v1/couples/households</code></li>
+<li><code>GET /api/v1/couples/current</code></li>
+<li><code>POST /api/v1/couples/:id/invites</code></li>
+<li><code>POST /api/v1/couples/invites/accept</code></li>
+<li><code>POST /api/v1/couples/:id/merge</code></li>
+<li><code>GET /api/v1/couples/:id</code></li>
+<li><code>POST /api/v1/couples/:id/entries</code></li>
+<li><code>PATCH /api/v1/couples/:id/settings</code></li>
+<li><code>POST /api/v1/couples/:id/leave</code></li>
+<li><code>DELETE /api/v1/couples/:id/members/:memberId</code></li>
+</ul>
+<p>Authenticated household routes require <code>couples_household</code> entitlement.</p>
+<p>Couples mode lets two users share one household daily budget while keeping private personal data separate.</p>
+<p>Household stores:</p>
+<ul>
+<li>Name.</li>
+<li>Owner user ID.</li>
+<li>Daily budget.</li>
+<li>Merge strategy.</li>
+<li>Settings.</li>
+<li>Status.</li>
+</ul>
+<p>Member stores:</p>
+<ul>
+<li>User ID when joined.</li>
+<li>Email.</li>
+<li>Name.</li>
+<li>Initials.</li>
+<li>Role: owner or partner.</li>
+<li>Status: active, invited, removed, or left.</li>
+<li>Spent today.</li>
+</ul>
+<p>Invite flow:</p>
+<ul>
+<li>Owner creates invite by email.</li>
+<li>Backend creates a token valid for 7 days.</li>
+<li>Invited partner must sign in with the same email.</li>
+<li>Accept route rejects mismatched email.</li>
+<li>Accepted partner becomes an active household member.</li>
+</ul>
+<p>Shared safe-to-spend:</p>
+<pre><code>totalSpentToday = sum(today household entries)
+safeToSpend = max(0, householdDailyBudget - totalSpentToday)</code></pre>
+<p>Household health score:</p>
+<pre><code>usage = totalSpentToday / dailyBudget
+score = 100 - max(0, usage - 0.55) * 70 + min(activeMemberCount, 2) * 3
+finalScore = clamp(score, 40, 99)</code></pre>
+<p>Merge strategy currently sets daily budget:</p>
+<ul>
+<li>Owner: 210.</li>
+<li>Partner: 250.</li>
+<li>Combined: 230.</li>
+</ul>
+<h2>Teams Dashboard</h2>
+<p>Routes include:</p>
+<ul>
+<li><code>POST /api/v1/teams/leads</code></li>
+<li><code>GET /api/v1/teams/accounts</code></li>
+<li><code>GET /api/v1/teams/portal</code></li>
+<li><code>GET /api/v1/teams/admin/portal</code></li>
+<li>Invite, bulk invite, resend invite, cancel invite, remove member, update seats, update settings.</li>
+<li><code>POST /api/v1/teams/invites/accept</code></li>
+</ul>
+<p>Team marketing page is public. Team dashboard requires team admin access when the user actually signs in and opens the dashboard.</p>
+<p>Team lead creation:</p>
+<ul>
+<li>Team size range determines seats.</li>
+<li>Plan is selected from seat count.</li>
+<li>Status starts as <code>lead</code>.</li>
+<li>Sender name and notes are created.</li>
+</ul>
+<p>Seat ranges:</p>
+<ul>
+<li>Includes 500: 500 seats.</li>
+<li>Includes 100: 100 seats.</li>
+<li>Includes 25: 25 seats.</li>
+<li>Otherwise: 5 seats.</li>
+</ul>
+<p>Plan selection:</p>
+<ul>
+<li>100 or more seats: enterprise.</li>
+<li>25 or more seats: growth.</li>
+<li>Otherwise: starter.</li>
+</ul>
+<p>Price per seat:</p>
+<ul>
+<li>Enterprise annual: 700 cents.</li>
+<li>Enterprise monthly: 900 cents.</li>
+<li>Growth annual: 700 cents.</li>
+<li>Growth monthly: 1000 cents.</li>
+<li>Starter annual: 800 cents.</li>
+<li>Starter monthly: 1200 cents.</li>
+</ul>
+<p>Team monthly amount:</p>
+<pre><code>monthlyAmount = pricePerSeatCents * seatCount / 100</code></pre>
+<p>Team portal metrics:</p>
+<pre><code>activeEmployees = count(active members)
+pendingInvites = count(pending members)
+usedSeats = count(all non-inactive members)
+remainingSeats = max(seatCount - usedSeats, 0)
+weeklyActiveRate = active members with streak &gt; 0 / active members * 100
+avgStreak = average active member streak days
+adoptionRate = active members / seatCount * 100</code></pre>
+<p>Invite rules:</p>
+<ul>
+<li>Cannot invite if active plus pending seats reach seat count.</li>
+<li>Bulk invite removes duplicate emails.</li>
+<li>Pending invite expires after 7 days.</li>
+<li>Accepting a team invite requires a user account with the same email.</li>
+<li>When a team member logs spending in main app, team member streak updates.</li>
+</ul>
+<h2>Admin Dashboard</h2>
+<p>Admin route:</p>
+<pre><code>/admin/</code></pre>
+<p>Admin APIs include:</p>
+<ul>
+<li>Users.</li>
+<li>User entitlements.</li>
+<li>Subscriptions.</li>
+<li>Teams.</li>
+<li>Team portal.</li>
+<li>Team account update.</li>
+<li>Subscription update.</li>
+<li>User subscription create/update.</li>
+<li>Analytics.</li>
+<li>Events.</li>
+<li>CSV exports.</li>
+</ul>
+<p>Admin summary includes:</p>
+<ul>
+<li>Total users.</li>
+<li>Active users.</li>
+<li>Trial users.</li>
+<li>Active subscriptions.</li>
+<li>Incomplete subscriptions.</li>
+<li>Team accounts.</li>
+<li>Active team accounts.</li>
+<li>Team seats sold.</li>
+<li>Team seats used.</li>
+<li>Team MRR.</li>
+<li>Subscription mix.</li>
+</ul>
+<p>Team MRR:</p>
+<pre><code>teamMrr = sum(active team monthlyAmount)</code></pre>
+<p>Admin can verify whether:</p>
+<ul>
+<li>User has correct plan.</li>
+<li>Feature entitlements are correct.</li>
+<li>Team has correct seats.</li>
+<li>Pending and active members are correct.</li>
+<li>Team admin email matches login email.</li>
+</ul>
+<h2>Mobile App Guidance</h2>
+<p>Android and iOS should not build separate backend logic. They should call the same <code>/api/v1</code> routes.</p>
+<p>Recommended mobile app startup:</p>
+<p>1. Sign in or refresh token.</p>
+<p>2. Call <code>/app/bootstrap</code>.</p>
+<p>3. Cache user, income, budget, entries, subscription, and entitlements.</p>
+<p>4. Render tabs based on entitlements.</p>
+<p>5. For any action, trust backend errors over local UI assumptions.</p>
+<p>Recommended mobile error handling:</p>
+<ul>
+<li><code>401</code>: token expired or invalid, refresh or sign in again.</li>
+<li><code>403</code>: user lacks role/access, show access required.</li>
+<li><code>402</code> or feature access error: show upgrade prompt.</li>
+<li><code>400</code>: show validation message.</li>
+<li><code>404</code>: show not found or stale data state.</li>
+<li><code>5xx</code>: show retry message and attach request ID in support/debug report.</li>
+</ul>
+<p>Recommended mobile form handling:</p>
+<ul>
+<li>Send numbers as numbers, not formatted strings.</li>
+<li>Use ISO date string <code>YYYY-MM-DD</code> for entry dates.</li>
+<li>Use multipart only for receipt image upload.</li>
+<li>Use JSON for all other APIs.</li>
+</ul>
+<h2>Production QA Checklist</h2>
+<p>Use this checklist before launch.</p>
+<p>Auth:</p>
+<ul>
+<li>Signup creates user, income, budget, streak, trial, and verification code.</li>
+<li>Login works with correct password.</li>
+<li>Wrong password returns clean error.</li>
+<li>Verify email works.</li>
+<li>Refresh token works.</li>
+<li>Logout clears session.</li>
+</ul>
+<p>Subscription:</p>
+<ul>
+<li>New user trial has core features only.</li>
+<li>Pro unlocks AI, bill calendar, receipt OCR, true cost full.</li>
+<li>Premium unlocks bank sync and couples mode.</li>
+<li>Manage billing opens new tab.</li>
+<li>Cancel subscription updates status.</li>
+<li>Admin can update user subscription.</li>
+</ul>
+<p>Core finance:</p>
+<ul>
+<li>Income update recalculates displayed totals.</li>
+<li>Budget categories create/update correctly.</li>
+<li>Autopilot updates variable categories from base amount.</li>
+<li>Manual spending saves backend entry.</li>
+<li>Safe-to-spend changes immediately after logging.</li>
+<li>Streak increments correctly.</li>
+<li>Reports use real entries.</li>
+<li>Goals create/update/delete correctly.</li>
+</ul>
+<p>Premium modules:</p>
+<ul>
+<li>Receipt text preview parses items.</li>
+<li>Receipt image upload validates file and does not retain image.</li>
+<li>Receipt commit creates entries.</li>
+<li>Bill calendar CRUD is blocked for trial and allowed for pro/premium.</li>
+<li>Bill calendar danger zones calculate correctly.</li>
+<li>True Cost returns work time, percent of daily budget, habit cost, future value.</li>
+<li>Can I Afford It returns yes/stretch/no correctly.</li>
+<li>Personality Quiz result navigates and saves cleanly.</li>
+<li>Couples create/invite/accept/entry/settings/leave/remove all work.</li>
+</ul>
+<p>Teams:</p>
+<ul>
+<li>Team lead creates account.</li>
+<li>Admin can activate/update team.</li>
+<li>Team admin can sign in when email matches team admin email.</li>
+<li>Seats cannot go below used count.</li>
+<li>Invite is blocked when seats are full.</li>
+<li>Bulk invite deduplicates emails.</li>
+<li>Pending user can accept invite after signup with same email.</li>
+<li>Team member spending updates streak.</li>
+<li>Admin dashboard shows team data correctly.</li>
+</ul>
+<p>UI:</p>
+<ul>
+<li>Toasts appear top-right and do not cover primary controls.</li>
+<li>Bottom navigation buttons are visible on mobile.</li>
+<li>Horizontal chips/buttons do not clip.</li>
+<li>Bill calendar content scrolls above bottom nav.</li>
+<li>Coming-soon modal only appears for unfinished features, not live feature routes.</li>
+<li>Back buttons and dashboard links navigate correctly.</li>
+<li>Mobile, tablet, desktop layouts do not overlap text or buttons.</li>
+</ul>
+<h2>Test Accounts</h2>
+<p>Seed command:</p>
+<pre><code>npm run seed:product</code></pre>
+<p>Admin:</p>
+<ul>
+<li>URL: <code>/admin/</code></li>
+<li>Email: <code>admin@monivo.test</code></li>
+<li>Password: <code>MonivoAdmin123!</code></li>
+</ul>
+<p>Normal premium user:</p>
+<ul>
+<li>URL: <code>/</code></li>
+<li>Email: <code>sam.user@monivo.test</code></li>
+<li>Password: <code>MonivoUser123!</code></li>
+</ul>
+<p>Team admin:</p>
+<ul>
+<li>URL: <code>/teams.html</code></li>
+<li>Email: <code>team.admin@monivo.test</code></li>
+<li>Password: <code>TeamAdmin123!</code></li>
+<li>Team: <code>Nimbus Finance Group</code></li>
+<li>Seats: <code>7</code></li>
+</ul>
+<p>Active team members:</p>
+<ul>
+<li><code>maya.member@monivo.test</code></li>
+<li><code>ravi.member@monivo.test</code></li>
+<li>Password: <code>TeamMember123!</code></li>
+</ul>
+<p>Pending team invites:</p>
+<ul>
+<li><code>pending.one@monivo.test</code></li>
+<li><code>pending.two@monivo.test</code></li>
+</ul>
+<h2>Current Product Summary</h2>
+<p>MONIVO is built around financial clarity:</p>
+<ul>
+<li>It turns monthly income and budgets into today's safe spending number.</li>
+<li>It turns spending logs into habits, streaks, reports, and recommendations.</li>
+<li>It turns purchases into true cost and affordability decisions.</li>
+<li>It turns bills into calendar pressure and danger-zone alerts.</li>
+<li>It turns receipts into categorized entries.</li>
+<li>It turns couples spending into shared household clarity.</li>
+<li>It turns teams into employee adoption, seats, and financial wellness metrics.</li>
+<li>It gives admin a single place to verify users, subscriptions, teams, and feature access.</li>
+</ul>
+<p>The backend is already structured as a shared product API for web and mobile. The most important rule for future developers is: keep calculations and permissions in backend services, return consistent JSON envelopes, and let every client consume the same source of truth.</p>
+</body>
+</html>

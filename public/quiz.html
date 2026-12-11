@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MONIVO | Discover Your Money Personality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #0F0E0C;
+  --bg2:    #1A1916;
+  --bg3:    #252320;
+  --bg4:    #2F2D2A;
+  --bg5:    #3A3835;
+  --ink:    #F2EFE8;
+  --ink2:   #B8B4AC;
+  --ink3:   #6E6B64;
+  --ink4:   #3A3835;
+  --gold:   #C9A84C;
+  --gold-d: #7A6128;
+  --gold-bg:rgba(201,168,76,.09);
+  --teal:   #2DC98A;
+  --teal-d: #0E6B47;
+  --teal-bg:rgba(45,201,138,.09);
+  --red:    #E05252;
+  --amber:  #E09040;
+  --blue:   #5B8DEF;
+  --purple: #9B72EF;
+  --border: rgba(242,239,232,.08);
+  --border2:rgba(242,239,232,.15);
+  --r:      14px;
+  --r-lg:   20px;
+  --fd:     'Playfair Display', Georgia, serif;
+  --fb:     'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--fb);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start; /* Better for scrolling */
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+}
+
+/* ── Background grain ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Ambient glow ── */
+body::after {
+  content: '';
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(201,168,76,.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Shell ── */
+.shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: 24px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Top bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+.logo {
+  font-family: var(--fd);
+  font-size: 18px;
+  letter-spacing: .6px;
+  color: var(--ink);
+}
+.skip-btn {
+  font-family: var(--fb);
+  font-size: 12px;
+  color: var(--ink3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: color .15s;
+}
+.skip-btn:hover { color: var(--ink2); }
+
+/* ── Progress bar ── */
+.progress-wrap {
+  margin-bottom: 32px;
+}
+.progress-track {
+  height: 2px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.progress-step {
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.progress-pct {
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* ── Screens ── */
+.screen { display: none; flex: 1; flex-direction: column; }
+.screen.active {
+  display: flex;
+  animation: fadeUp .4s ease forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .4; }
+}
+
+/* ── Intro screen ── */
+#screen-intro {
+  justify-content: center;
+  text-align: center;
+  padding: 20px 0;
+}
+.intro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--gold-bg);
+  border: 1px solid rgba(201,168,76,.2);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.intro-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s infinite;
+}
+.intro-headline {
+  font-family: var(--fd);
+  font-size: clamp(32px, 8vw, 44px);
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.intro-headline em {
+  font-style: italic;
+  color: var(--gold);
+}
+.intro-sub {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.65;
+  max-width: 360px;
+  margin: 0 auto 36px;
+}
+.personality-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.pp-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 14px;
+  text-align: left;
+  transition: border-color .2s;
+}
+.pp-card:hover { border-color: var(--border2); }
+.pp-emoji { font-size: 22px; margin-bottom: 8px; }
+.pp-name {
+  font-family: var(--fd);
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.pp-desc { font-size: 12px; color: var(--ink3); line-height: 1.5; }
+.intro-meta {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.intro-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ── Question screen ── */
+#screen-question {
+  flex-direction: column;
+}
+.q-eyebrow {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.q-text {
+  font-family: var(--fd);
+  font-size: clamp(22px, 5vw, 28px);
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 32px;
+  min-height: 72px;
+}
+.q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.q-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: all .16s;
+  text-align: left;
+  width: 100%;
+  font-family: var(--fb);
+  position: relative;
+  overflow: hidden;
+}
+.q-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  opacity: 0;
+  transition: opacity .16s;
+}
+.q-option:hover {
+  border-color: var(--border2);
+  transform: translateX(3px);
+}
+.q-option.selected {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+}
+.q-option.selected .opt-letter {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+}
+.q-option.wrong-flash {
+  animation: wrongFlash .3s ease;
+}
+@keyframes wrongFlash {
+  0%,100% { border-color: var(--border); }
+  50%      { border-color: var(--red); background: rgba(224,82,82,.06); }
+}
+.opt-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+  flex-shrink: 0;
+  transition: all .16s;
+  position: relative;
+  z-index: 1;
+}
+.opt-text {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+  transition: color .16s;
+}
+.q-option.selected .opt-text { color: var(--ink); }
+
+/* ── Thinking state ── */
+.thinking-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.thinking-wrap.show { opacity: 1; }
+.thinking-dots { display: flex; gap: 4px; }
+.thinking-dots span {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: thinkPulse 1.2s ease infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: .2s; }
+.thinking-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes thinkPulse {
+  0%,80%,100% { transform: scale(0.6); opacity: .4; }
+  40%          { transform: scale(1);   opacity: 1; }
+}
+.thinking-label { font-size: 12px; color: var(--ink3); }
+
+/* ── Result screen ── */
+#screen-result {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 0;
+}
+.result-reveal {
+  animation: scaleIn .5s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+.result-icon-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 24px;
+}
+.result-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--gold);
+  border-right-color: var(--gold);
+  animation: ringGrow 1s ease forwards;
+}
+@keyframes ringGrow {
+  from { transform: rotate(-90deg) scale(.6); opacity: 0; }
+  to   { transform: rotate(210deg) scale(1);  opacity: 1; }
+}
+.result-icon-bg {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--gold-bg);
+  border: 1px solid rgba(201,168,76,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+}
+.result-label {
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+  animation: fadeIn .4s .3s ease both;
+}
+.result-name {
+  font-family: var(--fd);
+  font-size: clamp(36px, 9vw, 52px);
+  color: var(--ink);
+  line-height: 1.05;
+  margin-bottom: 16px;
+  animation: fadeUp .5s .35s ease both;
+}
+.result-desc {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+  max-width: 340px;
+  margin: 0 auto 28px;
+  animation: fadeUp .5s .4s ease both;
+}
+.result-traits {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  animation: fadeUp .5s .45s ease both;
+}
+.trait-tag {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--gold-bg);
+  border: 1px solid rgba(201,168,76,.18);
+  color: var(--gold);
+}
+.result-budget-preview {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  width: 100%;
+  margin-bottom: 32px;
+  text-align: left;
+  animation: fadeUp .5s .5s ease both;
+}
+.rbp-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink3);
+  margin-bottom: 14px;
+}
+.rbp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.rbp-row:last-child { border-bottom: none; }
+.rbp-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink2);
+}
+.rbp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.rbp-val {
+  font-family: var(--fd);
+  font-size: 14px;
+  color: var(--ink);
+}
+.rbp-bar-wrap {
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.rbp-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+}
+.rbp-seg { height: 100%; transition: width .8s .6s ease; }
+
+/* ── Buttons ── */
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  border-radius: var(--r);
+  font-family: var(--fb);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary:hover { background: #DDB85A; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(.98); }
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.btn-ghost {
+  width: 100%;
+  padding: 13px;
+  background: transparent;
+  color: var(--ink2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  font-family: var(--fb);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-ghost:hover { color: var(--ink); background: var(--bg2); }
+
+/* ── Confetti canvas ── */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+</style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="shell">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="logo" onclick="location.href='/index.html'" style="cursor:pointer">MONIVO</div>
+    <button class="skip-btn" id="skip-btn" onclick="skipQuiz()">Skip for now</button>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label">
+      <span class="progress-step" id="progress-step">Question 1 of 5</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- ══ INTRO SCREEN ══ -->
+  <div class="screen active" id="screen-intro">
+    <div style="text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center">
+
+      <div style="display:flex;justify-content:center;margin-bottom:24px">
+        <span class="intro-badge">
+          <span class="intro-badge-dot"></span>
+          60 seconds
+        </span>
+      </div>
+
+      <h1 class="intro-headline">
+        First, let's find<br>your <em>money style.</em>
+      </h1>
+
+      <p class="intro-sub">
+        5 honest questions. We'll set up your budget to match how you actually think about money.
+      </p>
+
+      <div class="personality-preview">
+        <div class="pp-card">
+          <div class="pp-emoji">📋</div>
+          <div class="pp-name">The Planner</div>
+          <div class="pp-desc">Every dollar has a job before it's spent</div>
+        </div>
+        <div class="pp-card">
+          <div class="pp-emoji">🎉</div>
+          <div class="pp-name">The Splurger</div>
+          <div class="pp-desc">Life's too short to track every latte</div>
+        </div>
+        <div class="pp-card">
+          <div class="pp-emoji">🙈</div>
+          <div class="pp-name">The Avoider</div>
+          <div class="pp-desc">Checking the balance gives you anxiety</div>
+        </div>
+        <div class="pp-card">
+          <div class="pp-emoji">⚖️</div>
+          <div class="pp-name">The Balancer</div>
+          <div class="pp-desc">Steady, thoughtful, works toward goals</div>
+        </div>
+      </div>
+
+      <div class="intro-meta">
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          60 seconds
+        </span>
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          No wrong answers
+        </span>
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          Pre-fills your budget
+        </span>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()" style="margin-bottom:12px">
+        Discover my money style &rarr;
+      </button>
+      <button class="btn-ghost" onclick="skipQuiz()">I'll set up my budget manually</button>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION SCREEN ══ -->
+  <div class="screen" id="screen-question">
+    <div class="q-eyebrow" id="q-eyebrow">Question 1 of 5</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-options" id="q-options"></div>
+    <div class="thinking-wrap" id="thinking-wrap">
+      <div class="thinking-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="thinking-label">Noted&hellip;</span>
+    </div>
+  </div>
+
+  <!-- ══ RESULT SCREEN ══ -->
+  <div class="screen" id="screen-result">
+    <div class="result-reveal" id="result-reveal">
+      <div class="result-icon-wrap" id="result-icon-wrap">
+        <div class="result-ring" id="result-ring"></div>
+        <div class="result-icon-bg" id="result-icon">🎉</div>
+      </div>
+      <div class="result-label">Your money personality</div>
+      <div class="result-name" id="result-name">The Planner</div>
+      <div class="result-desc" id="result-desc">You bring structure to your finances and want every dollar accounted for before it's spent.</div>
+      <div class="result-traits" id="result-traits"></div>
+      <div class="result-budget-preview" id="result-budget-preview"></div>
+      <button class="btn-primary" onclick="goToBudget()" style="animation:fadeUp .5s .65s ease both;opacity:0">
+        See my personalised budget &rarr;
+      </button>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    text: "It's Friday evening. You just got paid. What's your first instinct?",
+    options: [
+      { letter: 'A', text: "Transfer straight to savings — that's the plan.", type: 'planner' },
+      { letter: 'B', text: "Treat yourself. You worked hard for it.", type: 'splurger' },
+      { letter: 'C', text: "Try not to look at the balance and hope for the best.", type: 'avoider' },
+      { letter: 'D', text: "Review the month, then decide what to do with it.", type: 'balancer' },
+    ]
+  },
+  {
+    text: "A friend suggests a spontaneous $200 dinner tonight. You...",
+    options: [
+      { letter: 'A', text: "Check the budget first. Probably pass this one.", type: 'planner' },
+      { letter: 'B', text: "Say yes before they finish the sentence.", type: 'splurger' },
+      { letter: 'C', text: "Agree nervously and check your account later.", type: 'avoider' },
+      { letter: 'D', text: "Ask if there's somewhere a bit more budget-friendly.", type: 'balancer' },
+    ]
+  },
+  {
+    text: "How often do you know roughly what's in your bank account right now?",
+    options: [
+      { letter: 'A', text: "Always. To the dollar.", type: 'planner' },
+      { letter: 'B', text: "Roughly — it's probably fine though.", type: 'splurger' },
+      { letter: 'C', text: "Honestly? I try not to look.", type: 'avoider' },
+      { letter: 'D', text: "Within a few hundred. Close enough.", type: 'balancer' },
+    ]
+  },
+  {
+    text: "End of the month — you have $300 left over. What happens to it?",
+    options: [
+      { letter: 'A', text: "Moves to savings immediately. That was always the plan.", type: 'planner' },
+      { letter: 'B', text: "Spend it — next month is a fresh start anyway.", type: 'splurger' },
+      { letter: 'C', text: "Leave it there just in case something comes up.", type: 'avoider' },
+      { letter: 'D', text: "Half to savings, half to something I've been wanting.", type: 'balancer' },
+    ]
+  },
+  {
+    text: "What's your single biggest frustration with money right now?",
+    options: [
+      { letter: 'A', text: "I try hard but never seem to save enough.", type: 'planner' },
+      { letter: 'B', text: "My money vanishes and I genuinely don't know where.", type: 'splurger' },
+      { letter: 'C', text: "I feel anxious every time money comes up.", type: 'avoider' },
+      { letter: 'D', text: "I'm doing okay but could definitely be doing better.", type: 'balancer' },
+    ]
+  }
+];
+
+const PERSONALITIES = {
+  planner: {
+    emoji: '📋',
+    name: 'The Planner',
+    desc: "You bring structure and intention to your money. You want every dollar to have a purpose — and when it doesn't, that bothers you. MONIVO is built for people like you.",
+    traits: ['Goal-focused', 'Detail-oriented', 'Proactive'],
+    budget: { fixed: 35, variable: 30, savings: 25, buffer: 10 },
+    ringColor: '#C9A84C',
+  },
+  splurger: {
+    emoji: '🎉',
+    name: 'The Splurger',
+    desc: "You live in the moment and money flows freely — sometimes too freely. You don't need to stop spending, you just need visibility. MONIVO gives you a guilt-free daily number.",
+    traits: ['Spontaneous', 'Generous', 'Present-focused'],
+    budget: { fixed: 35, variable: 40, savings: 10, buffer: 15 },
+    ringColor: '#E09040',
+  },
+  avoider: {
+    emoji: '🙈',
+    name: 'The Avoider',
+    desc: "Financial anxiety is real, and checking your account feels like opening a scary letter. MONIVO takes the dread out of it — one simple number you can actually act on.",
+    traits: ['Anxious', 'Avoidant', 'Needs simplicity'],
+    budget: { fixed: 35, variable: 40, savings: 15, buffer: 10 },
+    ringColor: '#9B72EF',
+  },
+  balancer: {
+    emoji: '⚖️',
+    name: 'The Balancer',
+    desc: "You're thoughtful and steady. You want progress without obsession. MONIVO keeps you on track without making money the only thing on your mind.",
+    traits: ['Measured', 'Consistent', 'Growth-minded'],
+    budget: { fixed: 35, variable: 30, savings: 20, buffer: 15 },
+    ringColor: '#2DC98A',
+  }
+};
+
+// ── State ─────────────────────────────────────────────────────────────────
+let currentQ = 0;
+let answers = [];
+let tally   = { planner: 0, splurger: 0, avoider: 0, balancer: 0 };
+let answering = false;
+let latestResult = null;
+
+async function postTool(path, payload) {
+  const res = await fetch('/api/v1/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await apiErrorMessage(res, 'Tool API failed'));
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+async function apiErrorMessage(res, fallback) {
+  const payload = await res.json().catch(() => ({}));
+  return payload.error?.message || payload.message || fallback;
+}
+
+// ── Flow ──────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.animation = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.animation = 'none';
+  requestAnimationFrame(() => {
+    el.style.animation = '';
+    el.classList.add('active');
+  });
+}
+
+function startQuiz() {
+  currentQ = 0;
+  answers  = [];
+  tally    = { planner: 0, splurger: 0, avoider: 0, balancer: 0 };
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('skip-btn').style.display = 'none';
+  renderQuestion();
+  showScreen('screen-question');
+}
+
+function saveQuizTemplate(result) {
+  try {
+    if (!result) return;
+    localStorage.setItem('monivo_quiz_template', JSON.stringify({
+      type: result.type,
+      name: result.name,
+      budget: result.budget,
+      savedAt: new Date().toISOString(),
+    }));
+  } catch {}
+}
+
+async function goToDashboardBudget() {
+  try {
+    const res = await fetch('/api/v1/auth/me', { credentials: 'include' });
+    if (res.ok) {
+      window.location.href = '/?tab=budget&quiz=1';
+      return;
+    }
+  } catch {}
+  window.location.href = '/?signup=1&tab=budget&quiz=1';
+}
+
+function skipQuiz() {
+  latestResult = null;
+  goToDashboardBudget();
+}
+
+function goToBudget() {
+  saveQuizTemplate(latestResult);
+  goToDashboardBudget();
+}
+
+// ── Render question ───────────────────────────────────────────────────────
+function renderQuestion() {
+  const q   = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-step').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('progress-pct').textContent  = pct + '%';
+  document.getElementById('q-eyebrow').textContent      = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent         = q.text;
+
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.style.animationDelay = (i * 0.07) + 's';
+    btn.style.animation = 'fadeUp .35s ease both';
+    btn.innerHTML = `
+      <span class="opt-letter">${opt.letter}</span>
+      <span class="opt-text">${opt.text}</span>
+    `;
+    btn.addEventListener('click', () => selectOption(btn, opt, i));
+    container.appendChild(btn);
+  });
+
+  document.getElementById('thinking-wrap').classList.remove('show');
+  answering = false;
+}
+
+// ── Select option ─────────────────────────────────────────────────────────
+function selectOption(btn, opt, idx) {
+  if (answering) return;
+  answering = true;
+
+  // Deselect all, select this
+  document.querySelectorAll('.q-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  // Tally
+  tally[opt.type]++;
+  answers.push(opt.type);
+
+  // Show thinking dots briefly
+  document.getElementById('thinking-wrap').classList.add('show');
+
+  // Brief pause then advance
+  setTimeout(() => {
+    document.getElementById('thinking-wrap').classList.remove('show');
+    if (currentQ < QUESTIONS.length - 1) {
+      currentQ++;
+      const screenEl = document.getElementById('screen-question');
+      screenEl.style.animation = 'none';
+      requestAnimationFrame(() => {
+        screenEl.style.animation = 'slideRight .3s ease forwards';
+        renderQuestion();
+      });
+    } else {
+      // Done — show result
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('progress-pct').textContent  = '100%';
+      setTimeout(showResult, 200);
+    }
+  }, 480);
+}
+
+// ── Compute result ────────────────────────────────────────────────────────
+function getWinner() {
+  const order = ['planner', 'splurger', 'avoider', 'balancer'];
+  let winner = order[0], max = 0;
+  order.forEach(k => {
+    if (tally[k] > max || (tally[k] === max && order.indexOf(k) < order.indexOf(winner))) {
+      max    = tally[k];
+      winner = k;
+    }
+  });
+  return winner;
+}
+
+// ── Show result ───────────────────────────────────────────────────────────
+async function showResult() {
+  let type = getWinner();
+  let p    = PERSONALITIES[type];
+  try {
+    const apiResult = await postTool('personality-quiz/score', { answers });
+    type = apiResult.type || type;
+    p = { ...PERSONALITIES[type], ...apiResult, ringColor: PERSONALITIES[type].ringColor };
+  } catch {}
+  latestResult = { ...p, type };
+
+  // Update ring colour
+  document.getElementById('result-ring').style.borderTopColor  = p.ringColor;
+  document.getElementById('result-ring').style.borderRightColor = p.ringColor;
+  document.getElementById('result-icon').textContent = p.emoji;
+  document.getElementById('result-name').textContent = p.name;
+  document.getElementById('result-desc').textContent = p.desc;
+
+  // Traits
+  const traitsEl = document.getElementById('result-traits');
+  traitsEl.innerHTML = p.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+  // Budget preview
+  const b   = p.budget;
+  const total = b.fixed + b.variable + b.savings + b.buffer;
+  document.getElementById('result-budget-preview').innerHTML = `
+    <div class="rbp-label">Your starting budget template</div>
+    <div class="rbp-row">
+      <span class="rbp-cat"><span class="rbp-dot" style="background:#5B8DEF"></span>Monthly fixed bills</span>
+      <span class="rbp-val">${b.fixed}%</span>
+    </div>
+    <div class="rbp-row">
+      <span class="rbp-cat"><span class="rbp-dot" style="background:#C9A84C"></span>Daily variable spending</span>
+      <span class="rbp-val">${b.variable}%</span>
+    </div>
+    <div class="rbp-row">
+      <span class="rbp-cat"><span class="rbp-dot" style="background:#2DC98A"></span>Savings &amp; investments</span>
+      <span class="rbp-val">${b.savings}%</span>
+    </div>
+    <div class="rbp-row">
+      <span class="rbp-cat"><span class="rbp-dot" style="background:#3A3835"></span>Unallocated buffer</span>
+      <span class="rbp-val">${b.buffer}%</span>
+    </div>
+    <div class="rbp-bar-wrap" style="margin-top:14px;height:6px">
+      <div style="display:flex;height:100%;border-radius:3px;overflow:hidden">
+        <div style="width:${b.fixed}%;background:#5B8DEF;transition:width .8s .6s ease"></div>
+        <div style="width:${b.variable}%;background:#C9A84C;transition:width .8s .65s ease"></div>
+        <div style="width:${b.savings}%;background:#2DC98A;transition:width .8s .7s ease"></div>
+        <div style="width:${b.buffer}%;background:#3A3835;transition:width .8s .75s ease"></div>
+      </div>
+    </div>
+  `;
+
+  showScreen('screen-result');
+  document.getElementById('progress-wrap').style.display = 'none';
+
+  // Confetti burst
+  setTimeout(() => launchConfetti(p.ringColor), 400);
+}
+
+// ── Confetti ──────────────────────────────────────────────────────────────
+function launchConfetti(accentColor) {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = [accentColor, '#F2EFE8', '#2DC98A', '#B8B4AC', '#C9A84C'];
+  const pieces = Array.from({ length: 72 }, () => ({
+    x:   canvas.width  * Math.random(),
+    y:   -10 - Math.random() * 40,
+    w:    5 + Math.random() * 6,
+    h:    10 + Math.random() * 8,
+    vx:  -1.5 + Math.random() * 3,
+    vy:   3   + Math.random() * 4,
+    rot:  Math.random() * Math.PI * 2,
+    vr:  (-1 + Math.random() * 2) * 0.08,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    alpha: 1,
+  }));
+
+  let frame;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = 0;
+    pieces.forEach(p => {
+      p.x   += p.vx;
+      p.y   += p.vy;
+      p.vy  += 0.12;
+      p.rot += p.vr;
+      if (p.y > canvas.height * 0.7) p.alpha -= 0.025;
+      if (p.alpha <= 0 || p.y > canvas.height) return;
+      alive++;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if (alive > 0) frame = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+  setTimeout(() => { cancelAnimationFrame(frame); ctx.clearRect(0, 0, canvas.width, canvas.height); }, 3500);
+}
+
+// ── Keyboard support ──────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const screen = document.getElementById('screen-question');
+  if (!screen.classList.contains('active')) return;
+  const map = { 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+  const idx = map[e.key.toLowerCase()];
+  if (idx !== undefined) {
+    const opts = document.querySelectorAll('.q-option');
+    if (opts[idx]) opts[idx].click();
+  }
+});
+</script>
+  <script src="coming-soon.js"></script>
+<script src="/navigation.js"></script>
+</body>
+</html>

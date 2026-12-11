@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MONIVO">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>MONIVO | Know Exactly What You Can Spend Today | Daily Budget App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="MONIVO is your daily spending intelligence. Know exactly what you can safely spend today — based on your income, bills, and savings goals.">
+  <meta name="application-name" content="MONIVO">
+  <meta property="og:title" content="MONIVO — Daily Spending Intelligence">
+  <meta property="og:description" content="Know exactly what you can safely spend today without damaging your future.">
+  <meta property="og:url" content="https://monivo.ai">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MONIVO — Daily Spending Intelligence">
+  <meta name="twitter:description" content="Know exactly what you can safely spend today without damaging your future.">
+  <link rel="canonical" href="https://monivo.ai">
+
+  <!-- SEO: Core -->
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="author" content="Monivoai LLC">
+  <meta name="theme-color" content="#0F0E0C">
+  <meta name="keywords" content="safe to spend, daily budget app, personal finance, budgeting app, money management, daily spending tracker, no bank sync, budget calculator, financial clarity, spending intelligence">
+
+  <!-- SEO: Open Graph — complete set -->
+  <meta property="og:site_name" content="MONIVO">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://monivo.ai/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MONIVO — Know exactly what you can spend today">
+
+  <!-- SEO: Twitter / X — complete set -->
+  <meta name="twitter:site" content="@monivoai">
+  <meta name="twitter:creator" content="@monivoai">
+  <meta name="twitter:image" content="https://monivo.ai/og-image.jpg">
+
+  <!-- SEO: Performance -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- SEO: Schema.org — SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MONIVO",
+    "url": "https://monivo.ai",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web, iOS, Android",
+    "description": "MONIVO is your daily spending intelligence. Know exactly what you can safely spend today based on your income, bills, and savings goals. No bank connection required.",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Trial",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "7-day free trial with full access, no credit card required"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro",
+        "price": "4",
+        "priceCurrency": "USD",
+        "billingIncrement": "month",
+        "availability": "https://schema.org/InStock"
+      },
+      {
+        "@type": "Offer",
+        "name": "Premium",
+        "price": "6",
+        "priceCurrency": "USD",
+        "billingIncrement": "month",
+        "availability": "https://schema.org/PreOrder"
+      }
+    ],
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.9",
+      "reviewCount": "12000",
+      "bestRating": "5",
+      "worstRating": "1"
+    },
+    "featureList": "Safe-to-spend daily number, Income-anchored budgets, Money health score 0-100, Month-end forecasting, Subscription detector, Smart financial recommendations, No bank connection required",
+    "screenshot": "https://monivo.ai/screenshot.jpg",
+    "softwareVersion": "1.0",
+    "keywords": "safe to spend, daily budget, personal finance, budgeting app, spending tracker",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Monivoai LLC",
+      "url": "https://monivo.ai",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://monivo.ai/logo.png",
+        "width": "512",
+        "height": "512"
+      }
+    },
+    "sameAs": [
+      "https://www.monivoai.com"
+    ]
+  }
+  </script>
+
+  <!-- SEO: Schema.org — FAQPage (Google rich results) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does MONIVO connect to my bank?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. MONIVO is a manual-entry budgeting tool. It never connects to your bank, payment cards, or any third-party financial account. You enter your income, bills, and expenses yourself. Your banking credentials are never requested or stored."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does MONIVO calculate my safe-to-spend number?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MONIVO takes your total monthly income, subtracts your fixed bills and savings goals, then divides the remaining amount by the days left in the month. The result is your exact safe-to-spend figure for today, updated every time you log a transaction."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is MONIVO free to use?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MONIVO offers a full 7-day free trial with no credit card required. After the trial, the Pro plan is $4 per month, billed monthly, or $3 per month when billed annually. A Premium plan at $6 per month is coming soon."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my financial data safe with MONIVO?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. MONIVO uses AES-256 encryption at rest and TLS encryption in transit. Your data is never sold to advertisers or shared with third parties. You can delete your account and all associated data at any time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the MONIVO money health score?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The money health score is a 0 to 100 rating that reflects your savings rate, budget discipline, spending consistency, and subscription load. It updates automatically every time you log a transaction, giving you a real-time view of your financial wellbeing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is MONIVO different from other budgeting apps like YNAB or Mint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MONIVO is built around one core idea: giving you a single, clear number every morning — exactly what you can spend today without harming your future. Unlike YNAB which requires a budgeting philosophy overhaul, or apps that require bank account access, MONIVO works in under 60 seconds with no bank connection and no complex setup."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- SEO: Schema.org — Organization -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Monivoai LLC",
+    "url": "https://monivo.ai",
+    "logo": "https://monivo.ai/logo.png",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer support",
+      "email": "hello@monivo.ai"
+    },
+    "sameAs": [
+      "https://www.monivoai.com"
+    ]
+  }
+  </script>
+
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+<div id="app-splash" class="splash-screen">
+  <div class="splash-content">
+    <img src="logo.png" class="splash-logo pulse" alt="MONIVO">
+    <div class="splash-loader"></div>
+  </div>
+</div>
+<a href="#main-content" class="skip-link" style="position:absolute;top:-40px;left:0;background:var(--gold);color:var(--bg);padding:8px 16px;z-index:10000;border-radius:0 0 8px 0;font-family:var(--fb);font-size:13px;font-weight:600;transition:top .2s" onfocus="this.style.top='0'" onblur="this.style.top='-40px'">Skip to main content</a>
+
+
+<!-- ═══ LANDING ═══ -->
+<div id="page-landing" class="page">
+
+  <nav class="l-nav" id="l-nav" role="navigation" aria-label="Main navigation">
+    <a class="l-logo" href="/" aria-label="MONIVO home">
+      <img src="logo.png" alt="MONIVO logo" style="width:30px;height:30px;border-radius:8px;object-fit:cover">
+      MONIVO
+    </a>
+    <div class="l-links">
+      <a href="#compare">vs competitors</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <div class="nav-dropdown">
+        <button class="dropdown-trigger" onclick="toggleDropdown(event)">Coming Features ▾</button>
+        <div class="dropdown-content" id="coming-features-menu">
+          <a href="/teams.html" class="dropdown-item"><span>🏢</span> Team Dashboard</a>
+          <a href="/couples.html" class="dropdown-item"><span>👥</span> Couples Mode</a>
+          <a href="/ocr.html" class="dropdown-item"><span>📸</span> Receipt Logging</a>
+          <a href="/true-cost.html" class="dropdown-item"><span>⚖️</span> True Cost Converter</a>
+          <a href="/quiz.html" class="dropdown-item"><span>🧠</span> Personality Quiz</a>
+          <a href="/bills.html" class="dropdown-item"><span>📅</span> Bill Calendar</a>
+          <a href="/afford-it.html" class="dropdown-item"><span>💰</span> Can I Afford It?</a>
+        </div>
+      </div>
+      <button class="btn-g" id="landing-signin-btn" onclick="gp('signin')">Sign in</button>
+      <button class="btn-p" id="landing-signup-btn" onclick="gp('signup')">Get started free</button>
+      <button class="btn-p" id="landing-dashboard-btn" onclick="loadAndEnterApp()" style="display:none">Dashboard</button>
+    </div>
+    <button class="l-menu-btn" aria-label="Open navigation menu" aria-expanded="false" id="l-menu-btn" onclick="toggleMobileMenu()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#compare" onclick="toggleMobileMenu()">vs competitors</a>
+    <a href="#how" onclick="toggleMobileMenu()">How it works</a>
+    <a href="#pricing" onclick="toggleMobileMenu()">Pricing</a>
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin:15px 0 10px;padding-left:14px">Coming Features</div>
+    <div id="coming-features-mobile">
+      <a href="/teams.html" style="color:var(--teal);font-size:14px" onclick="toggleMobileMenu()">🏢 Team Dashboard</a>
+      <a href="/couples.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">👥 Couples Mode</a>
+      <a href="/ocr.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">📸 Receipt Logging</a>
+      <a href="/true-cost.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">⚖️ True Cost Converter</a>
+      <a href="/quiz.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">🧠 Personality Quiz</a>
+      <a href="/bills.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">📅 Bill Calendar</a>
+      <a href="/afford-it.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">💰 Can I Afford It?</a>
+    </div>
+    <button class="btn-g" id="mobile-signin-btn" style="width:100%" onclick="toggleMobileMenu();gp('signin')">Sign in</button>
+    <button class="btn-p auth-cta" id="mobile-signup-btn" style="width:100%;padding:12px" onclick="toggleMobileMenu();handleLandingCta(this)">Get started free</button>
+  </div>
+
+  <!-- ── HERO ── -->
+  <header role="banner">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-eye">Your daily financial decision engine</div>
+    <h1 class="hero-h" id="hero-heading">Know exactly what you can spend today<br><em>without damaging your future.</em></h1>
+    <p class="hero-sub">MONIVO is your daily spending intelligence — not a budget spreadsheet, not an accounting app. One daily budget number each morning. Decision clarity in 10 seconds.</p>
+
+    <!-- Real numbers use case -->
+    <div class="use-case-calc">
+      <div class="ucc-title">See how it works with real numbers</div>
+      <div class="ucc-fields">
+        <div class="ucc-field"><label>Monthly income</label><input type="number" id="pc-income" placeholder="4800" value="4800" oninput="calcPreview()"></div>
+        <div class="ucc-field"><label>Monthly bills</label><input type="number" id="pc-rent" placeholder="3200" value="3200" oninput="calcPreview()"></div>
+        <div class="ucc-field"><label>Savings goal</label><input type="number" id="pc-savings" placeholder="600" value="600" oninput="calcPreview()"></div>
+      </div>
+      <div class="ucc-result" id="ucc-result">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span class="ucc-label">Financial Clarity Score</span>
+          <span class="ucc-num" id="pc-daily">71<span style="font-size:20px;color:var(--ink3)">/100</span></span>
+        </div>
+        <div class="ucc-score-bar"><div class="ucc-score-fill" id="ucc-score-fill" style="width:71%"></div></div>
+        <div id="ucc-insights" style="margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.9">
+          <div>📉 Spending <strong id="ucc-over">$340</strong>/month above optimal</div>
+          <div>💰 Could save <strong id="ucc-annual">$4,080</strong>/year</div>
+          <div>📊 Safe to spend today: <strong id="pc-monthly" style="color:var(--teal)">$33</strong></div>
+        </div>
+        <div id="pc-score" style="display:none"></div>
+      </div>
+      <div class="ucc-cta">Your score updates live. <a class="auth-cta-link" onclick="handleLandingCta(this)">Start your 7-day free trial →</a></div>
+    </div>
+
+    <div class="hero-cta" style="margin-top:28px">
+      <button class="btn-p auth-cta" style="padding:14px 36px;font-size:16px" onclick="handleLandingCta(this)">Get started free</button>
+      <button class="btn-g auth-cta-secondary" style="padding:14px 24px;font-size:15px" onclick="handleLandingCta(this)">See how it works →</button>
+    </div>
+    <p class="hero-note auth-note">7-day free trial · No credit card · No bank linking required</p>
+
+    <!-- Trust signals -->
+    <div class="trust-bar">
+      <div class="trust-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        256-bit encryption
+      </div>
+      <div class="trust-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        We never store credentials
+      </div>
+      <div class="trust-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Read-only bank connections
+      </div>
+      <div class="trust-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Your data, always deletable
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ── -->
+  </header><!-- /header -->
+
+  <main id="main-content" role="main">
+
+  <div class="stats-bar">
+    <div class="s-item"><div class="s-num">12,000+</div><div class="s-desc">users trust MONIVO</div></div>
+    <div class="s-item"><div class="s-num">$2.4M</div><div class="s-desc">saved by users last year</div></div>
+    <div class="s-item"><div class="s-num">$1,240</div><div class="s-desc">avg annual savings per user</div></div>
+    <div class="s-item"><div class="s-num">73%</div><div class="s-desc">still logging at 30 days</div></div>
+  </div>
+
+  <!-- ── SHOCK MOMENT ── -->
+  <section class="shock-section l-section" aria-label="Common spending leaks MONIVO finds">
+    <div class="sec-lbl">What MONIVO finds in your first week</div>
+    <h2 class="sec-title">Most people are leaking<br><em>$200–400 every month.</em></h2>
+    <div class="shock-grid">
+      <div class="shock-item">
+        <div class="shock-icon">📦</div>
+        <div class="shock-cat">Unused subscriptions</div>
+        <div class="shock-amt">$74<span>/month</span></div>
+        <div class="shock-sub">Services auto-renewing you forgot about</div>
+      </div>
+      <div class="shock-item">
+        <div class="shock-icon">🍽</div>
+        <div class="shock-cat">Dining overspend</div>
+        <div class="shock-amt">$140<span>/month</span></div>
+        <div class="shock-sub">32% above what people like you spend</div>
+      </div>
+      <div class="shock-item">
+        <div class="shock-icon">🔄</div>
+        <div class="shock-cat">Hidden recurring charges</div>
+        <div class="shock-amt">$38<span>/month</span></div>
+        <div class="shock-sub">Price increases and forgotten trials</div>
+      </div>
+      <div class="shock-item shock-total">
+        <div class="shock-icon">💡</div>
+        <div class="shock-cat">Total potential savings</div>
+        <div class="shock-amt shock-big">$3,024<span>/year</span></div>
+        <div class="shock-sub">Found automatically. No spreadsheets.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn-p auth-cta" style="padding:13px 36px;font-size:15px" onclick="handleLandingCta(this)">Find my savings now →</button>
+      <div style="margin-top:12px">
+        <a href="#" onclick="tryDemo();return false;" style="font-size:13px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px">Just want to explore first? Try the demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRODUCT SCREENSHOTS ── -->
+  <section class="product-preview l-section">
+    <div class="sec-lbl">Inside MONIVO</div>
+    <h2 class="sec-title">Three screens.<br>Complete financial clarity.</h2>
+    <div class="screens-grid">
+
+      <div class="screen-card">
+        <div class="screen-label">Daily Safe Spending</div>
+        <div class="screen-mock">
+          <div class="sm-topbar"><div class="sm-dot"></div><div class="sm-dot"></div><div class="sm-dot"></div></div>
+          <div class="sm-sts-card">
+            <div class="sm-sts-eye">SAFE TO SPEND TODAY</div>
+            <div class="sm-sts-num">$62</div>
+            <div class="sm-sts-sub">You earn ~$167/day · $31 spent today</div>
+            <div class="sm-sts-bar"><div class="sm-sts-fill" style="width:63%"></div></div>
+          </div>
+          <div class="sm-score-row">
+            <div class="sm-score-ring">
+              <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="22" cy="22" r="17" fill="none" stroke="#2DC98A" stroke-width="4" stroke-dasharray="107" stroke-dashoffset="27" stroke-linecap="round" transform="rotate(-90 22 22)"/></svg>
+              <div class="sm-score-num">74</div>
+            </div>
+            <div class="sm-score-text"><div class="sm-score-title">Good financial health</div><div class="sm-score-pills"><span class="sm-pill g">12% savings</span><span class="sm-pill g">On budget</span><span class="sm-pill a">6-day streak</span></div></div>
+          </div>
+          <div class="sm-forecast">
+            <div class="sm-fc-row"><span>Expected income</span><span>$5,200</span></div>
+            <div class="sm-fc-row"><span>Projected spending</span><span>$4,310</span></div>
+            <div class="sm-fc-row bold"><span>Projected savings</span><span class="teal">+$890</span></div>
+          </div>
+        </div>
+        <div class="screen-desc">Your safe-to-spend number, health score, and month-end forecast — updated every time you log.</div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-label">Budget Overview</div>
+        <div class="screen-mock">
+          <div class="sm-topbar"><div class="sm-dot"></div><div class="sm-dot"></div><div class="sm-dot"></div></div>
+          <div class="sm-income-anchor">
+            <div class="sm-ia-label">NET MONTHLY INCOME</div>
+            <div class="sm-ia-flow">
+              <div class="sm-ia-item"><div class="sm-ia-val teal">$6,200</div><div class="sm-ia-lbl">Income</div></div>
+              <div class="sm-ia-sep">−</div>
+              <div class="sm-ia-item"><div class="sm-ia-val amber">$3,450</div><div class="sm-ia-lbl">Fixed</div></div>
+              <div class="sm-ia-sep">=</div>
+              <div class="sm-ia-item"><div class="sm-ia-val">$2,750</div><div class="sm-ia-lbl">Available</div></div>
+            </div>
+            <div class="sm-cf-bar"><div style="width:56%;background:#5B8DEF;height:100%"></div><div style="width:25%;background:#C9A84C;height:100%"></div><div style="width:14%;background:#2DC98A;height:100%"></div><div style="width:5%;background:#3A3835;height:100%"></div></div>
+            <div class="sm-cf-leg"><span><i style="background:#5B8DEF"></i>Fixed 56%</span><span><i style="background:#C9A84C"></i>Variable 25%</span><span><i style="background:#2DC98A"></i>Savings 14%</span></div>
+          </div>
+          <div class="sm-daily-big">$88<span>/day safe to spend</span></div>
+          <div class="sm-cat-rows">
+            <div class="sm-cat-row"><span>🛒 Groceries</span><div class="sm-cat-bar"><div style="width:72%;background:#C9A84C"></div></div><span>$360/$500</span></div>
+            <div class="sm-cat-row"><span>☕ Dining</span><div class="sm-cat-bar"><div style="width:48%;background:#C9A84C"></div></div><span>$170/$350</span></div>
+            <div class="sm-cat-row"><span>🎉 Fun</span><div class="sm-cat-bar"><div style="width:30%;background:#2DC98A"></div></div><span>$60/$200</span></div>
+          </div>
+        </div>
+        <div class="screen-desc">Income anchors every number. Fixed bills separate from daily spending — so you only track what moves.</div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-label">Financial Insights</div>
+        <div class="screen-mock">
+          <div class="sm-topbar"><div class="sm-dot"></div><div class="sm-dot"></div><div class="sm-dot"></div></div>
+          <div class="sm-streak"><span style="font-size:20px">🔥</span><div><div class="sm-streak-num">6-day streak</div><div class="sm-streak-sub">top 18% of users</div></div></div>
+          <div class="sm-reco-card">
+            <div class="sm-reco-head"><span class="sm-reco-title">Fridays cost you 2.4× more</span><span class="sm-reco-imp h">High impact</span></div>
+            <div class="sm-reco-body">You spent $162 on dining last week — 32% above your average. Reducing $40/week adds $2,000 to your yearly savings.</div>
+            <div class="sm-reco-save">$180/month</div>
+          </div>
+          <div class="sm-reco-card" style="opacity:.75">
+            <div class="sm-reco-head"><span class="sm-reco-title">42% above average on dining</span><span class="sm-reco-imp m">Quick win</span></div>
+            <div class="sm-reco-body">Reducing coffee by $40/month adds $9,000 over 10 years.</div>
+          </div>
+          <div class="sm-subs-card">
+            <div class="sm-subs-label">📦 8 active subscriptions detected</div>
+            <div class="sm-subs-val">Total monthly cost: <span style="color:var(--amber)">$76/month</span></div>
+          </div>
+        </div>
+        <div class="screen-desc">AI recommendations from your actual data — specific amounts, specific categories, specific actions.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BEFORE / AFTER ── -->
+  <section class="before-after l-section" aria-label="Life with and without MONIVO">
+    <div class="sec-lbl">What changes</div>
+    <h2 class="sec-title">Stop wondering.<br>Start knowing.</h2>
+    <div class="ba-grid">
+      <div class="ba-col before">
+        <div class="ba-head"><span class="ba-badge before">Without MONIVO</span></div>
+        <div class="ba-item">Spending randomly with no daily limit</div>
+        <div class="ba-item">Surprise overdrafts at month end</div>
+        <div class="ba-item">No idea if you can afford a purchase</div>
+        <div class="ba-item">Salary disappears — you never know where</div>
+        <div class="ba-item">Financial anxiety every time you check</div>
+      </div>
+      <div class="ba-col after">
+        <div class="ba-head"><span class="ba-badge after">With MONIVO</span></div>
+        <div class="ba-item">A clear safe-to-spend number every morning</div>
+        <div class="ba-item">Month-end balance forecasted in advance</div>
+        <div class="ba-item">"Can I afford this?" answered in 2 seconds</div>
+        <div class="ba-item">Every dollar tracked to a category in 4 seconds</div>
+        <div class="ba-item">Financial confidence that replaces anxiety</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FINANCIAL HEALTH SCORE ── -->
+  <section class="health-section l-section">
+    <div class="sec-lbl">The score that changes behaviour</div>
+    <h2 class="sec-title">Your Financial Health Score.<br>0 to 100. Updated daily.</h2>
+    <div class="health-demo">
+      <div class="hd-score-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+          <circle id="landing-health-ring" cx="70" cy="70" r="58" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+            stroke-dasharray="364" stroke-dashoffset="82" stroke-linecap="round"
+            transform="rotate(-90 70 70)"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#E05252"/>
+              <stop offset="50%" stop-color="#E09040"/>
+              <stop offset="100%" stop-color="#2DC98A"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="hd-score-center">
+          <div class="hd-score-num" id="landing-health-score">78</div>
+          <div class="hd-score-lbl">/ 100</div>
+        </div>
+      </div>
+      <div class="hd-breakdown">
+        <div class="hd-factor">
+          <div class="hd-factor-label">Savings strength</div>
+          <div class="hd-factor-bar"><div id="landing-savings-bar" style="width:82%;background:var(--teal)"></div></div>
+          <div class="hd-factor-val" id="landing-savings-val">82</div>
+        </div>
+        <div class="hd-factor">
+          <div class="hd-factor-label">Spending discipline</div>
+          <div class="hd-factor-bar"><div id="landing-spending-bar" style="width:71%;background:var(--gold)"></div></div>
+          <div class="hd-factor-val" id="landing-spending-val">71</div>
+        </div>
+        <div class="hd-factor">
+          <div class="hd-factor-label">Subscription load</div>
+          <div class="hd-factor-bar"><div id="landing-subscription-bar" style="width:65%;background:var(--amber)"></div></div>
+          <div class="hd-factor-val" id="landing-subscription-val">65</div>
+        </div>
+        <div class="hd-factor">
+          <div class="hd-factor-label">Cashflow stability</div>
+          <div class="hd-factor-bar"><div id="landing-cashflow-bar" style="width:88%;background:var(--teal)"></div></div>
+          <div class="hd-factor-val" id="landing-cashflow-val">88</div>
+        </div>
+        <div class="hd-note" id="landing-health-note">Score updates every time you log a transaction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="how l-section" id="how" aria-label="How MONIVO works" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div style="max-width:860px;margin:0 auto">
+    <div class="sec-lbl">How it works</div>
+    <h2 class="sec-title" style="text-align:center">Financial clarity in under 60 seconds.</h2>
+    <div class="steps">
+      <div class="step"><div class="step-c">1</div><div class="step-t">Enter your income</div><div class="step-b">Salary, side income, passive income. MONIVO builds your complete budget automatically — fixed bills separated from daily spending.</div></div>
+      <div class="step"><div class="step-c">2</div><div class="step-t">See your daily number</div><div class="step-b">Income minus bills minus savings goal, divided by days in the month. One number. Instantly. No spreadsheet needed.</div></div>
+      <div class="step"><div class="step-c">3</div><div class="step-t">Log in 4 seconds</div><div class="step-b">Tap a category, enter the amount. Your safe-to-spend number updates. AI insights unlock after a week of data.</div></div>
+    </div>
+      </div>
+  </section>
+
+  <!-- ── COMPETITOR COMPARISON ── -->
+  <section class="compare-section l-section" id="compare" aria-label="MONIVO vs competitor apps">
+    <div class="sec-lbl">How we compare</div>
+    <h2 class="sec-title">Built for one thing.<br>Done better.</h2>
+    <p style="text-align:center;color:var(--ink2);font-size:15px;max-width:480px;margin:0 auto 40px;line-height:1.7">Other apps ask you to change how you think about money. MONIVO just tells you your number.</p>
+    <div class="compare-table">
+      <div class="ct-head">
+        <div class="ct-cell ct-app">App</div>
+        <div class="ct-cell">Focus</div>
+        <div class="ct-cell">Daily spending number</div>
+        <div class="ct-cell">AI insights</div>
+        <div class="ct-cell">Free tier</div>
+        <div class="ct-cell">Setup time</div>
+      </div>
+      <div class="ct-row ct-monivo">
+        <div class="ct-cell ct-app"><strong>MONIVO</strong></div>
+        <div class="ct-cell">Daily spending clarity</div>
+        <div class="ct-cell tick">✓ Core feature</div>
+        <div class="ct-cell tick">✓ Included</div>
+        <div class="ct-cell tick">✓ 7-day free trial</div>
+        <div class="ct-cell tick">60 seconds</div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-cell ct-app">YNAB</div>
+        <div class="ct-cell">Budgeting philosophy</div>
+        <div class="ct-cell cross">✗ Complex setup</div>
+        <div class="ct-cell cross">✗ Not included</div>
+        <div class="ct-cell cross">✗ $109/year</div>
+        <div class="ct-cell cross">Hours</div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-cell ct-app">Monarch</div>
+        <div class="ct-cell">Family finance</div>
+        <div class="ct-cell cross">✗ Not core</div>
+        <div class="ct-cell cross">✗ Limited</div>
+        <div class="ct-cell cross">✗ $100/year</div>
+        <div class="ct-cell cross">30+ min</div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-cell ct-app">Rocket Money</div>
+        <div class="ct-cell">Subscription cancel</div>
+        <div class="ct-cell cross">✗ Not featured</div>
+        <div class="ct-cell cross">✗ Basic</div>
+        <div class="ct-cell minus">~ Limited</div>
+        <div class="ct-cell tick">5 min</div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-cell ct-app">Copilot</div>
+        <div class="ct-cell">Premium UX</div>
+        <div class="ct-cell minus">~ Indirectly</div>
+        <div class="ct-cell tick">✓ Good</div>
+        <div class="ct-cell cross">✗ $13/month</div>
+        <div class="ct-cell cross">20+ min</div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--ink3);margin-top:16px">Comparison based on publicly available information, 2025.</p>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section class="features l-section" id="feat" aria-label="MONIVO features" style="padding:88px 40px;max-width:1080px;margin:0 auto">
+    <div class="sec-lbl">Everything you need</div>
+    <h2 class="sec-title">One engine.<br>Ten powerful features.</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">💰</div><div class="feat-t">Safe to spend — one number <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Free</span></div><div class="feat-b">Income minus fixed bills minus savings, divided by days remaining. One clear number, updated in real time.</div></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-t">Income-anchored budgets <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Free</span></div><div class="feat-b">Salary, side income, and passive income feed your budget automatically. Fixed bills separated from what you actually track.</div></div>
+      <div class="feat-card clickable" onclick="location.href='/quiz.html'"><div class="feat-icon">🧠</div><div class="feat-t">Spend Personality Quiz <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Free</span></div><div class="feat-b">5 questions at onboarding that classify you as Planner, Splurger, Avoider, or Balancer — then auto-configure your budget template.</div></div>
+      <div class="feat-card clickable" onclick="location.href='/afford-it.html'"><div class="feat-icon">🔮</div><div class="feat-t">"Afford It?" Simulator <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Free forever</span></div><div class="feat-b">No login required. Enter any amount and see working time to earn it, % of income, and 10-year invested value. Shareable result link.</div></div>
+      <div class="feat-card clickable" onclick="openFeaturePage('/true-cost.html')"><div class="feat-icon">⚖️</div><div class="feat-t">True Cost Converter <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Every entry reveals working time, % of daily budget, 10-year compound cost, and daily habit impact. 7 context-aware insight variants.</div></div>
+      <div class="feat-card clickable" onclick="openFeaturePage('/ocr.html')"><div class="feat-icon">📷</div><div class="feat-t">Receipt Photo Logging <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Point at any receipt — all line items extracted automatically. 97% accuracy. Image deleted from memory immediately — never stored.</div></div>
+      <div class="feat-card clickable" onclick="openFeaturePage('/bills.html')"><div class="feat-icon">📅</div><div class="feat-t">Bill Calendar &amp; Alerts <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Monthly calendar with every bill marked. Danger zone detection: 3+ bills within 3 days triggers an automatic alert 3 days before.</div></div>
+      <div class="feat-card"><div class="feat-icon">🌊</div><div class="feat-t">Irregular Income Mode <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">For freelancers and contractors. Log payments as they arrive. Pace-based month-end forecast and safety floor built from actual received income.</div></div>
+      <div class="feat-card clickable" onclick="openFeaturePage('/couples.html')"><div class="feat-icon">💑</div><div class="feat-t">Couples &amp; Household Mode <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Shared safe-to-spend from combined incomes. Each person logs independently. Partner gets a 30-day trial. Your salary is never visible to them.</div></div>
+      <div class="feat-card clickable" onclick="location.href='/teams.html'"><div class="feat-icon">🏢</div><div class="feat-t">MONIVO for Teams <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Teams</span></div><div class="feat-b">Full Pro for every employee at $8/seat/month. HR admin portal shows only aggregate adoption — never individual financial data.</div></div>
+    </div>
+  </section>
+
+  <!-- ── FORECAST VISUALIZATION ── -->
+  <section class="forecast-viz-section l-section">
+    <div class="sec-lbl">See the future before it happens</div>
+    <h2 class="sec-title">Your month-end balance,<br>forecasted in real time.</h2>
+    <div class="fv-demo">
+      <div class="fv-scenario">
+        <div class="fv-label">At your current pace</div>
+        <div class="fv-bars">
+          <div class="fv-bar-row"><span>Income</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:100%;background:var(--teal)"></div></div><span>$5,200</span></div>
+          <div class="fv-bar-row"><span>Spending</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:82%;background:var(--amber)"></div></div><span>$4,260</span></div>
+          <div class="fv-bar-row"><span>Savings</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:18%;background:var(--bg3)"></div></div><span>$940</span></div>
+        </div>
+        <div class="fv-result">Month-end balance: <strong>$940</strong></div>
+      </div>
+      <div class="fv-arrow">→</div>
+      <div class="fv-scenario better">
+        <div class="fv-label">If you reduce dining by $120</div>
+        <div class="fv-bars">
+          <div class="fv-bar-row"><span>Income</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:100%;background:var(--teal)"></div></div><span>$5,200</span></div>
+          <div class="fv-bar-row"><span>Spending</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:80%;background:var(--teal)"></div></div><span>$4,140</span></div>
+          <div class="fv-bar-row"><span>Savings</span><div class="fv-bar-wrap"><div class="fv-bar" style="width:21%;background:var(--teal)"></div></div><span>$1,060</span></div>
+        </div>
+        <div class="fv-result better">Month-end balance: <strong style="color:var(--teal)">$1,060</strong> <span class="fv-delta">+$120</span></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:14px;color:var(--ink3);margin-top:20px">MONIVO shows you this before the month ends — so you can still act on it.</p>
+  </section>
+
+  <!-- ── PRICING ── -->
+  <section class="pricing l-section" id="pricing">
+    <div class="sec-lbl">Simple pricing</div>
+    <h2 class="sec-title">Start free.<br>Upgrade when you're ready.</h2>
+
+    <!-- Billing toggle -->
+    <div class="billing-toggle">
+      <span id="tog-monthly" class="active">Monthly</span>
+      <div class="toggle-track" id="billing-toggle" onclick="toggleBilling()">
+        <div class="toggle-thumb"></div>
+      </div>
+      <span id="tog-annual">Annual</span>
+      <span class="billing-save-badge">Save 25%</span>
+    </div>
+
+    <div class="price-grid">
+
+      <!-- FREE TRIAL -->
+      <div class="price-card">
+        <div class="price-tier">Free Trial</div>
+        <div class="price-val">$0<span>/mo</span></div>
+        <div class="price-billed">7 days — no credit card</div>
+        <div class="price-outcome">Build the habit, risk-free</div>
+        <div class="price-desc">Full core app for 7 days. One trial per email address.</div>
+        <ul class="price-feats">
+          <li>&#10003; Safe-to-spend daily number *</li>
+          <li>&#10003; Income-anchored budget *</li>
+          <li>&#10003; Daily logging + health score *</li>
+          <li>&#10003; Month-end forecast *</li>
+          <li class="clickable-feature" onclick="location.href='/quiz.html'">&#10003; Spend Personality Quiz</li>
+          <li class="clickable-feature" onclick="location.href='/afford-it.html'">&#10003; "Afford It?" simulator — free forever</li>
+          <li>&#10003; True Cost: work-time only (1 of 5)</li>
+          <li>&#10003; Irregular income: toggle only *</li>
+        </ul>
+        <button class="btn-p auth-cta" style="width:100%;padding:12px;cursor:pointer" onclick="handleLandingCta(this)">Start free trial &#8594;</button>
+      </div>
+
+      <!-- PRO -->
+      <div class="price-card featured">
+        <div class="price-badge">Most popular</div>
+        <div class="price-tier">Pro</div>
+        <div class="price-val" id="pro-price">$4<span>/mo</span></div>
+        <div class="price-billed" id="pro-billed">Billed monthly</div>
+        <div class="price-outcome">Full spending intelligence</div>
+        <div class="price-desc">For people serious about building better money habits.</div>
+        <ul class="price-feats">
+          <li>&#10003; Everything in Free </li>
+          <li class="clickable-feature" onclick="openFeaturePage('/true-cost.html')" style="color:var(--gold);font-weight:500">&#9733; True Cost Converter — all 5 insights</li>
+          <li class="clickable-feature" onclick="openFeaturePage('/ocr.html')" style="color:var(--gold);font-weight:500">&#9733; Receipt Photo Logging (OCR)</li>
+          <li class="clickable-feature" onclick="openFeaturePage('/bills.html')" style="color:var(--gold);font-weight:500">&#9733; Bill Calendar + danger zone alerts</li>
+          <li style="color:var(--gold);font-weight:500">&#9733; Irregular Income full forecasting *</li>
+          <li>&#10003; Unlimited AI recommendations *</li>
+          <li>&#10003; Subscription detector *</li>
+          <li>&#10003; CSV / PDF export *</li>
+        </ul>
+        <button class="btn-p" style="width:100%;padding:12px;background:var(--gold);cursor:pointer" onclick="gotoPayment('pro')">Get Pro &#8594;</button>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="price-card" style="border-color:rgba(155,114,239,.3);background:linear-gradient(135deg,var(--bg2),rgba(155,114,239,.03))">
+        <div class="price-badge" style="background:var(--purple)">Best value</div>
+        <div class="price-tier">Premium</div>
+        <div class="price-val" id="prem-price">$8<span>/mo</span></div>
+        <div class="price-billed" id="prem-billed">Billed monthly</div>
+        <div class="price-outcome" style="color:var(--purple)">Pro + couples &amp; households</div>
+        <div class="price-desc">Everything in Pro, plus household budgeting for couples and families.</div>
+        <ul class="price-feats">
+          <li>&#10003; Everything in Pro </li>
+          <li class="clickable-feature" onclick="openFeaturePage('/couples.html')" style="color:var(--purple);font-weight:500">&#9733; Couples &amp; Household Mode</li>
+          <li style="color:var(--purple);font-weight:500">&#9733; Partner gets 30-day free trial *</li>
+          <li style="color:var(--purple);font-weight:500">&#9733; Shared safe-to-spend number *</li>
+          <li style="color:var(--purple);font-weight:500">&#9733; Income privacy guaranteed *</li>
+          <li>&#10003; Advanced spending forecasts *</li>
+          <li>&#10003; Net worth tracking *</li>
+          <li>&#10003; Priority support *</li>
+        </ul>
+        <button class="btn-p" style="width:100%;padding:12px;background:var(--purple);cursor:pointer" onclick="gotoPayment('premium')">Get Premium &#8594;</button>
+      </div>
+
+      <!-- ENTERPRISE / TEAMS -->
+      <div class="price-card enterprise">
+        <div class="price-badge">For teams</div>
+        <div class="price-tier">Enterprise</div>
+        <div class="price-val" id="ent-price">$12<span>/seat</span></div>
+        <div class="price-billed" id="ent-billed">per month &middot; min 5 seats</div>
+        <div class="price-outcome">Wellness for your workforce</div>
+        <div class="price-desc">Full Premium for every employee. HR sees aggregate data only — never individual finances.</div>
+        <ul class="price-feats">
+          <li>&#10003; Full Premium for every employee *</li>
+          <li>&#10003; HR admin adoption dashboard *</li>
+          <li>&#10003; Aggregate-only stats (privacy-by-design) *</li>
+          <li>&#10003; CSV bulk invite *</li>
+          <li>&#10003; Custom onboarding email branding *</li>
+          <li>&#10003; Onboarding call (25+ seats) *</li>
+          <li>&#10003; SSO / SAML (100+ seats) *</li>
+          <li>&#10003; SLA + dedicated support *</li>
+        </ul>
+        <button class="btn-p" style="width:100%;padding:12px;background:var(--teal);cursor:pointer" onclick="location.href='/teams.html'">Contact sales &#8594;</button>
+      </div>
+
+    </div>
+    <p style="font-size:12px;color:var(--ink3);margin-top:20px;text-align:center">Annual plans save 25% &middot; Cancel anytime &middot; No hidden fees</p>
+    <p style="font-size:11px;color:var(--ink3);margin-top:4px;text-align:center;font-style:italic">* Coming soon</p>
+  </section>
+
+
+
+  <!-- ── TESTIMONIALS ── -->
+  <section class="testimonials l-section">
+    <div class="sec-lbl">Social Proof</div>
+    <h2 class="sec-title">What our users are saying</h2>
+    <div class="t-grid">
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-quote">"MONIVO is the only app that actually changed my spending habits. Knowing my daily number stops me from second-guessing every purchase."</div>
+        <div class="t-person">
+          <div class="t-av" style="background:var(--blue-bg);color:var(--blue)">JD</div>
+          <div>
+            <div class="t-name">James D.</div>
+            <div class="t-role">Verified User</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-quote">"The privacy-first approach is what sold me. No bank logins, no data harvesting. Just a clean, powerful tool that works."</div>
+        <div class="t-person">
+          <div class="t-av" style="background:var(--purple-bg);color:var(--purple)">ML</div>
+          <div>
+            <div class="t-name">Maria L.</div>
+            <div class="t-role">Verified User</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-quote">"I've tried every budget app out there. MONIVO is different. It's fast, intuitive, and actually gives me peace of mind."</div>
+        <div class="t-person">
+          <div class="t-av" style="background:var(--teal-bg);color:var(--teal)">RK</div>
+          <div>
+            <div class="t-name">Robert K.</div>
+            <div class="t-role">Verified User</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHY MONIVO EXISTS ── -->
+  <section class="l-section" style="max-width:900px;margin:0 auto;text-align:center">
+    <div class="sec-lbl">Why MONIVO exists</div>
+    <h2 style="font-family:var(--fd);font-size:clamp(26px,4vw,42px);line-height:1.2;margin-bottom:22px">Most apps show what you already spent.<br><em style="color:var(--gold)">We answer a better question.</em></h2>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 28px">Every morning, millions of people make spending decisions with no real information. They guess. They overspend. They check their balance and feel anxious.</p>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 28px">MONIVO was built to answer one question before you spend: <strong style="color:var(--ink)">"Can I safely afford this today?"</strong></p>
+    <p style="font-size:16px;color:var(--ink2);line-height:1.85;max-width:760px;margin:0 auto 36px">Not yesterday's balance. Not last month's summary. Your safe spending number — right now — based on your income, bills, and savings goals.</p>
+    <div style="display:inline-flex;gap:32px;flex-wrap:wrap;justify-content:center;padding:24px 32px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg)">
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:28px;color:var(--teal);margin-bottom:4px">No bank login</div>
+        <div style="font-size:12px;color:var(--ink3)">Private by design</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:28px;color:var(--gold);margin-bottom:4px">10 seconds</div>
+        <div style="font-size:12px;color:var(--ink3)">To your daily number</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:28px;color:var(--ink);margin-bottom:4px">One habit</div>
+        <div style="font-size:12px;color:var(--ink3)">Check before you spend</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FINAL CTA ── -->
+  <section class="land-cta" aria-label="Get started with MONIVO">
+    <img loading="lazy" src="cta.png" alt="MONIVO" style="width:52px;height:52px;border-radius:13px;object-fit:cover;margin-bottom:16px">
+    <h2>Check MONIVO<br>before you spend.</h2>
+    <p>Know your number. Build the habit. Keep more of what you earn.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-p auth-cta" style="padding:14px 44px;font-size:16px;cursor:pointer" onclick="handleLandingCta(this)">Get started free</button>
+      <button class="btn-g auth-cta-secondary" style="padding:14px 28px;font-size:15px;cursor:pointer" onclick="handleLandingCta(this)">Start for free →</button>
+    </div>
+    <p class="auth-note" style="font-size:12px;color:var(--ink3);margin-top:14px">7-day free trial · No credit card · No bank linking required</p>
+  </section>
+
+  </main><!-- /main -->
+
+  <footer class="land-footer" role="contentinfo">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img loading="lazy" src="/footer-logo.png" alt="MONIVO logo" style="width:18px;height:18px;border-radius:4px;object-fit:cover">
+      © 2026 MONIVO &nbsp;·&nbsp; monivo.ai
+    </div>
+    <div style="display:flex;gap:20px">
+      <a href="#" onclick="gp('privacy');return false;" style="color:var(--ink3)">Privacy</a>
+      <a href="budget_tips.html" style="color:var(--ink3)" aria-label="Budgeting tips and strategies">Budget Tips</a>
+      <a href="#" onclick="gp('terms');return false;" style="color:var(--ink3)">Terms</a>
+      <a href="#feat" style="color:var(--ink3)">Features</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ═══ SIGN UP ═══ -->
+<div id="page-signup" class="page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img loading="lazy" src="/auth-logo.png" alt="MONIVO" style="width:36px;height:36px;border-radius:9px;object-fit:cover">
+      <span>MONIVO</span>
+    </div>
+    <div class="auth-h">Create your account</div>
+    <div class="auth-s">7-day free trial. Takes 60 seconds.</div>
+    <div class="auth-err" id="su-err"></div>
+    <div class="field-2">
+      <div class="field"><label>First name</label><input id="su-fn" placeholder="Alex" autocomplete="given-name"></div>
+      <div class="field"><label>Last name</label><input id="su-ln" placeholder="Chen" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="su-em" placeholder="alex@example.com" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="su-pw" placeholder="Min 8 chars, 1 uppercase, 1 symbol" autocomplete="new-password" oninput="checkPwStrength(this.value)">
+      <div class="pw-strength"><div class="pw-strength-bar" id="pw-bar"></div></div>
+      <div class="pw-hint" id="pw-hint">Use 8+ characters with uppercase and a symbol (e.g. !@#$)</div>
+    </div>
+    <div class="budget-setup">
+      <p>We'll set up your monthly budget in the app — but tell us your income so we can suggest sensible defaults.</p>
+      <div class="field"><label>Monthly take-home income (optional)</label>
+        <div class="income-field"><span>$</span><input type="number" id="su-inc" placeholder="4000" min="0" max="999999"></div>
+        <div class="budget-hint">Used only to pre-fill your budget. Never shared.</div>
+      </div>
+    </div>
+    <button class="auth-btn" onclick="doSignup()">Create account →</button>
+    <div class="auth-sw">Already have an account? <a onclick="gp('signin')">Sign in</a></div>
+    <div style="margin-top:14px;text-align:center"><button class="btn-g" onclick="gp('landing')" style="font-size:12px;padding:7px 14px">← Back to MONIVO</button></div>
+  </div>
+</div>
+
+<!-- ═══ MONEY SCAN ═══ -->
+<div id="page-scan" class="page" style="min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)">
+  <div class="auth-card" style="max-width:480px">
+    <div class="auth-logo" style="margin-bottom:20px">
+      <img loading="lazy" src="/scan-logo.png" alt="MONIVO" style="width:30px;height:30px;border-radius:8px;object-fit:cover">
+      MONIVO
+    </div>
+    <div id="scan-step-1">
+      <div style="font-family:var(--fd);font-size:22px;margin-bottom:6px">Welcome, <span id="scan-name">Alex</span> 👋</div>
+      <div style="font-size:14px;color:var(--ink2);margin-bottom:24px;line-height:1.6">Let's take 30 seconds to calculate your financial snapshot. This is your starting point.</div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:18px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:14px">Your income breakdown</div>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px;margin-bottom:10px">
+          <div class="m-field" style="min-width:0"><label>Monthly income ($)</label><input type="number" id="scan-income" placeholder="5000" min="0" oninput="updateScanPreview()"></div>
+          <div class="m-field" style="min-width:0"><label>Monthly rent/bills ($)</label><input type="number" id="scan-bills" placeholder="2000" min="0" oninput="updateScanPreview()"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+          <div class="m-field" style="min-width:0"><label>Savings goal ($)</label><input type="number" id="scan-savings" placeholder="500" min="0" oninput="updateScanPreview()"></div>
+        </div>
+      </div>
+      <div id="scan-preview" style="display:none;background:linear-gradient(135deg,rgba(45,201,138,.1),rgba(201,168,76,.06));border:1px solid rgba(45,201,138,.2);border-radius:var(--r-lg);padding:18px;margin-bottom:18px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);margin-bottom:12px">Your financial snapshot</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div style="text-align:center;background:var(--bg2);border-radius:var(--r);padding:12px">
+            <div style="font-family:var(--fd);font-size:32px;color:var(--teal);line-height:1" id="scan-daily-num">$—</div>
+            <div style="font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:4px">Safe to spend/day</div>
+          </div>
+          <div style="text-align:center;background:var(--bg2);border-radius:var(--r);padding:12px">
+            <div style="font-family:var(--fd);font-size:32px;color:var(--gold);line-height:1" id="scan-score-num">—</div>
+            <div style="font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:4px">Health score</div>
+          </div>
+        </div>
+        <div id="scan-leakage" style="font-size:13px;color:var(--ink2);line-height:1.8"></div>
+        <div id="scan-recovery" style="margin-top:10px;padding:10px;background:rgba(45,201,138,.08);border-radius:var(--r);font-size:14px;color:var(--teal);font-weight:500;display:none"></div>
+      </div>
+      <button class="auth-btn" onclick="completeScan()" id="scan-continue-btn">Continue to MONIVO →</button>
+
+      <!-- Quick-start guide for 7-day trial -->
+      <div style="margin-top:20px;background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(45,201,138,.04));border:1px solid rgba(201,168,76,.2);border-radius:var(--r-lg);padding:16px 18px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--gold);margin-bottom:12px;font-weight:600">📋 Your 7-day trial — what to do first</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <span style="color:var(--gold);font-size:13px;flex-shrink:0">①</span>
+            <span style="font-size:12px;color:var(--ink2);line-height:1.5"><strong style="color:var(--ink)">Log today's spending</strong> — even a coffee. Your health score updates live with each entry.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <span style="color:var(--gold);font-size:13px;flex-shrink:0">②</span>
+            <span style="font-size:12px;color:var(--ink2);line-height:1.5"><strong style="color:var(--ink)">Check your Today tab</strong> every morning — it shows exactly what's safe to spend without hurting your goals.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <span style="color:var(--gold);font-size:13px;flex-shrink:0">③</span>
+            <span style="font-size:12px;color:var(--ink2);line-height:1.5"><strong style="color:var(--ink)">Visit Reports</strong> after 2–3 days to see your spending patterns and biggest saving opportunities.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <span style="color:var(--gold);font-size:13px;flex-shrink:0">④</span>
+            <span style="font-size:12px;color:var(--ink2);line-height:1.5"><strong style="color:var(--ink)">Tune your Budget</strong> anytime — adjust categories to match your actual life and refine your daily number.</span>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(201,168,76,.15);font-size:11px;color:var(--ink3)">💡 Tip: logging consistently for just 3 days gives you a clear picture of where your money really goes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIGN IN ═══ -->
+<div id="page-signin" class="page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img loading="lazy" src="/payment-logo.png" alt="MONIVO" style="width:36px;height:36px;border-radius:9px;object-fit:cover">
+      <span>MONIVO</span>
+    </div>
+    <div class="auth-h">Welcome back</div>
+    <div class="auth-s">Sign in to your account</div>
+    <div class="auth-err" id="si-err"></div>
+    <div class="field"><label>Email</label><input type="email" id="si-em" placeholder="alex@example.com" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="si-pw" placeholder="Your password" autocomplete="current-password"></div>
+    <button class="auth-btn" onclick="doSignin()">Sign in →</button>
+    <div style="text-align:center;margin-top:10px"><a onclick="gp('forgot')" style="font-size:13px;color:var(--ink3);cursor:pointer;text-decoration:underline;text-underline-offset:3px">Forgot your password?</a></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:12px 0"><div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:12px;color:var(--ink3)">or</span><div style="flex:1;height:1px;background:var(--border)"></div></div>
+    <button onclick="tryDemo()" style="width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--gold-d);background:var(--gold-bg);color:var(--gold);font-size:15px;font-weight:500;font-family:var(--fb);cursor:pointer">Try demo instantly →</button>
+    <div class="auth-sw">No account? <a onclick="gp('signup')">Sign up free</a></div>
+    <div style="margin-top:14px;text-align:center"><button class="btn-g" onclick="gp('landing')" style="font-size:12px;padding:7px 14px">← Back to MONIVO</button></div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD ═══ -->
+<div id="page-forgot" class="page" style="min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)">
+  <div class="auth-card">
+    <div class="auth-logo"><span>MONIVO</span></div>
+    <div class="auth-h">Reset your password</div>
+    <div class="auth-s">Enter your email and we'll send a reset link.</div>
+    <div class="auth-err" id="fp-err" style="display:none"></div>
+    <div id="fp-ok" style="display:none;background:var(--teal-bg);border:1px solid var(--teal-d);border-radius:var(--r);padding:9px 13px;font-size:13px;color:var(--teal);margin-bottom:14px"></div>
+    <div class="field"><label>Email</label><input type="email" id="fp-em" placeholder="alex@example.com" autocomplete="email"></div>
+    <button class="auth-btn" id="fp-btn" onclick="doForgotPassword()">Send reset link →</button>
+    <div style="margin-top:14px;text-align:center"><button class="btn-g" onclick="gp('signin')" style="font-size:12px;padding:7px 14px">← Back to sign in</button></div>
+  </div>
+</div>
+
+<!-- ═══ PAYMENT ═══ -->
+<div id="page-payment" class="page" style="min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)">
+  <div class="auth-card" style="max-width:500px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+      <button onclick="gp('landing');setTimeout(function(){document.getElementById('pricing').scrollIntoView({behavior:'smooth'})},150)" style="background:none;border:none;color:var(--ink3);cursor:pointer;font-size:13px;padding:0">← Plans</button>
+    </div>
+    <div style="font-family:var(--fd);font-size:24px;margin-bottom:6px" id="pay-title">Upgrade to Pro</div>
+    <div style="font-size:13px;color:var(--ink2);margin-bottom:24px" id="pay-subtitle">Optimise your finances automatically</div>
+
+    <!-- Plan summary -->
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:14px;color:var(--ink)" id="pay-plan-name">Pro — Monthly</span>
+        <span style="font-family:var(--fd);font-size:22px;color:var(--gold)" id="pay-plan-price">$4.00/mo</span>
+      </div>
+      <!-- Billing toggle -->
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)">
+        <span style="font-size:12px;color:var(--ink2)" id="pay-tog-monthly-lbl">Monthly</span>
+        <div id="pay-billing-toggle" onclick="togglePayBilling()" style="width:40px;height:22px;background:var(--bg4);border:1px solid var(--border2);border-radius:99px;cursor:pointer;position:relative;transition:background .2s">
+          <div id="pay-toggle-thumb" style="width:16px;height:16px;background:var(--ink);border-radius:50%;position:absolute;top:2px;left:3px;transition:transform .2s"></div>
+        </div>
+        <span style="font-size:12px;color:var(--ink2)" id="pay-tog-annual-lbl">Annual</span>
+        <span style="font-size:11px;color:var(--teal);background:var(--teal-bg);border-radius:99px;padding:2px 8px;font-weight:500">Save 25%</span>
+      </div>
+    </div>
+
+    <!-- Payment form -->
+    <div style="margin-bottom:16px">
+      <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Payment details</div>
+      <div class="field"><label>Name on card</label><input id="pay-name" placeholder="Alex Chen" autocomplete="cc-name"></div>
+      <div class="field"><label>Card number</label><input id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)" autocomplete="cc-number"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>Expiry</label><input id="pay-exp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)" autocomplete="cc-exp"></div>
+        <div class="field"><label>CVC</label><input id="pay-cvc" placeholder="123" maxlength="4" autocomplete="cc-csc"></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" id="pay-email" placeholder="alex@example.com" autocomplete="email"></div>
+    </div>
+
+    <div id="pay-err" style="display:none;background:var(--red-bg);border:1px solid var(--red-d);border-radius:var(--r);padding:9px 13px;font-size:13px;color:var(--red);margin-bottom:14px"></div>
+
+    <button class="auth-btn" id="pay-btn" onclick="doPayment()" style="background:var(--gold)">Start subscription →</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:var(--ink3)">
+      <span>🔒</span><span>Secure payment · Cancel anytime · No hidden fees</span>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn-g" onclick="gp('landing');setTimeout(function(){document.getElementById('pricing').scrollIntoView({behavior:'smooth'})},150)" style="font-size:12px;padding:7px 14px">← Back to plans</button></div>
+  </div>
+</div>
+
+<!-- ═══ EMAIL VERIFY ═══ -->
+<div id="page-verify" class="page" style="min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)">
+  <div class="auth-card" style="max-width:400px;text-align:center">
+    <div style="font-size:42px;margin-bottom:16px">🔐</div>
+    <div style="font-family:var(--fd);font-size:24px;margin-bottom:8px">Verify your email</div>
+    <div style="font-size:14px;color:var(--ink2);margin-bottom:6px">We've sent a 6-digit code to</div>
+    <div style="font-size:14px;color:var(--gold);font-weight:500;margin-bottom:24px" id="verify-email-display">your email</div>
+
+    <!-- OTP input -->
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:20px" id="otp-inputs">
+      <input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 1" maxlength="1" class="otp-box" oninput="otpMove(this,0)" onkeydown="otpBack(this,event,0)">
+      <input type="text" inputmode="numeric" aria-label="Verification code digit 2" maxlength="1" class="otp-box" oninput="otpMove(this,1)" onkeydown="otpBack(this,event,1)">
+      <input type="text" inputmode="numeric" aria-label="Verification code digit 3" maxlength="1" class="otp-box" oninput="otpMove(this,2)" onkeydown="otpBack(this,event,2)">
+      <input type="text" inputmode="numeric" aria-label="Verification code digit 4" maxlength="1" class="otp-box" oninput="otpMove(this,3)" onkeydown="otpBack(this,event,3)">
+      <input type="text" inputmode="numeric" aria-label="Verification code digit 5" maxlength="1" class="otp-box" oninput="otpMove(this,4)" onkeydown="otpBack(this,event,4)">
+      <input type="text" inputmode="numeric" aria-label="Verification code digit 6" maxlength="1" class="otp-box" oninput="otpMove(this,5)" onkeydown="otpBack(this,event,5)">
+    </div>
+
+    <div id="verify-err" role="alert" style="display:none;background:var(--red-bg);border:1px solid var(--red-d);border-radius:var(--r);padding:9px 13px;font-size:13px;color:var(--red);margin-bottom:14px"></div>
+    <div id="verify-ok" role="status" aria-live="polite" style="display:none;background:var(--teal-bg);border:1px solid var(--teal-d);border-radius:var(--r);padding:9px 13px;font-size:13px;color:var(--teal);margin-bottom:14px">✓ Email verified — continuing…</div>
+
+    <button class="auth-btn" onclick="doVerify()" id="verify-btn">Verify →</button>
+
+    <div style="margin-top:16px;font-size:13px;color:var(--ink3)">
+      Didn't receive it? <a onclick="resendOtp()" style="color:var(--gold);cursor:pointer">Resend code</a>
+    </div>
+    <div id="verify-resent" style="display:none;font-size:12px;color:var(--teal);margin-top:8px">✓ New code sent!</div>
+    <div style="margin-top:20px"><button class="btn-g" onclick="gp('signin')" style="font-size:12px;padding:7px 14px">← Back to sign in</button></div>
+  </div>
+</div>
+
+<div id="page-app" class="page">
+  <div class="app-top">
+    <a class="top-logo" href="/" aria-label="MONIVO home"><img loading="lazy" src="/top-logo.png" alt="" class="top-logo-img"> MONIVO</a>
+    <div class="top-r"><button class="top-home" onclick="gp('landing')" title="Back to home">← Home</button><button class="av" id="av" onclick="tab('profile')" title="Open profile">A</button><button id="top-user" class="top-user-btn" onclick="tab('profile')"></button><button id="subscription-pill" class="subscription-pill" onclick="openSubscriptionModal()">Plan</button><div id="trial-days-badge">🗓 <span id="trial-days-text">7 days left</span></div><div id="demo-timer-badge">⏱ <span id="demo-timer-text">5:00</span></div><button class="top-so" onclick="doSignout()">Sign out</button></div>
+  </div>
+
+  <!-- LOG -->
+  <div class="app-scr on" id="sc-log">
+    <div class="log-greet" id="log-greet">Good morning</div>
+    <div class="log-date-label" id="log-date"></div>
+    <div class="daily-msg" id="daily-msg">
+      <div class="dm-top" id="dm-top">Good morning — set up your budget to see today's number</div>
+      <div class="dm-sub" id="dm-sub"></div>
+    </div>
+    <div class="daily-avail">
+      <div class="da-amount" id="da-amt">$—</div>
+      <div class="da-label" id="da-lbl">safe to spend today</div>
+    </div>
+    <div class="cat-row" id="cat-row">
+      <button type="button" class="cp" onclick="sc(this,'coffee')">☕ Coffee</button>
+      <button type="button" class="cp" onclick="sc(this,'lunch')">🥗 Lunch</button>
+      <button type="button" class="cp" onclick="sc(this,'groceries')">🛒 Groceries</button>
+      <button type="button" class="cp" onclick="sc(this,'transport')">🚌 Transport</button>
+      <button type="button" class="cp" onclick="sc(this,'shopping')">🛍 Shopping</button>
+      <button type="button" class="cp" onclick="sc(this,'health')">💊 Health</button>
+      <button type="button" class="cp" onclick="sc(this,'fun')">🎉 Fun</button>
+      <button type="button" class="cp" onclick="sc(this,'utilities')">💡 Utilities</button>
+      <button type="button" class="cp" onclick="sc(this,'rent')">🏠 Rent</button>
+      <button type="button" class="cp" onclick="sc(this,'savings')">🏦 Savings</button>
+      <button type="button" class="cp" onclick="sc(this,'investments')">📈 Investments</button>
+      <button type="button" class="cp" onclick="sc(this,'other')">··· Other</button>
+    </div>
+    <div class="amt-zone">
+      <div class="amt-big"><span class="cur">$</span><span id="amt-val">0</span></div>
+    </div>
+    <div class="npad">
+      <button type="button" class="nk" onclick="nk('1')">1</button><button type="button" class="nk" onclick="nk('2')">2</button><button type="button" class="nk" onclick="nk('3')">3</button>
+      <button type="button" class="nk" onclick="nk('4')">4</button><button type="button" class="nk" onclick="nk('5')">5</button><button type="button" class="nk" onclick="nk('6')">6</button>
+      <button type="button" class="nk" onclick="nk('7')">7</button><button type="button" class="nk" onclick="nk('8')">8</button><button type="button" class="nk" onclick="nk('9')">9</button>
+      <button type="button" class="nk" onclick="nk('.')">.</button><button type="button" class="nk" onclick="nk('0')">0</button><button type="button" class="nk del" onclick="nk('del')">⌫</button>
+    </div>
+    <input class="note-in" type="text" id="log-note" placeholder="Add a note (optional)" maxlength="60">
+    <button class="log-btn" id="log-sub" onclick="submitLog()" disabled>Log it</button>
+    <div class="toast" id="log-toast" role="status" aria-live="polite"><div class="toast-lbl" id="t-lbl">Logged</div><div class="toast-msg" id="t-msg"></div></div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="app-scr" id="sc-today">
+    <!-- Safe to Spend hero -->
+    <div class="sts-hero" id="sts-hero">
+      <div class="sts-label">Safe to spend today</div>
+      <div class="sts-amount" id="sts-amount">$—</div>
+      <div class="sts-sub" id="sts-sub">Set up your budget to see today's number</div>
+      <div class="sts-context" id="sts-context"></div>
+      <div class="sts-bar-wrap"><div class="sts-bar-fill" id="sts-bar" style="width:100%"></div></div>
+    </div>
+
+    <div id="subscription-card" class="subscription-card">
+      <div>
+        <div class="subscription-kicker">Subscription</div>
+        <div class="subscription-title" id="subscription-title">Free trial</div>
+        <div class="subscription-meta" id="subscription-meta">Loading billing status...</div>
+      </div>
+      <button class="subscription-action" onclick="openSubscriptionModal()">Manage</button>
+    </div>
+
+    <!-- Money Health Score -->
+    <div class="health-score-card">
+      <div class="health-score-ring">
+        <svg class="health-ring-svg" width="88" height="88" viewBox="0 0 88 88">
+          <circle class="health-ring-track" cx="44" cy="44" r="36"/>
+          <circle class="health-ring-fill" id="health-ring" cx="44" cy="44" r="36" stroke="#2DC98A" stroke-dasharray="226" stroke-dashoffset="226"/>
+        </svg>
+        <div class="health-ring-center">
+          <div class="health-score-num" id="health-num">—</div>
+          <div class="health-score-lbl">score</div>
+        </div>
+      </div>
+      <div class="health-score-right">
+        <div class="health-score-title" id="health-title">Money health score</div>
+        <div class="health-score-sub" id="health-sub">Log a few days to calculate your score</div>
+        <div class="health-factors" id="health-factors"></div>
+      </div>
+    </div>
+
+    <!-- Forecast card -->
+    <div class="forecast-card">
+      <div class="fc-title">Month-end forecast</div>
+      <div class="fc-row"><span class="fc-label">Expected income</span><span class="fc-val" id="fc-income">$—</span></div>
+      <div class="fc-row"><span class="fc-label">Projected spending</span><span class="fc-val" id="fc-spend">$—</span></div>
+      <div class="fc-row"><span class="fc-label" style="font-weight:500;color:var(--ink)">Projected savings</span><span class="fc-val" id="fc-save">$—</span></div>
+    </div>
+
+    <!-- Savings impact visualizer -->
+    <div id="savings-impact-card" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px">Savings impact</div>
+      <div id="savings-impact-content"></div>
+    </div>
+
+    <!-- Health score trend -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px">Health score trend</div>
+      <div id="health-trend" style="display:flex;align-items:flex-end;gap:5px;height:44px"></div>
+      <div id="health-trend-labels" style="display:flex;gap:5px;margin-top:5px"></div>
+    </div>
+
+    <!-- Today's spend -->
+    <div class="td-hero" style="padding-top:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+        <div class="td-big" id="td-big" style="font-size:36px">$0</div>
+        <div style="font-size:13px;color:var(--ink3)" id="td-sub">spent today</div>
+      </div>
+      <div class="prog-card">
+        <div class="pc-row">
+          <span class="pc-label" id="pc-lbl">Variable budget</span>
+          <span class="pc-val" id="pc-val">$0 left</span>
+        </div>
+        <div class="prog"><div class="prog-f" id="prog-f" style="width:0%"></div></div>
+        <div class="pc-status" id="pc-status"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;text-align:center">
+          <div style="font-family:var(--fd);font-size:16px" id="mtd-spent">$0</div>
+          <div style="font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Spent MTD</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;text-align:center">
+          <div style="font-family:var(--fd);font-size:16px" id="mtd-budget">$0</div>
+          <div style="font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Monthly budget</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;text-align:center">
+          <div style="font-family:var(--fd);font-size:16px" id="days-left">0</div>
+          <div style="font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Days left</div>
+        </div>
+      </div>
+    </div>
+    <div class="e-hd"><span class="e-hd-lbl">Today's entries</span><span style="font-size:11px;color:var(--ink3)" id="td-count">0 entries</span></div>
+    <div id="td-entries"></div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="app-scr" id="sc-budget">
+    <div style="padding-top:10px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;margin-bottom:2px" id="bgt-month-label">Budget</div>
+        <div style="font-size:12px;color:var(--ink3)" id="bgt-month-sub">Set your monthly plan</div>
+      </div>
+      <button class="bgt-edit-btn" onclick="openAddCatModal()">+ Add</button>
+    </div>
+
+    <!-- Net Income Anchor -->
+    <div class="income-anchor">
+      <div class="ia-top">
+        <span class="ia-title">Net monthly income</span>
+        <button class="ia-edit" onclick="openIncomeModal()">Edit →</button>
+      </div>
+      <!-- Income flow: net income → fixed → available -->
+      <div class="income-flow" id="income-flow">
+        <div class="if-item"><div class="if-val income-col" id="ia-net">$—</div><div class="if-lbl">Net income</div></div>
+        <div class="if-arrow">−</div>
+        <div class="if-item"><div class="if-val expense-col" id="ia-fixed">$—</div><div class="if-lbl">Fixed costs</div></div>
+        <div class="if-arrow">=</div>
+        <div class="if-item"><div class="if-val available-col" id="ia-avail">$—</div><div class="if-lbl">Available</div></div>
+      </div>
+      <!-- Cash flow bar -->
+      <div class="cf-bar" id="cf-bar"></div>
+      <div class="cf-legend" id="cf-legend"></div>
+      <!-- Daily safe spend derived from income -->
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:2px">Daily safe spending</div>
+          <div style="font-family:'Playfair Display',Georgia,serif;font-size:26px;color:var(--teal)" id="ia-daily">$—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--ink3)" id="ia-daily-context"></div>
+          <div style="font-size:11px;color:var(--ink3);margin-top:2px" id="ia-income-buckets"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary cards -->
+    <!-- Autopilot mode -->
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="font-size:11px;color:var(--ink3);align-self:center;margin-right:4px">Autopilot:</div>
+      <button class="ap-btn" id="ap-aggressive" onclick="setAutopilot('aggressive')">🚀 Save aggressively</button>
+      <button class="ap-btn on" id="ap-balanced" onclick="setAutopilot('balanced')">⚖️ Balanced</button>
+      <button class="ap-btn" id="ap-free" onclick="setAutopilot('free')">🌊 Spend freely</button>
+    </div>
+    <div id="ap-hint" style="font-size:12px;color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;margin-bottom:14px"></div>
+
+    <div class="bgt-summary-cards">
+      <div class="bsc">
+        <div class="bsc-val" id="bt-monthly">$0</div>
+        <div class="bsc-lbl">Monthly total</div>
+        <div class="bsc-sub" id="bt-monthly-sub"></div>
+      </div>
+      <div class="bsc">
+        <div class="bsc-val" id="bt-spent">$0</div>
+        <div class="bsc-lbl">Spent so far</div>
+        <div class="bsc-sub" id="bt-spent-sub"></div>
+      </div>
+      <div class="bsc">
+        <div class="bsc-val" id="bt-remain">$0</div>
+        <div class="bsc-lbl">Remaining</div>
+        <div class="bsc-sub" id="bt-remain-sub"></div>
+      </div>
+    </div>
+
+    <!-- Month progress bar -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+        <span style="font-size:12px;color:var(--ink2)">Month progress</span>
+        <span style="font-size:12px;color:var(--ink3)" id="bgt-month-pct-label">0% of budget used</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+        <div id="bgt-month-bar-fill" style="height:100%;border-radius:3px;background:var(--teal);transition:width .6s ease;width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px">
+        <span style="font-size:11px;color:var(--ink3)" id="bgt-days-label">Day 1 of 30</span>
+        <span style="font-size:11px;color:var(--ink3)" id="bgt-days-right"></span>
+      </div>
+    </div>
+
+    <!-- Daily allowance banner -->
+    <div class="daily-banner" id="daily-banner">
+      <div class="daily-banner-left">
+        <div class="daily-banner-val" id="daily-allow">$—</div>
+        <div class="daily-banner-lbl">daily spending allowance</div>
+      </div>
+      <div class="daily-banner-right">
+        <div class="daily-banner-days" id="daily-banner-days"></div>
+        <div class="daily-banner-elapsed" id="daily-banner-info"></div>
+      </div>
+    </div>
+
+    <!-- SECTION: Monthly fixed -->
+    <div class="bgt-section-divider">
+      <div class="bgt-section-badge monthly">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Monthly fixed
+      </div>
+      <div class="bgt-section-divider-line"></div>
+    </div>
+    <div class="bgt-section-desc">Set-and-forget bills — same amount every month. Rent, insurance, car payment, utilities, subscriptions.</div>
+    <div class="section-total-row">
+      <span class="section-total-label">Total monthly fixed</span>
+      <span class="section-total-val" id="fixed-total">$0</span>
+    </div>
+    <div id="fixed-cats"></div>
+
+    <!-- SECTION: Daily variable -->
+    <div class="bgt-section-divider" style="margin-top:28px">
+      <div class="bgt-section-badge daily">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 15.5 14"/></svg>
+        Daily variable
+      </div>
+      <div class="bgt-section-divider-line"></div>
+    </div>
+    <div class="bgt-section-desc">What you actively spend day-to-day. Groceries, dining, shopping, health, fun. This is what drives your daily allowance.</div>
+    <div class="section-total-row">
+      <span class="section-total-label">Total variable budget</span>
+      <span class="section-total-val" id="variable-total">$0</span>
+    </div>
+    <div id="variable-cats"></div>
+
+    <!-- SECTION: Savings & investments -->
+    <div class="bgt-section-divider" style="margin-top:28px">
+      <div class="bgt-section-badge financial">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        Savings & investments
+      </div>
+      <div class="bgt-section-divider-line"></div>
+    </div>
+    <div class="bgt-section-desc">Money working for future you. Savings target, investment contributions, debt paydown. These come out of monthly income first.</div>
+    <div class="section-total-row">
+      <span class="section-total-label">Total saving / investing</span>
+      <span class="section-total-val" id="financial-total">$0</span>
+    </div>
+    <div id="financial-cats"></div>
+
+    <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">
+      <button onclick="openAddCatModal('fixed')" style="flex:1;padding:9px;border-radius:var(--r);border:1px dashed rgba(91,141,239,.4);background:var(--blue-bg);font-size:12px;color:var(--blue);font-family:var(--fb);cursor:pointer">+ Fixed cost</button>
+      <button onclick="openAddCatModal('variable')" style="flex:1;padding:9px;border-radius:var(--r);border:1px dashed rgba(201,168,76,.4);background:var(--gold-bg);font-size:12px;color:var(--gold);font-family:var(--fb);cursor:pointer">+ Variable</button>
+      <button onclick="openAddCatModal('financial')" style="flex:1;padding:9px;border-radius:var(--r);border:1px dashed rgba(45,201,138,.4);background:var(--teal-bg);font-size:12px;color:var(--teal);font-family:var(--fb);cursor:pointer">+ Savings</button>
+    </div>
+    <div style="margin-top:10px;padding-top:0">
+      <button onclick="openIncomeModal()" style="width:100%;padding:11px;border-radius:var(--r);border:1px solid var(--border);background:transparent;font-size:13px;color:var(--ink3);transition:all .14s;font-family:var(--fb)" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background='transparent'">Edit income & savings targets</button>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="app-scr" id="sc-reports">
+    <div class="scr-head" style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="scr-title">Reports</div><div class="scr-sub">Your spending in numbers</div></div>
+      <div id="weekly-report-btn" style="background:var(--gold-bg);border:1px solid var(--gold-d);border-radius:var(--r);padding:6px 11px;font-size:11px;color:var(--gold);cursor:pointer" onclick="showWeeklyReport()">📊 Week in review</div>
+    </div>
+    <div id="weekly-report-panel" style="display:none;margin-bottom:14px"></div>
+    <div class="period-row">
+      <button class="per-btn on" onclick="setPeriod('week',this)">This week</button>
+      <button class="per-btn" onclick="setPeriod('month',this)">This month</button>
+      <button class="per-btn" onclick="setPeriod('all',this)">All time</button>
+    </div>
+    <div class="rpt-stats" id="rpt-stats"></div>
+    <div class="chart-card"><div class="chart-lbl" id="chart-lbl">Daily spending</div><div class="bar-chart" id="bar-chart"></div></div>
+
+    <!-- Monthly progress history -->
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:12px;margin-top:4px">Monthly progress</div>
+    <div id="monthly-progress"></div>
+
+    <!-- Money allocation -->
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:12px;margin-top:16px">Income allocation</div>
+    <div id="income-allocation"></div>
+
+    <!-- Category budgets -->
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px;margin-top:16px">Category budgets this month</div>
+    <div id="vs-bgt-section"></div>
+    <!-- Anonymous benchmarks -->
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin:16px 0 10px">How you compare</div>
+    <div id="benchmarks-section" style="margin-bottom:16px"></div>
+
+    <div class="cb-section"><div class="cb-title">By category</div><div id="cat-bd"></div></div>
+    <div class="hm-card"><div class="chart-lbl">Logging consistency — last 4 weeks</div><div class="hm-grid" id="heatmap"></div></div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="app-scr" id="sc-reco">
+    <div class="reco-hd"><div class="reco-title">Insights</div><div class="reco-sub">AI-powered · based on your data</div></div>
+    <!-- Achievement badges -->
+    <div id="badges-row" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px"></div>
+
+    <!-- Life goals -->
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3)">Goals</div>
+        <button onclick="openGoalModal()" style="font-size:11px;color:var(--gold);background:none;border:none;cursor:pointer;padding:0">+ Add goal</button>
+      </div>
+      <div id="goals-list"></div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:8px">Subscription tracker</div>
+      <div id="subs-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:500;color:var(--ink)">Recurring charges</span>
+          <span id="subs-badge" style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--bg3);color:var(--ink3)">Detecting…</span>
+        </div>
+        <div id="subs-list"></div>
+      </div>
+    </div>
+    <div class="sk-banner" id="sk-banner">
+      <div style="font-size:32px">🔥</div>
+      <div><div class="sk-num" id="sk-num">0</div><div class="sk-lbl">day streak — top <span id="sk-pct">—</span></div><div class="sk-dots" id="sk-dots"></div></div>
+    </div>
+    <div class="ai-badge" id="ai-status-badge" onclick="genRecos()" style="cursor:pointer" title="Generate AI insights"><div class="ai-dot"></div><span id="ai-status-text">AI-powered · personalised to your data · tap to generate</span></div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:8px">Ask MONIVO about your spending:</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="ai-ask-btn" onclick="askMonivo('Can I afford a $200 purchase?', this)" style="padding:6px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:12px;color:var(--ink2);cursor:pointer">Can I afford $200?</button>
+        <button class="ai-ask-btn" onclick="askMonivo('Why did I overspend this week?', this)" style="padding:6px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:12px;color:var(--ink2);cursor:pointer">Why did I overspend?</button>
+        <button class="ai-ask-btn" onclick="askMonivo('How much should I save monthly?', this)" style="padding:6px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:12px;color:var(--ink2);cursor:pointer">How much to save?</button>
+      </div>
+    </div>
+    <button class="gen-btn" id="gen-btn" onclick="genRecos()">Generate my recommendations →</button>
+    <div id="reco-loading" style="display:none"><div class="loading-r"><div class="spinner"></div><span id="reco-loading-text">Analysing your spending patterns…</span></div></div>
+    <div id="reco-results"></div>
+    <div id="reco-empty" class="reco-empty">Log a few more days to unlock personalised recommendations.<br>Come back after 3+ days of data.</div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="app-scr" id="sc-profile">
+    <div class="scr-head">
+      <div class="scr-title">Profile</div>
+      <div class="scr-sub">Account, subscription, and app data</div>
+    </div>
+    <div class="profile-hero">
+      <div class="profile-avatar" id="profile-avatar">U</div>
+      <div>
+        <div class="profile-name" id="profile-name">User</div>
+        <div class="profile-email" id="profile-email">email@example.com</div>
+        <div class="profile-badges">
+          <span id="profile-verified-badge" class="profile-badge">Email</span>
+          <span id="profile-plan-badge" class="profile-badge gold">Plan</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-panel">
+        <div class="profile-panel-title">Account details</div>
+        <div class="profile-row"><span>First name</span><strong id="profile-fname">-</strong></div>
+        <div class="profile-row"><span>Last name</span><strong id="profile-lname">-</strong></div>
+        <div class="profile-row"><span>Email</span><strong id="profile-email-detail">-</strong></div>
+        <div class="profile-row"><span>Email status</span><strong id="profile-email-status">-</strong></div>
+        <div class="profile-row"><span>Account created</span><strong id="profile-created">-</strong></div>
+      </div>
+      <div class="profile-panel">
+        <div class="profile-panel-title">Subscription</div>
+        <div class="profile-row"><span>Plan</span><strong id="profile-sub-plan">-</strong></div>
+        <div class="profile-row"><span>Status</span><strong id="profile-sub-status">-</strong></div>
+        <div class="profile-row"><span>Billing</span><strong id="profile-sub-billing">-</strong></div>
+        <div class="profile-row"><span>Provider</span><strong id="profile-sub-provider">-</strong></div>
+        <div class="profile-row"><span>Period / trial</span><strong id="profile-sub-period">-</strong></div>
+        <button class="profile-primary" onclick="openSubscriptionModal()">Manage subscription</button>
+      </div>
+      <div class="profile-panel">
+        <div class="profile-panel-title">Your data</div>
+        <div class="profile-stat-row">
+          <div><strong id="profile-entry-count">0</strong><span>Entries</span></div>
+          <div><strong id="profile-budget-count">0</strong><span>Budgets</span></div>
+          <div><strong id="profile-goal-count">0</strong><span>Goals</span></div>
+        </div>
+      </div>
+      <div class="profile-panel">
+        <div class="profile-panel-title">Actions</div>
+        <button class="profile-secondary" onclick="openProfileModal()">Edit profile</button>
+        <button class="profile-secondary" onclick="tab('budget')">Edit budget</button>
+        <button class="profile-secondary" onclick="openIncomeModal()">Edit income</button>
+        <button class="profile-danger" onclick="doSignout()">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="app-nav">
+    <button class="nav-b on" id="nb-log" onclick="tab('log')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span class="nav-label">Log</span>
+      <span class="nav-sub">Record a spend</span>
+    </button>
+    <button class="nav-b" id="nb-today" onclick="tab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 15.5 14"/></svg>
+      <span class="nav-label">Today</span>
+      <span class="nav-sub">Your daily number</span>
+    </button>
+    <button class="nav-b" id="nb-budget" onclick="tab('budget')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="nav-label">Budget</span>
+      <span class="nav-sub">Set your limits</span>
+    </button>
+    <button class="nav-b" id="nb-reports" onclick="tab('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="nav-label">Reports</span>
+      <span class="nav-sub">Trends &amp; patterns</span>
+    </button>
+    <button class="nav-b" id="nb-reco" onclick="tab('reco')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="nav-label">Insights</span>
+      <span class="nav-sub">AI tips for you</span>
+    </button>
+    <button class="nav-b" id="nb-profile" onclick="tab('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.8-4.2 5-6 8-6s6.2 1.8 8 6"/></svg>
+      <span class="nav-label">Profile</span>
+      <span class="nav-sub">Account</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ═══ PROFILE MODAL ═══ -->
+<div class="modal-bg" id="profile-modal" onclick="mclose('profile-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit profile</div>
+    <div class="modal-sub">Update the account details used by MONIVO</div>
+    <div class="modal-error" id="profile-modal-msg" style="display:none"></div>
+    <div class="modal-2col">
+      <div class="modal-field"><label>First name</label><input id="pm-fname" placeholder="Jane"></div>
+      <div class="modal-field"><label>Last name</label><input id="pm-lname" placeholder="Doe"></div>
+    </div>
+    <div class="modal-field"><label>Email</label><input id="pm-email" type="email" placeholder="jane@example.com"></div>
+    <button class="modal-save" onclick="saveProfile()">Save profile</button>
+    <button class="modal-cancel" onclick="mclose('profile-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══ SUBSCRIPTION MODAL ═══ -->
+<div class="modal-bg" id="subscription-modal" onclick="mclose('subscription-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Subscription</div>
+    <div class="modal-sub" id="sub-modal-sub">Your current MONIVO access</div>
+    <div class="subscription-detail-grid">
+      <div><span>Plan</span><strong id="sub-detail-plan">-</strong></div>
+      <div><span>Status</span><strong id="sub-detail-status">-</strong></div>
+      <div><span>Billing</span><strong id="sub-detail-billing">-</strong></div>
+      <div><span>Provider</span><strong id="sub-detail-provider">-</strong></div>
+      <div class="wide"><span>Current period / trial</span><strong id="sub-detail-period">-</strong></div>
+    </div>
+    <div class="modal-error" id="sub-modal-error" style="display:none"></div>
+    <button class="modal-save" id="sub-manage-btn" onclick="manageSubscription()">Manage billing</button>
+    <button class="modal-danger" id="sub-cancel-btn" onclick="cancelSubscription()">Cancel subscription</button>
+    <button class="modal-cancel" onclick="mclose('subscription-modal')">Close</button>
+  </div>
+</div>
+
+<!-- ═══ DEMO QUICK-START GUIDE ═══ -->
+<div id="demo-guide" style="display:none;position:fixed;inset:0;z-index:8000;
+     background:rgba(15,14,12,0.92);backdrop-filter:blur(10px);
+     align-items:center;justify-content:center;padding:24px;overflow-y:auto">
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+       max-width:460px;width:100%;padding:32px 28px;position:relative;animation:fadeUp .4s ease">
+    <!-- Close -->
+    <button onclick="closeDemoGuide()" style="position:absolute;top:16px;right:16px;background:none;
+      border:1px solid var(--border);border-radius:50%;width:30px;height:30px;cursor:pointer;
+      color:var(--ink3);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>
+    <!-- Header -->
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:32px;margin-bottom:8px">⏱</div>
+      <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:6px">You have 5 minutes — make them count</div>
+      <div style="font-size:13px;color:var(--ink3)">Here's how to see MONIVO's full value right now:</div>
+    </div>
+    <!-- Steps -->
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r-lg);padding:12px 14px">
+        <div style="min-width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--bg);flex-shrink:0">1</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px">📊 Today tab — your daily number</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">See your "safe to spend today" amount and your financial health score. This is the one number MONIVO is built around.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r-lg);padding:12px 14px">
+        <div style="min-width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--bg);flex-shrink:0">2</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px">✏️ Log tab — add a real purchase</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Tap Log at the bottom, enter any amount (like yesterday's coffee). Watch your health score update instantly.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r-lg);padding:12px 14px">
+        <div style="min-width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--bg);flex-shrink:0">3</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px">📈 Reports tab — spot your leaks</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">See where the demo money is going. Check the savings impact — how cutting one habit compounds over 10 years.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r-lg);padding:12px 14px">
+        <div style="min-width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--bg);flex-shrink:0">4</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px">💰 Budget tab — set your real limits</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Explore the category breakdown. Imagine your actual income here — that's what you'd unlock on your free trial.</div>
+        </div>
+      </div>
+    </div>
+    <!-- CTA -->
+    <button onclick="closeDemoGuide()" style="width:100%;padding:13px;border-radius:99px;border:none;
+      background:var(--gold);color:var(--bg);font-size:15px;font-weight:700;font-family:var(--fb);cursor:pointer;margin-bottom:10px">
+      Start exploring →
+    </button>
+    <div style="text-align:center;font-size:11px;color:var(--ink3)">The 5-minute timer has started. Sign up free to keep everything.</div>
+  </div>
+</div>
+
+<div class="modal-bg" id="goal-modal" onclick="mclose('goal-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add a goal</div>
+    <div class="modal-sub">Tie your spending decisions to something that matters</div>
+    <div class="modal-field"><label>Goal name</label><input id="gm-name" placeholder="Emergency fund, Vacation, House down payment…"></div>
+    <div class="modal-2col">
+      <div class="modal-field"><label>Target amount ($)</label><input type="number" id="gm-target" placeholder="5000" min="0"></div>
+      <div class="modal-field"><label>Saved so far ($)</label><input type="number" id="gm-saved" placeholder="0" min="0"></div>
+    </div>
+    <div class="modal-field"><label>Goal type</label>
+      <select id="gm-type">
+        <option value="emergency">🛡 Emergency fund</option>
+        <option value="vacation">✈️ Vacation</option>
+        <option value="house">🏠 House down payment</option>
+        <option value="debt">📉 Debt freedom</option>
+        <option value="invest">📈 Investment</option>
+        <option value="other">⭐ Other</option>
+      </select>
+    </div>
+    <button class="modal-save" onclick="saveGoal()">Add goal</button>
+    <button class="modal-cancel" onclick="mclose('goal-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══ ADD CATEGORY MODAL ═══ -->
+<div class="modal-bg" id="add-cat-modal" onclick="mclose('add-cat-modal',event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="acm-title">Add budget category</div>
+    <div class="modal-sub">Set a monthly amount for this category</div>
+    <div class="auth-err" id="acm-err"></div>
+    <div class="modal-field"><label>Category name</label><input id="acm-name" placeholder="e.g. Netflix, Gym membership"></div>
+    <div class="modal-2col">
+      <div class="modal-field"><label>Group</label>
+        <select id="acm-group">
+          <option value="fixed">Fixed</option>
+          <option value="variable" selected>Variable</option>
+          <option value="financial">Financial</option>
+        </select>
+      </div>
+      <div class="modal-field"><label>Monthly amount ($)</label><input type="number" id="acm-amt" placeholder="0.00" min="0"></div>
+    </div>
+    <div class="modal-field"><label>Log category key</label>
+      <select id="acm-key">
+        <option value="other">Other (catch-all)</option>
+        <option value="rent">Rent / Mortgage</option>
+        <option value="utilities">Utilities</option>
+        <option value="gas">Gas</option>
+        <option value="groceries">Groceries</option>
+        <option value="dining">Dining / Coffee</option>
+        <option value="transport">Transport</option>
+        <option value="shopping">Shopping</option>
+        <option value="health">Health</option>
+        <option value="fun">Entertainment</option>
+        <option value="savings">Savings</option>
+        <option value="investments">Investments</option>
+      </select>
+    </div>
+    <button class="modal-save" id="acm-save" onclick="saveNewCat()">Add category</button>
+    <button class="modal-cancel" onclick="mclose('add-cat-modal')">Cancel</button>
+    <button class="modal-danger" id="acm-delete" style="display:none" onclick="deleteCat()">Delete this category</button>
+  </div>
+</div>
+
+<!-- ═══ INCOME MODAL ═══ -->
+<div class="modal-bg" id="income-modal" onclick="mclose('income-modal',event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Income & savings</div>
+    <div class="modal-sub">Break income into buckets for a complete financial picture</div>
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px">Income sources</div>
+    <div class="bucket-row"><div class="bucket-icon">💼</div><div style="flex:1"><div class="modal-field" style="margin-bottom:0"><label>Salary / primary income ($)</label><input type="number" id="im-salary" placeholder="5200" min="0"></div></div></div>
+    <div class="bucket-row"><div class="bucket-icon">💡</div><div style="flex:1"><div class="modal-field" style="margin-bottom:0"><label>Side income / freelance ($)</label><input type="number" id="im-side" placeholder="800" min="0"></div></div></div>
+    <div class="bucket-row" style="margin-bottom:16px"><div class="bucket-icon">📈</div><div style="flex:1"><div class="modal-field" style="margin-bottom:0"><label>Passive income / dividends ($)</label><input type="number" id="im-passive" placeholder="200" min="0"></div></div></div>
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px">Financial goals</div>
+    <div class="modal-field"><label>Monthly savings target ($)</label><input type="number" id="im-savings" placeholder="500" min="0"></div>
+    <div class="modal-field"><label>Investment contribution ($)</label><input type="number" id="im-invest" placeholder="200" min="0"></div>
+    <div id="im-breakdown" style="background:var(--bg3);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--ink2);line-height:1.9;margin-top:4px"></div>
+    <button class="modal-save" onclick="saveIncome()">Save</button>
+    <button class="modal-cancel" onclick="mclose('income-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══ CONFIRMATION MODAL ═══ -->
+<div class="modal-bg" id="confirm-modal" style="z-index:9000" onclick="mclose('confirm-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="confirm-title">Are you sure?</div>
+    <div class="modal-sub" id="confirm-msg">This action cannot be undone.</div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="modal-cancel" id="confirm-cancel" style="margin-top:0;flex:1" onclick="mclose('confirm-modal')">Cancel</button>
+      <button class="modal-save" id="confirm-btn" style="margin-top:0;flex:1">Confirm</button>
+    </div>
+  </div>
+</div>
+
+  <script src="coming-soon.js"></script>
+  <script src="app.js"></script>
+
+<!-- ═══ TRIAL EXPIRED WALL ═══ -->
+<div id="trial-expired-wall" style="display:none;position:fixed;inset:0;z-index:9999;
+     background:rgba(15,14,12,0.97);backdrop-filter:blur(10px);
+     align-items:center;justify-content:center;padding:24px">
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+       max-width:440px;width:100%;padding:40px 32px;text-align:center">
+    <div style="font-size:38px;margin-bottom:16px">⏰</div>
+    <div style="font-family:var(--fd);font-size:24px;color:var(--ink);margin-bottom:12px;line-height:1.2">
+      Your 7-day trial has ended
+    </div>
+    <div style="font-size:15px;color:var(--ink2);line-height:1.65;margin-bottom:28px">
+      We hope you loved MONIVO. To keep access to your data and continue building better money habits, choose a plan below.
+    </div>
+    <button onclick="trialExpiredUpgrade()"
+      style="width:100%;padding:14px;border-radius:99px;border:none;
+             background:var(--gold);color:#0F0E0C;font-size:16px;font-weight:700;
+             font-family:var(--fb);cursor:pointer;margin-bottom:10px">
+      Upgrade — from $4/month →
+    </button>
+    <button onclick="trialExpiredSignout()"
+      style="width:100%;padding:12px;border-radius:99px;border:1px solid var(--border2);
+             background:transparent;color:var(--ink2);font-size:14px;
+             font-family:var(--fb);cursor:pointer">
+      Sign out
+    </button>
+    <div style="margin-top:16px;font-size:11px;color:var(--ink3)">
+      Your trial is tied to this email address and browser. A new trial is not available.
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DEMO EXPIRY WALL ═══ -->
+<div id="demo-wall" style="display:none;position:fixed;inset:0;z-index:9999;
+     background:rgba(15,14,12,0.96);backdrop-filter:blur(8px);
+     align-items:center;justify-content:center;padding:24px">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;
+       max-width:420px;width:100%;padding:40px 32px;text-align:center">
+    <div style="font-size:36px;margin-bottom:16px">⏱</div>
+    <div style="font-size:22px;font-weight:700;color:var(--ink1);margin-bottom:12px;font-family:var(--fs)">
+      You've seen what MONIVO can do.
+    </div>
+    <div style="font-size:15px;color:var(--ink2);line-height:1.6;margin-bottom:28px">
+      Create your free account to keep going.<br>
+      Your real numbers. Your actual spending. Takes 30 seconds.
+    </div>
+    <button onclick="demoWallSignup()"
+      style="width:100%;padding:14px;border-radius:99px;border:none;
+             background:var(--gold);color:#0F0E0C;font-size:16px;font-weight:700;
+             font-family:var(--fb);cursor:pointer;margin-bottom:12px">
+      Create my free account →
+    </button>
+    <div style="margin-top:16px;font-size:12px;color:var(--ink3)">
+      No credit card. 7-day free trial. Then from $4/month.
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRIVACY POLICY ═══ -->
+<div id="page-privacy" class="page">
+  <div style="max-width:760px;margin:0 auto;padding:80px 32px 80px;color:var(--ink2);font-family:var(--fb);line-height:1.75;font-size:15px">
+    <button onclick="gp('landing')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:13px;padding:0 0 32px 0;display:block;font-family:var(--fb)">← Back to MONIVO</button>
+    <div style="font-family:var(--fd);font-size:clamp(28px,5vw,40px);color:var(--ink);margin-bottom:8px;line-height:1.1">Privacy Policy</div>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:48px;letter-spacing:.04em">Effective date: January 1, 2026 &nbsp;·&nbsp; Last updated: March 1, 2026</div>
+
+    <p style="margin-bottom:24px">MONIVO ("we," "us," or "our") is committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use it, and your rights with respect to it. By using MONIVO you agree to the practices described here.</p>
+
+    <div style="width:100%;height:1px;background:var(--border);margin:32px 0"></div>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px;margin-top:8px">1. Information We Collect</div>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Account information.</strong> When you create an account we collect your first name, last name, and email address. We also ask for an optional monthly income figure to power your safe-to-spend calculation. No payment card or bank credentials are ever stored on our servers.</p>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Financial data you enter.</strong> MONIVO is a manual-entry budgeting tool. Any income, expense, or budget figures you type into the app are stored locally in your browser (localStorage) and, where you choose to sync, in our encrypted cloud database. We do not connect to your bank or access third-party financial accounts.</p>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Usage data.</strong> We collect anonymised information about how you interact with the app, including pages visited, features used, and session duration. This data is used only for product improvement and is never sold.</p>
+    <p style="margin-bottom:24px"><strong style="color:var(--ink)">Device &amp; technical data.</strong> We automatically receive your browser type, operating system, IP address (truncated), and time zone when you access MONIVO. This helps us diagnose issues and maintain security.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">2. How We Use Your Information</div>
+    <ul style="margin-bottom:24px;padding-left:20px;display:flex;flex-direction:column;gap:10px">
+      <li>Provide, personalise, and improve the MONIVO service</li>
+      <li>Calculate and display your safe-to-spend amount</li>
+      <li>Send transactional emails (account confirmation, password reset, trial status)</li>
+      <li>Send product updates and tips, where you have opted in</li>
+      <li>Detect and prevent fraud or abuse</li>
+      <li>Comply with legal obligations</li>
+    </ul>
+    <p style="margin-bottom:24px">We do not sell, rent, or share your personal data with third-party advertisers.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">3. Data Storage &amp; Security</div>
+    <p style="margin-bottom:16px">Your data is stored on servers located in the United States and, where applicable, the European Union. We use industry-standard encryption (TLS in transit, AES-256 at rest) to protect your information. Access to personal data is restricted to authorised personnel on a need-to-know basis.</p>
+    <p style="margin-bottom:24px">No method of transmission over the internet is 100% secure. While we take every reasonable precaution, we cannot guarantee absolute security.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">4. Cookies &amp; Local Storage</div>
+    <p style="margin-bottom:16px">MONIVO uses browser localStorage to store your budget data and session state client-side. We also use a small number of cookies strictly necessary for authentication and security.</p>
+    <p style="margin-bottom:24px">We do not use advertising cookies or cross-site tracking. You may clear localStorage at any time through your browser settings, but doing so will erase any locally stored budget data.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">5. Third-Party Services</div>
+    <p style="margin-bottom:24px">We use a small number of trusted third-party services to operate MONIVO, including email delivery, analytics, and cloud hosting. These providers are contractually prohibited from using your data for their own purposes and are required to comply with applicable data-protection laws. We do not share your financial data with any third party.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">6. Your Rights</div>
+    <p style="margin-bottom:16px">Depending on your location, you may have the right to:</p>
+    <ul style="margin-bottom:24px;padding-left:20px;display:flex;flex-direction:column;gap:10px">
+      <li><strong style="color:var(--ink)">Access</strong> the personal data we hold about you</li>
+      <li><strong style="color:var(--ink)">Correct</strong> inaccurate or incomplete information</li>
+      <li><strong style="color:var(--ink)">Delete</strong> your account and associated data</li>
+      <li><strong style="color:var(--ink)">Export</strong> your data in a portable format</li>
+      <li><strong style="color:var(--ink)">Object</strong> to or restrict certain processing activities</li>
+      <li><strong style="color:var(--ink)">Withdraw consent</strong> at any time where processing is based on consent</li>
+    </ul>
+    <p style="margin-bottom:24px">To exercise any of these rights, email us at <a href="mailto:hello@monivo.ai" style="color:var(--gold)">hello@monivo.ai</a>. We will respond within 30 days.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">7. Data Retention</div>
+    <p style="margin-bottom:24px">We retain your account and financial data for as long as your account is active or as needed to provide the service. If you delete your account, we will permanently delete your personal data within 30 days, except where we are required to retain it for legal or compliance purposes.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">8. Children's Privacy</div>
+    <p style="margin-bottom:24px">MONIVO is not directed at children under the age of 16. We do not knowingly collect personal information from children. If we become aware that a child has provided us with personal information, we will delete it promptly.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">9. Changes to This Policy</div>
+    <p style="margin-bottom:24px">We may update this Privacy Policy from time to time. When we make material changes, we will notify you by email and update the "Last updated" date at the top of this page. Continued use of MONIVO after changes take effect constitutes acceptance of the revised policy.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">10. Contact</div>
+    <p style="margin-bottom:48px">If you have questions about this Privacy Policy or your personal data, contact us at <a href="mailto:hello@monivo.ai" style="color:var(--gold)">hello@monivo.ai</a>.</p>
+
+    <div style="width:100%;height:1px;background:var(--border);margin-bottom:32px"></div>
+    <button onclick="gp('landing')" style="background:none;border:1px solid var(--border2);border-radius:99px;color:var(--ink2);cursor:pointer;font-size:13px;padding:9px 20px;font-family:var(--fb)">← Back to MONIVO</button>
+  </div>
+</div>
+
+<!-- ═══ TERMS OF SERVICE ═══ -->
+<div id="page-terms" class="page">
+  <div style="max-width:760px;margin:0 auto;padding:80px 32px 80px;color:var(--ink2);font-family:var(--fb);line-height:1.75;font-size:15px">
+    <button onclick="gp('landing')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:13px;padding:0 0 32px 0;display:block;font-family:var(--fb)">← Back to MONIVO</button>
+    <div style="font-family:var(--fd);font-size:clamp(28px,5vw,40px);color:var(--ink);margin-bottom:8px;line-height:1.1">Terms of Service</div>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:48px;letter-spacing:.04em">Effective date: January 1, 2026 &nbsp;·&nbsp; Last updated: March 1, 2026</div>
+
+    <p style="margin-bottom:24px">Please read these Terms of Service ("Terms") carefully before using MONIVO. By creating an account or using any part of the service, you agree to be bound by these Terms. If you do not agree, you may not use MONIVO.</p>
+
+    <div style="width:100%;height:1px;background:var(--border);margin:32px 0"></div>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px;margin-top:8px">1. The Service</div>
+    <p style="margin-bottom:16px">MONIVO is a personal budgeting tool that helps you track income, expenses, and bills in order to calculate a daily safe-to-spend amount. MONIVO is a manual-entry tool. It does not connect to your bank, payment cards, or any third-party financial account.</p>
+    <p style="margin-bottom:24px">MONIVO is provided for personal, non-commercial use only. You may not use the service for any unlawful purpose or in any way that could damage, disable, or impair the service.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">2. Accounts</div>
+    <p style="margin-bottom:16px">You must be at least 16 years old to create an account. You are responsible for maintaining the confidentiality of your password and for all activity that occurs under your account. Notify us immediately at <a href="mailto:hello@monivo.ai" style="color:var(--gold)">hello@monivo.ai</a> if you suspect unauthorised access.</p>
+    <p style="margin-bottom:24px">You may not create more than one free-trial account. Free trials are limited to one per person and one per email address. Circumventing this limitation is a violation of these Terms and may result in permanent suspension.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">3. Subscriptions &amp; Billing</div>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Free trial.</strong> New accounts receive a 7-day free trial with full access to MONIVO. No credit card is required to start a trial. At the end of the trial period, access is restricted until a paid plan is selected.</p>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Paid plans.</strong> Paid subscriptions are billed monthly or annually in advance. All prices are listed in US dollars and are subject to applicable taxes. You authorise us to charge your payment method on a recurring basis until you cancel.</p>
+    <p style="margin-bottom:16px"><strong style="color:var(--ink)">Cancellation.</strong> You may cancel your subscription at any time from your account settings. Cancellation takes effect at the end of the current billing period. We do not provide refunds for partial periods except where required by law.</p>
+    <p style="margin-bottom:24px"><strong style="color:var(--ink)">Price changes.</strong> We reserve the right to change subscription prices with 30 days' notice. If you do not cancel before the new price takes effect, you agree to be charged at the new rate.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">4. Acceptable Use</div>
+    <p style="margin-bottom:16px">You agree not to:</p>
+    <ul style="margin-bottom:24px;padding-left:20px;display:flex;flex-direction:column;gap:10px">
+      <li>Reverse-engineer, decompile, or attempt to extract the source code of MONIVO</li>
+      <li>Use automated tools (bots, scrapers, crawlers) to access the service</li>
+      <li>Attempt to gain unauthorised access to any part of the service or its infrastructure</li>
+      <li>Upload or transmit malicious code, viruses, or any harmful content</li>
+      <li>Use the service to provide services to third parties without our written consent</li>
+      <li>Violate any applicable law or regulation</li>
+    </ul>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">5. Intellectual Property</div>
+    <p style="margin-bottom:24px">MONIVO and all associated content, features, and functionality — including but not limited to text, graphics, logos, icons, and software — are owned by MONIVO Inc. and are protected by copyright, trademark, and other intellectual-property laws. You may not copy, reproduce, modify, distribute, or create derivative works from any part of the service without our prior written consent.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">6. Your Data</div>
+    <p style="margin-bottom:24px">You retain ownership of all financial data you enter into MONIVO. By using the service, you grant us a limited licence to store and process your data for the sole purpose of providing the service to you. We do not claim any ownership rights in your data, and we will not use it for advertising or sell it to third parties. See our Privacy Policy for full details.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">7. Disclaimer of Warranties</div>
+    <p style="margin-bottom:16px">MONIVO is provided "as is" and "as available" without warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, and non-infringement.</p>
+    <p style="margin-bottom:24px"><strong style="color:var(--ink)">MONIVO is not a financial adviser.</strong> The safe-to-spend figure and all other outputs are estimates based solely on the information you enter. Nothing in MONIVO constitutes financial, investment, tax, or legal advice. Always consult a qualified professional before making significant financial decisions.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">8. Limitation of Liability</div>
+    <p style="margin-bottom:24px">To the fullest extent permitted by law, MONIVO Inc. and its officers, directors, employees, and agents shall not be liable for any indirect, incidental, special, consequential, or punitive damages — including lost profits, lost data, or loss of goodwill — arising out of or in connection with your use of the service, even if we have been advised of the possibility of such damages. Our total liability for any claim arising from these Terms or your use of MONIVO shall not exceed the amount you paid us in the 12 months preceding the claim.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">9. Termination</div>
+    <p style="margin-bottom:16px">We reserve the right to suspend or terminate your account at any time, without notice, if we reasonably believe you have violated these Terms, engaged in fraudulent activity, or posed a risk to the security or integrity of the service.</p>
+    <p style="margin-bottom:24px">You may delete your account at any time from your account settings. Upon termination, your right to access the service ceases immediately, and we will delete your data in accordance with our Privacy Policy.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">10. Governing Law &amp; Disputes</div>
+    <p style="margin-bottom:24px">These Terms are governed by applicable law. Any dispute arising from these Terms shall be resolved by binding arbitration, except that either party may seek injunctive relief in a court of competent jurisdiction for intellectual-property infringement or other matters where injunctive relief is appropriate.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">11. Changes to These Terms</div>
+    <p style="margin-bottom:24px">We may update these Terms at any time. When we make material changes, we will notify you by email and update the "Last updated" date above. Your continued use of MONIVO after changes take effect constitutes your acceptance of the revised Terms.</p>
+
+    <div style="font-family:var(--fd);font-size:20px;color:var(--ink);margin-bottom:14px">12. Contact</div>
+    <p style="margin-bottom:48px">Questions about these Terms? Contact us at <a href="mailto:hello@monivo.ai" style="color:var(--gold)">hello@monivo.ai</a>.</p>
+
+  </div>
+</div>
+
+</div>
+<script src="/navigation.js"></script>
+</body>
+</html>

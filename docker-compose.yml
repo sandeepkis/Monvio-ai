@@ -1,0 +1,148 @@
+# ─────────────────────────────────────────────────────────────────
+#  MONIVO — production stack
+#
+#  Run:        docker-compose up -d
+#  App:        http://localhost:3000
+#
+#  To reset all data:  docker-compose down -v
+# ─────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── API + Frontend ─────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      target: production     # production stage — compiled JS, no devDeps
+    command: >
+      sh -c "node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js &&
+             node dist/main.js"
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV:               production
+      PORT:                   3000
+      API_PREFIX:             api/v1
+      FRONTEND_URL:           'http://localhost:3000'
+
+      # Database — matches the postgres service below
+      DB_HOST:                postgres
+      DB_PORT:                5432
+      DB_NAME:                monivo
+      DB_USER:                monivo
+      DB_PASSWORD:            monivo_dev
+      DB_SSL:                 'false'
+      DB_SYNC:                'false'
+
+      # Redis — matches the redis service below
+      REDIS_HOST:             redis
+      REDIS_PORT:             6379
+
+      # Auth — change before any real deployment
+      JWT_SECRET:             dev-jwt-secret-at-least-32-chars-long
+      JWT_REFRESH_SECRET:     dev-refresh-secret-at-least-32-chars!!
+      JWT_EXPIRES_IN:         15m
+      JWT_REFRESH_EXPIRES_IN: 30d
+      BCRYPT_ROUNDS:          10
+
+      # Plaid — leave blank to use app without bank sync
+      PLAID_ENV:              sandbox
+      PLAID_CLIENT_ID:        ''
+      PLAID_SECRET:           ''
+      PLAID_WEBHOOK_URL:      ''
+
+      # AWS — blank disables KMS encryption and SES email
+      AWS_REGION:             us-east-1
+      AWS_KMS_KEY_ID:         ''
+
+      # OTel — disabled; set OTEL_ENABLED=true if you run a collector
+      OTEL_ENABLED:           'false'
+      OTEL_SERVICE_NAME:      monivo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318'
+
+      # Email
+      SES_FROM_EMAIL:         noreply@monivo.ai
+
+      # AI (Anthropic) — leave blank to use fallback responses
+      ANTHROPIC_API_KEY:      ''
+
+      # Rate limiting
+      THROTTLE_TTL:           60
+      THROTTLE_LIMIT:         100
+
+    # NO source volume mounts — production image already contains compiled dist/
+    # Mounting ./src here would shadow the baked-in build and break the container
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/health/live || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s   # node dist/main.js starts in seconds, not 40s
+
+  # ── Demo data seed ─────────────────────────────────────────────
+  # Runs once after the API is healthy, then exits.
+  # Creates demo@monivo.ai with 6 months of realistic spending data.
+  seed:
+    build:
+      context: .
+      target: builder        # builder stage has ts-node and devDeps needed for seeding
+    command: >
+      sh -c "
+        echo 'Waiting for API to be healthy...' &&
+        npx ts-node --project tsconfig.json src/database/seeds/demo.seed.ts
+      "
+    environment:
+      NODE_ENV:    production
+      DB_HOST:     postgres
+      DB_PORT:     5432
+      DB_NAME:     monivo
+      DB_USER:     monivo
+      DB_PASSWORD: monivo_dev
+      DB_SSL:      'false'
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: 'no'
+
+  # ── PostgreSQL ─────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       monivo
+      POSTGRES_USER:     monivo
+      POSTGRES_PASSWORD: monivo_dev
+    ports:
+      - '5433:5432'     # mapped to 5433 on host to avoid conflicts with existing postgres
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U monivo -d monivo']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis ──────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  redis_data:

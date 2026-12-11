@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MONIVO | Can I Afford This?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+:root {
+  --bg:      #0F0E0C;
+  --bg2:     #1A1916;
+  --bg3:     #252320;
+  --bg4:     #2F2D2A;
+  --bg5:     #3A3835;
+  --ink:     #F2EFE8;
+  --ink2:    #B8B4AC;
+  --ink3:    #6E6B64;
+  --ink4:    #3A3835;
+  --gold:    #C9A84C;
+  --gold-d:  #7A6128;
+  --gold-bg: rgba(201,168,76,.09);
+  --teal:    #2DC98A;
+  --teal-d:  #0E6B47;
+  --teal-bg: rgba(45,201,138,.09);
+  --red:     #E05252;
+  --red-bg:  rgba(224,82,82,.09);
+  --amber:   #E09040;
+  --amber-bg:rgba(224,144,64,.09);
+  --blue:    #5B8DEF;
+  --border:  rgba(242,239,232,.08);
+  --border2: rgba(242,239,232,.15);
+  --r:       14px;
+  --r-lg:    20px;
+  --fd:      'Playfair Display', Georgia, serif;
+  --fb:      'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--fb);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* ── Noise grain overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Ambient radial glow ── */
+.ambient {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 1s ease, background 1s ease;
+}
+.ambient-1 {
+  width: 700px; height: 500px;
+  top: -180px; left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(201,168,76,.055) 0%, transparent 65%);
+}
+.ambient-2 {
+  width: 400px; height: 300px;
+  bottom: 5%; right: -80px;
+  background: radial-gradient(ellipse, rgba(45,201,138,.04) 0%, transparent 65%);
+}
+
+/* ── Nav ── */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  background: rgba(15,14,12,.88);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.nav-logo {
+  font-family: var(--fd);
+  font-size: 18px;
+  letter-spacing: .6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-cta {
+  padding: 8px 20px;
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  border-radius: 99px;
+  font-family: var(--fb);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: .2px;
+}
+.nav-cta:hover { background: #DDB85A; transform: translateY(-1px); }
+
+@media (max-width: 600px) {
+  .nav { padding: 14px 18px; }
+  .nav-logo { font-size: 16px; }
+  .nav-cta { padding: 6px 14px; font-size: 12px; }
+  .hero { padding: 48px 18px 40px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 42px); }
+}
+
+/* ── Page wrapper ── */
+.page {
+  position: relative;
+  z-index: 1;
+  padding-top: 80px;
+  min-height: 100vh;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────────────────────────────────── */
+.hero {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 72px 24px 56px;
+  text-align: center;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--gold-bg);
+  border: 1px solid rgba(201,168,76,.18);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp .5s .05s ease forwards;
+}
+.hero-eyebrow-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s infinite;
+}
+.hero-h {
+  font-family: var(--fd);
+  font-size: clamp(40px, 7vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -.5px;
+  color: var(--ink);
+  margin-bottom: 18px;
+  opacity: 0;
+  animation: fadeUp .6s .1s ease forwards;
+}
+.hero-h em { font-style: italic; color: var(--gold); }
+.hero-sub {
+  font-size: 16px;
+  color: var(--ink2);
+  line-height: 1.65;
+  max-width: 440px;
+  margin: 0 auto 12px;
+  opacity: 0;
+  animation: fadeUp .5s .18s ease forwards;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   WIDGET CARD
+───────────────────────────────────────────────────────────────────────── */
+.widget-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+  opacity: 0;
+  animation: fadeUp .6s .28s ease forwards;
+}
+
+.widget {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+/* Price input stage ── */
+.stage {
+  padding: 28px 28px 24px;
+}
+.stage-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.stage-label-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ── Price input ── */
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 0 16px;
+  margin-bottom: 16px;
+  transition: border-color .15s;
+  position: relative;
+}
+.price-row:focus-within { border-color: var(--gold); }
+.price-currency {
+  font-family: var(--fd);
+  font-size: 28px;
+  color: var(--ink3);
+  padding-right: 6px;
+  user-select: none;
+  line-height: 1;
+}
+.price-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--fd);
+  font-size: 40px;
+  color: var(--ink);
+  letter-spacing: -1px;
+  padding: 14px 0;
+  min-width: 0;
+  -moz-appearance: textfield;
+}
+.price-input::placeholder { color: var(--ink4); }
+.price-input::-webkit-inner-spin-button,
+.price-input::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; }
+.price-clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink4);
+  font-size: 18px;
+  padding: 8px;
+  line-height: 1;
+  transition: color .12s;
+  display: none;
+}
+.price-clear.show { display: block; }
+.price-clear:hover { color: var(--ink2); }
+
+/* ── Context fields ── */
+.context-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.ctx-field { display: flex; flex-direction: column; gap: 5px; }
+.ctx-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink3);
+}
+.ctx-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 13px;
+  color: var(--ink);
+  font-family: var(--fb);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  -moz-appearance: textfield;
+}
+.ctx-input::-webkit-inner-spin-button,
+.ctx-input::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; }
+.ctx-input:focus { border-color: var(--gold); }
+.ctx-input::placeholder { color: var(--ink4); }
+
+/* ── Preset pills ── */
+.presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 16px 28px 0;
+  border-top: 1px solid var(--border);
+}
+.preset-pill {
+  padding: 5px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--fb);
+  font-size: 12px;
+  color: var(--ink3);
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.preset-pill:hover { border-color: var(--border2); color: var(--ink2); }
+.preset-pill.active { background: var(--gold-bg); border-color: rgba(201,168,76,.3); color: var(--gold); }
+
+/* ── Preset label ── */
+.presets-label {
+  width: 100%;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink4);
+  margin-bottom: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   RESULT PANEL
+───────────────────────────────────────────────────────────────────────── */
+.result-panel {
+  border-top: 1px solid var(--border);
+  padding: 24px 28px 28px;
+  display: none;
+}
+.result-panel.show {
+  display: block;
+  animation: fadeUp .35s ease forwards;
+}
+
+/* Verdict banner */
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  transition: all .3s;
+}
+.verdict.yes {
+  background: var(--teal-bg);
+  border-color: rgba(45,201,138,.2);
+}
+.verdict.stretch {
+  background: var(--amber-bg);
+  border-color: rgba(224,144,64,.2);
+}
+.verdict.no {
+  background: var(--red-bg);
+  border-color: rgba(224,82,82,.2);
+}
+.verdict-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 17px;
+}
+.verdict.yes  .verdict-icon { background: rgba(45,201,138,.15); }
+.verdict.stretch .verdict-icon { background: rgba(224,144,64,.15); }
+.verdict.no   .verdict-icon { background: rgba(224,82,82,.15); }
+.verdict-body { flex: 1; }
+.verdict-title {
+  font-family: var(--fd);
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 3px;
+}
+.verdict.yes    .verdict-title { color: var(--teal); }
+.verdict.stretch .verdict-title { color: var(--amber); }
+.verdict.no     .verdict-title { color: var(--red); }
+.verdict-sub { font-size: 12px; color: var(--ink3); line-height: 1.5; }
+
+/* Metric cards */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.metric-card {
+  background: var(--bg3);
+  border-radius: var(--r);
+  padding: 13px 12px;
+  text-align: center;
+}
+.metric-val {
+  font-family: var(--fd);
+  font-size: 22px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -.5px;
+  transition: color .3s;
+}
+.metric-val.good   { color: var(--teal); }
+.metric-val.warn   { color: var(--amber); }
+.metric-val.bad    { color: var(--red); }
+.metric-label {
+  font-size: 10px;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  line-height: 1.3;
+}
+
+/* Insight sentence */
+.insight-bar {
+  background: var(--bg3);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.insight-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.insight-text {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+.insight-text strong { color: var(--ink); font-weight: 500; }
+
+/* Breakdown bar */
+.breakdown-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--ink3);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.breakdown-track {
+  height: 8px;
+  background: var(--bg4);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  position: relative;
+}
+.breakdown-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .6s cubic-bezier(.4,0,.2,1), background .3s;
+}
+.breakdown-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink4);
+  margin-bottom: 20px;
+}
+
+/* 10-year row */
+.tenyear-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg3);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+.tenyear-left { flex: 1; }
+.tenyear-label { font-size: 12px; color: var(--ink3); margin-bottom: 3px; }
+.tenyear-desc { font-size: 13px; color: var(--ink2); line-height: 1.4; }
+.tenyear-right { text-align: right; flex-shrink: 0; }
+.tenyear-val {
+  font-family: var(--fd);
+  font-size: 24px;
+  color: var(--teal);
+  letter-spacing: -.5px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.tenyear-sub { font-size: 10px; color: var(--ink3); }
+
+/* Share row */
+.share-row {
+  display: flex;
+  gap: 8px;
+}
+.share-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--border2);
+  background: transparent;
+  font-family: var(--fb);
+  font-size: 13px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.share-btn:hover { background: var(--bg3); color: var(--ink); border-color: var(--border2); }
+.share-btn.copy-done { color: var(--teal); border-color: rgba(45,201,138,.3); }
+
+/* CTA ── */
+.widget-cta {
+  margin-top: 8px;
+  padding: 14px;
+  width: 100%;
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  border-radius: var(--r);
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+  overflow: hidden;
+}
+.widget-cta:hover { background: #DDB85A; transform: translateY(-1px); }
+.widget-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.1) 0%, transparent 55%);
+  pointer-events: none;
+}
+.widget-cta-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink4);
+  margin-top: 10px;
+  padding-bottom: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   EMPTY STATE
+───────────────────────────────────────────────────────────────────────── */
+.empty-state {
+  padding: 28px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  opacity: .4;
+}
+.empty-text {
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SOCIAL PROOF STRIP
+───────────────────────────────────────────────────────────────────────── */
+.proof-strip {
+  max-width: 560px;
+  margin: 0 auto 64px;
+  padding: 0 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp .5s .45s ease forwards;
+}
+.proof-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  font-size: 12px;
+  color: var(--ink3);
+}
+.proof-chip strong { color: var(--ink2); font-weight: 500; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   ANIMATIONS
+───────────────────────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .35; }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  .nav { padding: 14px 18px; }
+  .hero { padding: 52px 20px 36px; }
+  .stage { padding: 20px 18px 16px; }
+  .result-panel { padding: 20px 18px 24px; }
+  .presets { padding: 14px 18px 0; }
+  .price-input { font-size: 34px; }
+  .metrics { grid-template-columns: 1fr 1fr 1fr; }
+  .metric-val { font-size: 18px; }
+  .context-grid { grid-template-columns: 1fr 1fr; }
+  .hero-h { font-size: 36px; }
+  .tenyear-val { font-size: 20px; }
+}
+@media (max-width: 380px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .share-row { flex-direction: column; }
+}
+</style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+
+<!-- Ambient glows -->
+<div class="ambient ambient-1" id="ambient-1"></div>
+<div class="ambient ambient-2"></div>
+
+<!-- Nav -->
+<nav class="nav">
+  <a class="nav-logo" href="/index.html">MONIVO</a>
+  <button class="nav-cta" onclick="signupCTA()">Try free for 7 days</button>
+</nav>
+
+<div class="page">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <span class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Free calculator
+      </span>
+    </div>
+    <h1 class="hero-h">Can you actually<br><em>afford it?</em></h1>
+    <p class="hero-sub">Enter any price. See instantly what it costs in working hours, how it hits your monthly budget, and what it's really worth over 10 years.</p>
+  </section>
+
+  <!-- Widget -->
+  <div class="widget-wrap">
+    <div class="widget">
+
+      <!-- Input stage -->
+      <div class="stage">
+        <div class="stage-label">
+          <span class="stage-label-dot"></span>
+          Enter a price
+        </div>
+
+        <!-- Price input -->
+        <div class="price-row" id="price-row">
+          <span class="price-currency">$</span>
+          <input
+            class="price-input"
+            id="price-input"
+            type="number"
+            min="0"
+            step="any"
+            placeholder="0"
+            inputmode="decimal"
+            autocomplete="off"
+            oninput="onPriceInput()"
+          >
+          <button class="price-clear" id="price-clear" onclick="clearPrice()" title="Clear">&#x2715;</button>
+        </div>
+
+        <!-- Context fields -->
+        <div class="context-grid">
+          <div class="ctx-field">
+            <label class="ctx-label" for="income-input">Monthly income ($)</label>
+            <input
+              class="ctx-input"
+              id="income-input"
+              type="number"
+              min="0"
+              step="100"
+              placeholder="5,000"
+              inputmode="decimal"
+              oninput="onContextInput()"
+            >
+          </div>
+          <div class="ctx-field">
+            <label class="ctx-label" for="budget-input">Daily budget ($)</label>
+            <input
+              class="ctx-input"
+              id="budget-input"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="80"
+              inputmode="decimal"
+              oninput="onContextInput()"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset pills -->
+      <div class="presets">
+        <span class="presets-label">Try a quick example</span>
+        <button class="preset-pill" onclick="applyPreset(this, 8.5,  'Daily takeout coffee')">Daily coffee</button>
+        <button class="preset-pill" onclick="applyPreset(this, 65,   'Dinner out for two')">Dinner out</button>
+        <button class="preset-pill" onclick="applyPreset(this, 199,  'New wireless headphones')">Headphones</button>
+        <button class="preset-pill" onclick="applyPreset(this, 1200, 'Flight + hotel weekend')">Weekend trip</button>
+        <button class="preset-pill" onclick="applyPreset(this, 45000,'New mid-size sedan')">New car</button>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">💭</div>
+        <div class="empty-text">Enter a price above to see the real cost<br>in time, money, and future wealth.</div>
+      </div>
+
+      <!-- Result panel (hidden until input) -->
+      <div class="result-panel" id="result-panel">
+
+        <!-- Verdict -->
+        <div class="verdict" id="verdict">
+          <div class="verdict-icon" id="verdict-icon"></div>
+          <div class="verdict-body">
+            <div class="verdict-title" id="verdict-title"></div>
+            <div class="verdict-sub"  id="verdict-sub"></div>
+          </div>
+        </div>
+
+        <!-- 3 metric cards -->
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-val" id="m-work"></div>
+            <div class="metric-label">Working<br>hours to earn</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="m-pct"></div>
+            <div class="metric-label">of your<br>daily budget</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="m-days"></div>
+            <div class="metric-label">Days of<br>income</div>
+          </div>
+        </div>
+
+        <!-- Insight sentence -->
+        <div class="insight-bar">
+          <span class="insight-icon" id="insight-icon">💡</span>
+          <span class="insight-text" id="insight-text"></span>
+        </div>
+
+        <!-- Budget breakdown bar -->
+        <div>
+          <div class="breakdown-label">
+            <span>% of daily budget used</span>
+            <span id="breakdown-pct-label" style="color:var(--ink2)"></span>
+          </div>
+          <div class="breakdown-track">
+            <div class="breakdown-fill" id="breakdown-fill" style="width:0%"></div>
+          </div>
+          <div class="breakdown-ticks">
+            <span>$0</span>
+            <span id="tick-25">25%</span>
+            <span id="tick-50">50%</span>
+            <span id="tick-75">75%</span>
+            <span id="tick-100">100%</span>
+          </div>
+        </div>
+
+        <!-- 10-year opportunity cost -->
+        <div class="tenyear-row" id="tenyear-row">
+          <div class="tenyear-left">
+            <div class="tenyear-label">If invested instead (7% annual)</div>
+            <div class="tenyear-desc" id="tenyear-desc">What this amount grows to over 10 years</div>
+          </div>
+          <div class="tenyear-right">
+            <div class="tenyear-val" id="tenyear-val">$0</div>
+            <div class="tenyear-sub">in 10 years</div>
+          </div>
+        </div>
+
+        <!-- Share -->
+        <div class="share-row">
+          <button class="share-btn" id="copy-btn" onclick="copyShare()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy result
+          </button>
+          <button class="share-btn" onclick="shareResult()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
+
+        <!-- Main CTA -->
+        <button class="widget-cta" onclick="signupCTA()">
+          Track every purchase like this &rarr; Try MONIVO free
+        </button>
+        <div class="widget-cta-note">7-day free trial &middot; No credit card &middot; Cancel anytime</div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Social proof -->
+  <div class="proof-strip">
+    <div class="proof-chip">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      <span><strong>12,000+</strong> users trust MONIVO</span>
+    </div>
+    <div class="proof-chip">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Avg <strong>$1,240</strong> saved per year</span>
+    </div>
+    <div class="proof-chip">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>No bank connection needed</span>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────
+const WORK_HRS_PER_MONTH = 160; // 40 hrs/wk × 4
+const INVEST_RATE        = 0.07;
+const DEFAULT_INCOME     = 5000;
+const DEFAULT_DAILY_BGT  = 80;
+
+// ── State ─────────────────────────────────────────────────────────────────
+let calcTimer = null;
+let lastPrice = 0;
+let calcRequestId = 0;
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+async function postTool(path, payload) {
+  const res = await fetch('/api/v1/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await apiErrorMessage(res, 'Tool API failed'));
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+async function apiErrorMessage(res, fallback) {
+  const payload = await res.json().catch(() => ({}));
+  return payload.error?.message || payload.message || fallback;
+}
+
+function fmt(n) {
+  if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(1) + 'M';
+  if (n >= 10_000)    return '$' + Math.round(n / 1000) + 'k';
+  if (n >= 1_000)     return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return '$' + n.toFixed(n < 10 ? 2 : 0);
+}
+
+function fmtHours(h) {
+  if (h < 1)  return Math.round(h * 60) + 'm';
+  if (h < 10) return h.toFixed(1) + 'h';
+  return Math.round(h) + 'h';
+}
+
+function fmtDays(d) {
+  if (d < 1)   return (d * 24).toFixed(1) + 'h';
+  if (d < 1.5) return '1 day';
+  if (d < 30)  return d.toFixed(1) + ' days';
+  if (d < 365) return (d / 30).toFixed(1) + ' mo';
+  return (d / 365).toFixed(1) + ' yrs';
+}
+
+function fv10(monthly) {
+  // FV of a single lump sum monthly compounded, 10 years, 7% annual
+  // = monthly × ((1 + 0.07)^10)
+  return monthly * Math.pow(1 + INVEST_RATE, 10);
+}
+
+function animateVal(el, target, formatter, duration = 400) {
+  const start = performance.now();
+  const from  = parseFloat(el.dataset.raw || '0') || 0;
+  el.dataset.raw = target;
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3); // ease-out cubic
+    const cur = from + (target - from) * ease;
+    el.textContent = formatter(cur);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = formatter(target);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── Input handlers ────────────────────────────────────────────────────────
+function onPriceInput() {
+  const val = parseFloat($('price-input').value) || 0;
+  $('price-clear').classList.toggle('show', val > 0 || $('price-input').value.length > 0);
+
+  // Clear active preset pills
+  document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+
+  clearTimeout(calcTimer);
+  calcTimer = setTimeout(() => calculate(), 120);
+}
+
+function onContextInput() {
+  clearTimeout(calcTimer);
+  calcTimer = setTimeout(() => calculate(), 120);
+}
+
+function clearPrice() {
+  $('price-input').value = '';
+  $('price-clear').classList.remove('show');
+  document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+  $('result-panel').classList.remove('show');
+  $('empty-state').style.display = '';
+}
+
+function applyPreset(btn, price, label) {
+  document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  $('price-input').value = price;
+  $('price-clear').classList.add('show');
+  $('price-input').dataset.label = label;
+  calculate();
+}
+
+// ── Core calculation ──────────────────────────────────────────────────────
+async function calculate() {
+  const requestId = ++calcRequestId;
+  const price  = parseFloat($('price-input').value) || 0;
+  const income = parseFloat($('income-input').value) || DEFAULT_INCOME;
+  const daily  = parseFloat($('budget-input').value) || DEFAULT_DAILY_BGT;
+
+  if (price <= 0) {
+    $('result-panel').classList.remove('show');
+    $('empty-state').style.display = '';
+    return;
+  }
+
+  $('empty-state').style.display = 'none';
+  $('result-panel').classList.add('show');
+
+  let apiResult = null;
+  try {
+    apiResult = await postTool('afford-it/calculate', {
+      amount: price,
+      label: $('price-input').dataset.label || undefined,
+      monthlyIncome: income,
+      dailyBudget: daily,
+      weeklyWorkHours: 40,
+    });
+  } catch {}
+  if (requestId !== calcRequestId) return;
+
+  const hourlyRate  = income / WORK_HRS_PER_MONTH;
+  const workHours   = apiResult?.metrics?.workHours ?? (price / hourlyRate);
+  const incomeDays  = apiResult?.metrics?.incomeDays ?? (price / (income / 30.44));
+  const pctOfDay    = apiResult?.metrics?.percentOfDailyBudget ?? ((price / daily) * 100);
+  const tenYearVal  = apiResult?.metrics?.investedTenYearValue ?? fv10(price);
+
+  // Verdict logic
+  let vClass, vIcon, vTitle, vSub;
+  if (apiResult) {
+    vClass = apiResult.verdict;
+    vIcon = apiResult.verdict === 'yes' ? '✓' : apiResult.verdict === 'stretch' ? '~' : '×';
+    vTitle = apiResult.title;
+    vSub = apiResult.summary;
+  } else if (pctOfDay <= 50 && workHours <= 2) {
+    vClass = 'yes'; vIcon = '✓';
+    vTitle = 'Comfortably within budget';
+    vSub   = `${fmt(price)} is ${Math.round(pctOfDay)}% of your daily budget and ${fmtHours(workHours)} of work.`;
+  } else if (pctOfDay <= 100) {
+    vClass = 'yes'; vIcon = '✓';
+    vTitle = 'Affordable — but it uses your day';
+    vSub   = `${fmt(price)} is ${Math.round(Math.min(pctOfDay,100))}% of today's budget. Fine for a planned purchase.`;
+  } else if (pctOfDay <= 300) {
+    vClass = 'stretch'; vIcon = '~';
+    vTitle = 'A stretch — plan it first';
+    vSub   = `${fmt(price)} is ${Math.round(pctOfDay / 100).toFixed(1)}× your daily budget. Save for it over ${Math.ceil(pctOfDay / 100)} days.`;
+  } else {
+    vClass = 'no'; vIcon = '×';
+    vTitle = 'Beyond your daily budget';
+    vSub   = `${fmt(price)} is ${Math.round(pctOfDay / 100)}× your daily budget. Consider saving over ${Math.ceil(price / daily)} days.`;
+  }
+
+  const verdict = $('verdict');
+  verdict.className = 'verdict ' + vClass;
+  $('verdict-icon').textContent = vIcon;
+  $('verdict-title').textContent = vTitle;
+  $('verdict-sub').textContent   = vSub;
+
+  // Metric cards
+  const mWork = $('m-work');
+  const mPct  = $('m-pct');
+  const mDays = $('m-days');
+
+  mWork.textContent = fmtHours(workHours);
+  mWork.className   = 'metric-val ' + (workHours <= 1 ? 'good' : workHours <= 4 ? 'warn' : 'bad');
+
+  const pctVal = Math.round(Math.min(pctOfDay, 999));
+  mPct.textContent = pctVal + '%';
+  mPct.className   = 'metric-val ' + (pctVal <= 50 ? 'good' : pctVal <= 100 ? 'warn' : 'bad');
+
+  mDays.textContent = fmtDays(incomeDays);
+  mDays.className   = 'metric-val ' + (incomeDays < 0.5 ? 'good' : incomeDays < 2 ? 'warn' : 'bad');
+
+  // Insight sentence
+  let insightIcon = '💡';
+  let insightHtml = '';
+  if (apiResult?.insight) {
+    insightIcon = apiResult.insight.icon === 'spark' ? '✨' : '💡';
+    insightHtml = apiResult.insight.text;
+  } else if (pctOfDay <= 25) {
+    insightIcon = '✨';
+    insightHtml = `Barely a dent. At this rate you could make this purchase <strong>${Math.floor(daily / price)}× a day</strong> and still stay in budget.`;
+  } else if (pctOfDay <= 100) {
+    const habitCost = price * 22;
+    insightHtml = `If this were a daily habit, it would cost you <strong>${fmt(habitCost)}/month</strong> and <strong>${fmt(fv10(habitCost))} over 10 years</strong>.`;
+  } else if (price < 500) {
+    const saveDays = Math.ceil(price / (daily * 0.3));
+    insightHtml = `Put aside <strong>30% of your daily budget</strong> and you can afford this in <strong>${saveDays} days</strong> without touching your fixed expenses.`;
+  } else {
+    const monthsToSave = Math.ceil(price / (income * 0.1));
+    insightHtml = `At 10% of your monthly income, you'd have this saved in <strong>${monthsToSave} month${monthsToSave > 1 ? 's' : ''}</strong>.`;
+  }
+  $('insight-icon').textContent = insightIcon;
+  $('insight-text').innerHTML   = insightHtml;
+
+  // Breakdown bar
+  const fillPct = Math.min(pctOfDay, 100);
+  const fillColor = pctOfDay <= 50 ? 'var(--teal)' : pctOfDay <= 100 ? 'var(--amber)' : 'var(--red)';
+  $('breakdown-fill').style.width      = fillPct.toFixed(1) + '%';
+  $('breakdown-fill').style.background = fillColor;
+  $('breakdown-pct-label').textContent = Math.round(pctOfDay) + '% of daily budget';
+
+  // 10-year value
+  animateVal($('tenyear-val'), tenYearVal, fmt, 500);
+  const label = $('price-input').dataset.label;
+  $('tenyear-desc').textContent = label
+    ? `If the ${fmt(price)} cost of "${label}" grew at 7% annually`
+    : `If ${fmt(price)} were invested and grew at 7% annually`;
+
+  lastPrice = price;
+}
+
+// ── Share ─────────────────────────────────────────────────────────────────
+function buildShareText() {
+  const price  = parseFloat($('price-input').value) || 0;
+  const income = parseFloat($('income-input').value) || DEFAULT_INCOME;
+  const daily  = parseFloat($('budget-input').value) || DEFAULT_DAILY_BGT;
+  const hourly = income / WORK_HRS_PER_MONTH;
+  const hrs    = price / hourly;
+  const pct    = Math.round((price / daily) * 100);
+  const ten    = Math.round(fv10(price));
+  const label  = $('price-input').dataset.label || `${fmt(price)} purchase`;
+
+  return `I just checked if I can afford "${label}" with MONIVO's calculator:\n\n` +
+    `• ${fmtHours(hrs)} of work to earn it\n` +
+    `• ${pct}% of my daily budget\n` +
+    `• Worth $${ten.toLocaleString()} if invested for 10 years\n\n` +
+    `Try it free: monivo.ai`;
+}
+
+async function copyShare() {
+  const btn = $('copy-btn');
+  try {
+    await navigator.clipboard.writeText(buildShareText());
+    btn.classList.add('copy-done');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => {
+      btn.classList.remove('copy-done');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy result`;
+    }, 2200);
+  } catch {
+    btn.textContent = 'Copy failed';
+  }
+}
+
+async function shareResult() {
+  const text = buildShareText();
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Can I afford it? — MONIVO', text }); return; } catch {}
+  }
+  // Fallback: copy
+  copyShare();
+}
+
+function signupCTA() {
+  // Production: navigate to home/signup
+  location.href = '/index.html';
+}
+
+// ── Ambient glow responds to verdict ─────────────────────────────────────
+function updateGlow(type) {
+  const el = $('ambient-1');
+  const map = {
+    yes:     'rgba(45,201,138,.06)',
+    stretch: 'rgba(224,144,64,.06)',
+    no:      'rgba(224,82,82,.05)',
+    neutral: 'rgba(201,168,76,.055)',
+  };
+  el.style.background = `radial-gradient(ellipse, ${map[type] || map.neutral} 0%, transparent 65%)`;
+}
+
+// Observe verdict changes to update glow
+const observer = new MutationObserver(() => {
+  const v = $('verdict');
+  if (v.classList.contains('yes'))     updateGlow('yes');
+  else if (v.classList.contains('stretch')) updateGlow('stretch');
+  else if (v.classList.contains('no')) updateGlow('no');
+});
+observer.observe($('verdict'), { attributes: true, attributeFilter: ['class'] });
+
+// ── Init ──────────────────────────────────────────────────────────────────
+$('price-input').focus();
+</script>
+  <script src="coming-soon.js"></script>
+<script src="/navigation.js"></script>
+</body>
+</html>

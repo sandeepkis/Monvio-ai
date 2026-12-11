@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MONIVO | Log + True Cost Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ─── Tokens ──────────────────────────────────────────────────────────── */
+:root {
+  --bg:#0F0E0C; --bg2:#1A1916; --bg3:#252320; --bg4:#2F2D2A; --bg5:#3A3835;
+  --ink:#F2EFE8; --ink2:#B8B4AC; --ink3:#6E6B64; --ink4:#3A3835;
+  --gold:#C9A84C; --gold-d:#7A6128; --gold-bg:rgba(201,168,76,.09);
+  --teal:#2DC98A; --teal-d:#0E6B47; --teal-bg:rgba(45,201,138,.09);
+  --red:#E05252; --red-d:#7A2020; --red-bg:rgba(224,82,82,.09);
+  --amber:#E09040; --amber-bg:rgba(224,144,64,.09);
+  --blue:#5B8DEF; --blue-bg:rgba(91,141,239,.09);
+  --purple:#9B72EF; --purple-bg:rgba(155,114,239,.09);
+  --border:rgba(242,239,232,.08); --border2:rgba(242,239,232,.15);
+  --r:14px; --r-lg:20px; --nav-h:68px;
+  --fd:'Playfair Display',Georgia,serif; --fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;overflow-x:hidden;scroll-padding-bottom:calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;width:100%;max-width:480px;margin:0 auto;position:relative}
+
+/* grain */
+body::before{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size:160px 160px;pointer-events:none;z-index:0}
+
+/* ─── Animations ──────────────────────────────────────────────────────── */
+@keyframes fadeUp  {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn  {from{opacity:0}to{opacity:1}}
+@keyframes slideUp {from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideDown{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop     {0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake   {0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes numPop  {0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fadeCount{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes scanLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse   {0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spinRing{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0)}50%{box-shadow:0 0 0 6px rgba(201,168,76,.12)}}
+
+/* ─── App shell ───────────────────────────────────────────────────────── */
+.app-shell{display:flex;flex-direction:column;height:100dvh;position:relative;z-index:1}
+
+/* top bar */
+.app-top{flex-shrink:0;height:54px;background:rgba(15,14,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.top-logo{font-family:var(--fd);font-size:16px;letter-spacing:.5px;color:var(--ink)}
+.top-logo span{color:var(--gold)}
+.top-right{display:flex;align-items:center;gap:10px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--gold)}
+.top-badge{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);color:var(--teal);font-weight:500}
+
+/* scroll area */
+.app-scr{flex:1;overflow-y:auto;padding:18px 16px calc(var(--nav-h) + 44px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+.app-scr::-webkit-scrollbar{display:none}
+
+/* ─── Bottom nav ──────────────────────────────────────────────────────── */
+.app-nav{flex-shrink:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:rgba(15,14,12,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;padding:6px 4px env(safe-area-inset-bottom,0px)}
+.nav-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border:none;background:none;color:var(--ink3);cursor:pointer;transition:color .15s;flex:1}
+.nav-b svg{width:20px;height:20px;stroke:currentColor}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1}
+.nav-b.on{color:var(--gold)}
+
+/* ─── Log tab header ──────────────────────────────────────────────────── */
+.log-header{padding-top:8px;margin-bottom:14px}
+.log-greet{font-size:13px;color:var(--ink3);margin-bottom:1px}
+.log-date{font-family:var(--fd);font-size:20px;color:var(--ink)}
+
+/* ─── Daily available pill ────────────────────────────────────────────── */
+.daily-avail{display:flex;align-items:center;gap:8px;margin-bottom:20px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)}
+.da-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;animation:pulse 2.5s ease infinite}
+.da-amount{font-family:var(--fd);font-size:22px;color:var(--teal);transition:color .3s}
+.da-amount.warn{color:var(--amber)}
+.da-amount.over{color:var(--red)}
+.da-label{font-size:13px;color:var(--ink3)}
+.da-right{margin-left:auto;font-size:11px;color:var(--ink4)}
+
+/* ─── Category row ────────────────────────────────────────────────────── */
+.cat-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.cat-row::-webkit-scrollbar{display:none}
+.cp{flex-shrink:0;padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);font-size:13px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap;user-select:none}
+.cp:active{transform:scale(.95)}
+.cp.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+
+/* ─── Amount display ──────────────────────────────────────────────────── */
+.amt-zone{text-align:center;padding:6px 0 16px;position:relative}
+.amt-big{font-family:var(--fd);font-size:72px;color:var(--ink);letter-spacing:-3px;line-height:1;min-height:74px;display:flex;align-items:center;justify-content:center;transition:color .2s}
+.amt-big .cur{font-size:28px;color:var(--ink3);margin-top:8px;margin-right:3px;line-height:1}
+.amt-big.has-val .cur{color:var(--ink2)}
+.amt-zero{color:var(--ink4)}
+/* live preview line under amount */
+.amt-preview{height:22px;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;opacity:0;transition:opacity .25s}
+.amt-preview.show{opacity:1}
+.ap-item{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px}
+.ap-item strong{color:var(--ink2);font-weight:500}
+.ap-sep{color:var(--ink4);font-size:10px}
+
+/* ─── Numpad ──────────────────────────────────────────────────────────── */
+.npad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.nk{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 0;text-align:center;font-family:var(--fd);font-size:22px;color:var(--ink);cursor:pointer;user-select:none;transition:all .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nk:active{background:var(--bg4);transform:scale(.94)}
+.nk.flash{animation:numPop .18s ease}
+.nk.del{font-family:var(--fb);font-size:15px;color:var(--ink2)}
+.nk.del:active{color:var(--ink)}
+
+/* ─── Note field ──────────────────────────────────────────────────────── */
+.note-in{width:100%;padding:10px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:14px;outline:none;margin-bottom:11px;transition:border-color .15s}
+.note-in::placeholder{color:var(--ink3)}
+.note-in:focus{border-color:var(--border2)}
+
+/* ─── Log button ──────────────────────────────────────────────────────── */
+.log-btn{width:100%;padding:15px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r);font-size:15px;font-weight:600;transition:all .15s;letter-spacing:.3px;position:relative;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.log-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.1) 0%,transparent 55%);pointer-events:none}
+.log-btn:hover:not(:disabled){background:#DDB85A}
+.log-btn:active:not(:disabled){transform:scale(.98)}
+.log-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   TRUE COST TOAST
+───────────────────────────────────────────────────────────────────────── */
+.tc-toast{
+  margin-top:14px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .3s ease, transform .3s ease, border-color .4s ease;
+  pointer-events:none;
+}
+.tc-toast.show{
+  opacity:1;
+  transform:none;
+  pointer-events:auto;
+}
+
+/* Logged confirm bar at top */
+.tc-logged-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 15px 10px;
+  border-bottom:1px solid var(--border);
+}
+.tc-logged-icon{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;flex-shrink:0;
+  transition:all .3s;
+}
+.tc-logged-icon.ok  {background:var(--teal-bg);color:var(--teal)}
+.tc-logged-icon.warn{background:var(--amber-bg);color:var(--amber)}
+.tc-logged-icon.bad {background:var(--red-bg);color:var(--red)}
+.tc-logged-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;transition:color .3s}
+.tc-logged-label.ok  {color:var(--teal)}
+.tc-logged-label.warn{color:var(--amber)}
+.tc-logged-label.bad {color:var(--red)}
+.tc-logged-msg{font-size:13px;color:var(--ink);line-height:1.45}
+.tc-logged-amt{font-family:var(--fd);font-size:15px;margin-left:auto;color:var(--ink);flex-shrink:0}
+
+/* True cost reveal section */
+.tc-reveal{padding:0}
+.tc-reveal-header{
+  display:flex;align-items:center;gap:7px;
+  padding:12px 15px 8px;
+  cursor:pointer;
+  user-select:none;
+}
+.tc-eyebrow{
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:6px;flex:1;
+}
+.tc-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+.tc-toggle-arrow{font-size:11px;color:var(--ink3);transition:transform .2s;margin-left:auto}
+.tc-toggle-arrow.open{transform:rotate(180deg)}
+
+/* Scan line animation */
+.tc-scanline{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:left;margin:0 15px}
+.tc-scanline.scan{animation:scanLine .5s .1s ease forwards}
+
+/* 3 metric cards */
+.tc-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 15px 14px}
+.tc-metric{background:var(--bg3);border-radius:var(--r);padding:12px 10px;text-align:center;animation:fadeCount .3s ease both}
+.tc-metric:nth-child(1){animation-delay:.05s}
+.tc-metric:nth-child(2){animation-delay:.12s}
+.tc-metric:nth-child(3){animation-delay:.19s}
+.tc-m-val{font-family:var(--fd);font-size:20px;line-height:1;margin-bottom:4px;transition:color .3s}
+.tc-m-lbl{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;line-height:1.35}
+
+/* Insight sentence */
+.tc-insight{
+  margin:0 15px 14px;
+  padding:11px 13px;
+  background:var(--bg3);
+  border-radius:var(--r);
+  font-size:13px;color:var(--ink2);line-height:1.65;
+  display:flex;gap:9px;align-items:flex-start;
+  animation:fadeCount .3s .25s ease both;
+}
+.tc-insight-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.tc-insight-text strong{color:var(--ink);font-weight:500}
+
+/* Comparison bar */
+.tc-bar-wrap{padding:0 15px 14px;animation:fadeCount .3s .3s ease both}
+.tc-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:7px}
+.tc-bar-track{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.tc-bar-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1),background .3s;width:0%}
+.tc-bar-ticks{display:flex;justify-content:space-between;font-size:9px;color:var(--ink4)}
+
+/* 10-year row */
+.tc-tenyear{
+  margin:0 15px 15px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,var(--bg3),rgba(45,201,138,.04));
+  border:1px solid rgba(45,201,138,.12);
+  border-radius:var(--r);
+  padding:12px 14px;
+  animation:fadeCount .3s .36s ease both;
+}
+.tc-ty-left{flex:1}
+.tc-ty-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+.tc-ty-desc{font-size:12px;color:var(--ink2);line-height:1.4}
+.tc-ty-val{font-family:var(--fd);font-size:26px;color:var(--teal);letter-spacing:-.5px;white-space:nowrap;transition:all .4s}
+.tc-ty-sub{font-size:10px;color:var(--ink3);text-align:right;margin-top:2px}
+
+/* Habit toggle */
+.tc-habit-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 15px 14px;
+  border-top:1px solid var(--border);
+  gap:10px;
+  animation:fadeCount .3s .42s ease both;
+}
+.tc-habit-left{flex:1}
+.tc-habit-title{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.tc-habit-sub{font-size:11px;color:var(--ink3)}
+.tc-habit-val{font-family:var(--fd);font-size:18px;color:var(--amber);white-space:nowrap}
+
+/* Share button */
+.tc-share-row{display:flex;gap:8px;padding:0 15px 14px;animation:fadeCount .3s .48s ease both}
+.tc-share-btn{flex:1;padding:10px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;font-family:var(--fb);font-size:12px;color:var(--ink2);cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;gap:6px}
+.tc-share-btn:hover{background:var(--bg3);color:var(--ink)}
+.tc-share-btn.copied{color:var(--teal);border-color:rgba(45,201,138,.3)}
+
+/* ─── Entry list ──────────────────────────────────────────────────────── */
+.entry-section{margin-top:20px}
+.e-hd{display:flex;justify-content:space-between;margin-bottom:10px}
+.e-hd-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.e-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)}
+.e-row:last-child{border-bottom:none}
+.e-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.e-info{flex:1}
+.e-cat{font-size:13px;color:var(--ink)}
+.e-note{font-size:11px;color:var(--ink3);margin-top:1px}
+.e-right{text-align:right}
+.e-amt{font-family:var(--fd);font-size:15px}
+.e-time{font-size:10px;color:var(--ink3);margin-top:1px}
+.e-new{animation:fadeUp .28s ease}
+.empty-s{text-align:center;padding:32px 0;color:var(--ink3);font-size:13px;line-height:1.9}
+
+/* ─── Settings panel (income config) ─────────────────────────────────── */
+.settings-sheet{
+  position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;
+  z-index:300;
+  background:var(--bg2);border-radius:24px 24px 0 0;
+  border-top:1px solid var(--border2);
+  padding:20px 18px calc(40px + env(safe-area-inset-bottom,0px));
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  max-height:70vh;overflow-y:auto;
+}
+.settings-sheet.open{transform:none}
+.sheet-handle{width:34px;height:4px;border-radius:2px;background:var(--bg4);margin:0 auto 18px}
+.sheet-title{font-family:var(--fd);font-size:20px;margin-bottom:4px}
+.sheet-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+.m-field{margin-bottom:12px}
+.m-field label{display:block;font-size:11px;color:var(--ink2);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.m-field input{width:100%;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:14px;outline:none;transition:border-color .15s;-moz-appearance:textfield}
+.m-field input:focus{border-color:var(--gold)}
+.m-field input::placeholder{color:var(--ink3)}
+.m-field input::-webkit-inner-spin-button,.m-field input::-webkit-outer-spin-button{-webkit-appearance:none}
+.sheet-btn{width:100%;padding:13px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r);font-size:15px;font-weight:500;margin-top:6px;cursor:pointer;transition:all .14s}
+.sheet-btn:hover{background:#DDB85A}
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:299;opacity:0;pointer-events:none;transition:opacity .3s;max-width:440px;margin:0 auto}
+.sheet-overlay.on{opacity:1;pointer-events:auto}
+
+/* ─── Category dot colours ────────────────────────────────────────────── */
+.dc-coffee{background:#C9A84C} .dc-lunch{background:#C9A84C}
+.dc-groceries{background:#C9A84C} .dc-dining{background:#E09040}
+.dc-transport{background:#9B72EF} .dc-shopping{background:#5B8DEF}
+.dc-health{background:#2DC98A} .dc-fun{background:#E09040}
+.dc-gas{background:#9B72EF} .dc-rent{background:#E05252}
+.dc-utilities{background:#5B8DEF} .dc-savings{background:#2DC98A}
+.dc-other{background:#6E6B64}
+</style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Top bar -->
+  <div class="app-top">
+    <div class="top-logo" onclick="location.href='/index.html'" style="cursor:pointer">MONIVO <span>✦</span></div>
+    <div class="top-right">
+      <span class="top-badge" id="top-badge">$88 today</span>
+      <div class="av" onclick="openSettings()">SC</div>
+    </div>
+  </div>
+
+  <!-- Scrollable content -->
+  <div class="app-scr" id="app-scr">
+
+    <!-- Greeting -->
+    <div class="log-header">
+      <div class="log-greet" id="log-greet">Good afternoon, Sam</div>
+      <div class="log-date" id="log-date">Thursday, April 3</div>
+    </div>
+
+    <!-- Daily available -->
+    <div class="daily-avail">
+      <div class="da-dot" id="da-dot"></div>
+      <div>
+        <div class="da-amount" id="da-amount">$88.00</div>
+        <div class="da-label">safe to spend today</div>
+      </div>
+      <div class="da-right" id="da-right">$142 spent</div>
+    </div>
+
+    <!-- Category picker -->
+    <div class="cat-row" id="cat-row">
+      <button class="cp" onclick="selectCat(this,'coffee')"    >☕ Coffee</button>
+      <button class="cp" onclick="selectCat(this,'lunch')"     >🥗 Lunch</button>
+      <button class="cp" onclick="selectCat(this,'groceries')" >🛒 Groceries</button>
+      <button class="cp" onclick="selectCat(this,'transport')" >🚇 Transport</button>
+      <button class="cp" onclick="selectCat(this,'dining')"    >🍽️ Dining</button>
+      <button class="cp" onclick="selectCat(this,'shopping')"  >🛍️ Shopping</button>
+      <button class="cp" onclick="selectCat(this,'health')"    >💊 Health</button>
+      <button class="cp" onclick="selectCat(this,'fun')"       >🎉 Fun</button>
+      <button class="cp" onclick="selectCat(this,'gas')"       >⛽ Gas</button>
+      <button class="cp" onclick="selectCat(this,'savings')"   >💰 Savings</button>
+      <button class="cp" onclick="selectCat(this,'other')"     >· · · Other</button>
+    </div>
+
+    <!-- Amount display -->
+    <div class="amt-zone">
+      <div class="amt-big amt-zero" id="amt-display">
+        <span class="cur">$</span>
+        <span id="amt-val">0</span>
+      </div>
+      <div class="amt-preview" id="amt-preview">
+        <span class="ap-item"><strong id="prev-time" style="color:var(--ink2)">—</strong> <span>of work</span></span>
+        <span class="ap-sep">·</span>
+        <span class="ap-item"><strong id="prev-pct" style="color:var(--ink2)">—</strong> <span>of daily budget</span></span>
+      </div>
+    </div>
+
+    <!-- Numpad -->
+    <div class="npad" id="npad">
+      <button class="nk" onclick="nk('1')">1</button>
+      <button class="nk" onclick="nk('2')">2</button>
+      <button class="nk" onclick="nk('3')">3</button>
+      <button class="nk" onclick="nk('4')">4</button>
+      <button class="nk" onclick="nk('5')">5</button>
+      <button class="nk" onclick="nk('6')">6</button>
+      <button class="nk" onclick="nk('7')">7</button>
+      <button class="nk" onclick="nk('8')">8</button>
+      <button class="nk" onclick="nk('9')">9</button>
+      <button class="nk" onclick="nk('.')">.</button>
+      <button class="nk" onclick="nk('0')">0</button>
+      <button class="nk del" onclick="nk('del')">⌫</button>
+    </div>
+
+    <!-- Note -->
+    <input class="note-in" id="note-in" placeholder="Add a note (optional)" maxlength="60">
+
+    <!-- Log button -->
+    <button class="log-btn" id="log-btn" onclick="submitLog()" disabled>Log</button>
+
+    <!-- ── TRUE COST TOAST ── -->
+    <div class="tc-toast" id="tc-toast">
+
+      <!-- Logged confirmation bar -->
+      <div class="tc-logged-bar">
+        <div class="tc-logged-icon ok" id="tc-status-icon">✓</div>
+        <div style="flex:1">
+          <div class="tc-logged-label ok" id="tc-status-label">Logged</div>
+          <div class="tc-logged-msg" id="tc-reward-msg">Entry saved.</div>
+        </div>
+        <div class="tc-logged-amt" id="tc-amt-badge">$0.00</div>
+      </div>
+
+      <!-- True cost header (collapsible) -->
+      <div class="tc-reveal">
+        <div class="tc-reveal-header" onclick="toggleTrueCost()">
+          <div class="tc-eyebrow">
+            <span class="tc-eyebrow-dot"></span>
+            True cost breakdown
+          </div>
+          <span class="tc-toggle-arrow open" id="tc-arrow">▾</span>
+        </div>
+
+        <!-- Scan line -->
+        <div class="tc-scanline" id="tc-scanline"></div>
+
+        <!-- Collapsible body -->
+        <div id="tc-body">
+
+          <!-- 3 metric cards -->
+          <div class="tc-metrics" id="tc-metrics">
+            <div class="tc-metric">
+              <div class="tc-m-val" id="tc-work" style="color:var(--ink)">—</div>
+              <div class="tc-m-lbl">Working<br>time to earn</div>
+            </div>
+            <div class="tc-metric">
+              <div class="tc-m-val" id="tc-pct" style="color:var(--ink)">—</div>
+              <div class="tc-m-lbl">Of your<br>daily budget</div>
+            </div>
+            <div class="tc-metric">
+              <div class="tc-m-val" id="tc-days" style="color:var(--ink)">—</div>
+              <div class="tc-m-lbl">Days of<br>income used</div>
+            </div>
+          </div>
+
+          <!-- Insight sentence -->
+          <div class="tc-insight" id="tc-insight">
+            <span class="tc-insight-icon" id="tc-ins-icon">💡</span>
+            <span id="tc-ins-text"></span>
+          </div>
+
+          <!-- Budget bar -->
+          <div class="tc-bar-wrap" id="tc-bar-wrap">
+            <div class="tc-bar-label">
+              <span>Impact on today's variable budget</span>
+              <span id="tc-bar-pct-label" style="color:var(--ink2)"></span>
+            </div>
+            <div class="tc-bar-track">
+              <div class="tc-bar-fill" id="tc-bar-fill"></div>
+            </div>
+            <div class="tc-bar-ticks">
+              <span>$0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+
+          <!-- 10-year row -->
+          <div class="tc-tenyear" id="tc-tenyear">
+            <div class="tc-ty-left">
+              <div class="tc-ty-label">If invested instead (7% annual)</div>
+              <div class="tc-ty-desc" id="tc-ty-desc">What this grows to over 10 years</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div class="tc-ty-val" id="tc-ty-val">$0</div>
+              <div class="tc-ty-sub">in 10 years</div>
+            </div>
+          </div>
+
+          <!-- If-daily habit row -->
+          <div class="tc-habit-row" id="tc-habit-row">
+            <div class="tc-habit-left">
+              <div class="tc-habit-title" id="tc-habit-title">If this were a daily habit</div>
+              <div class="tc-habit-sub" id="tc-habit-sub"></div>
+            </div>
+            <div class="tc-habit-val" id="tc-habit-val">$0/mo</div>
+          </div>
+
+          <!-- Share row -->
+          <div class="tc-share-row">
+            <button class="tc-share-btn" onclick="copyTrueCost()" id="tc-copy-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy result
+            </button>
+            <button class="tc-share-btn" onclick="shareTrueCost()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share
+            </button>
+          </div>
+
+        </div><!-- /tc-body -->
+      </div>
+    </div><!-- /tc-toast -->
+
+    <!-- Entry list -->
+    <div class="entry-section">
+      <div class="e-hd">
+        <span class="e-hd-lbl">Today's entries</span>
+        <span id="e-count" style="font-size:11px;color:var(--ink3)">3 entries</span>
+      </div>
+      <div id="entry-list">
+        <div class="e-row">
+          <div class="e-dot dc-coffee"></div>
+          <div class="e-info"><div class="e-cat">Coffee</div></div>
+          <div class="e-right"><div class="e-amt">$6.50</div><div class="e-time">8:14 AM</div></div>
+        </div>
+        <div class="e-row">
+          <div class="e-dot dc-transport"></div>
+          <div class="e-info"><div class="e-cat">Transport</div><div class="e-note">Metro card</div></div>
+          <div class="e-right"><div class="e-amt">$22.00</div><div class="e-time">8:42 AM</div></div>
+        </div>
+        <div class="e-row">
+          <div class="e-dot dc-lunch"></div>
+          <div class="e-info"><div class="e-cat">Lunch</div></div>
+          <div class="e-right"><div class="e-amt">$14.00</div><div class="e-time">12:31 PM</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-scr -->
+
+  <!-- Bottom nav -->
+  <nav class="app-nav">
+    <button class="nav-b on" onclick="goDashboardTab('log')" aria-label="Open Log">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span class="nav-label">Log</span>
+    </button>
+    <button class="nav-b" onclick="goDashboardTab('today')" aria-label="Open Today">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 15.5 14"/></svg>
+      <span class="nav-label">Today</span>
+    </button>
+    <button class="nav-b" onclick="goDashboardTab('budget')" aria-label="Open Budget">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="nav-label">Budget</span>
+    </button>
+    <button class="nav-b" onclick="goDashboardTab('reports')" aria-label="Open Reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="nav-label">Reports</span>
+    </button>
+    <button class="nav-b" onclick="goDashboardTab('reco')" aria-label="Open Insights">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="nav-label">Insights</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ─── Settings / income sheet ─── -->
+<div class="sheet-overlay" id="sheet-overlay" onclick="closeSettings()"></div>
+<div class="settings-sheet" id="settings-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Your income settings</div>
+  <div class="sheet-sub">Used to calculate working-time cost. Stays private on your device.</div>
+  <div class="m-field">
+    <label>Monthly net income ($)</label>
+    <input type="number" id="cfg-income" placeholder="5200" value="5200" oninput="liveUpdate()">
+  </div>
+  <div class="m-field">
+    <label>Hours worked per week</label>
+    <input type="number" id="cfg-hours" placeholder="40" value="40" oninput="liveUpdate()">
+  </div>
+  <div class="m-field">
+    <label>Variable daily budget ($)</label>
+    <input type="number" id="cfg-daily" placeholder="88" value="88" oninput="liveUpdate()">
+  </div>
+  <button class="sheet-btn" onclick="saveSettings()">Save &amp; close</button>
+</div>
+
+<script>
+// ─── Config / state ────────────────────────────────────────────────────────
+const CFG = { income: 5200, hours: 40, daily: 88 };
+let amtStr  = '';
+let catVal  = '';
+let catLabel = '';
+let tcOpen  = true;
+let totalSpentToday = 142.50;
+let entries = [
+  { cat:'coffee',    label:'Coffee',    note:'',           amt:6.50,  time:'8:14 AM' },
+  { cat:'transport', label:'Transport', note:'Metro card', amt:22.00, time:'8:42 AM' },
+  { cat:'lunch',     label:'Lunch',     note:'',           amt:14.00, time:'12:31 PM'},
+];
+
+async function postTool(path, payload) {
+  const res = await fetch('/api/v1/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await apiErrorMessage(res, 'Tool API failed'));
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+async function apiErrorMessage(res, fallback) {
+  const payload = await res.json().catch(() => ({}));
+  return payload.error?.message || payload.message || fallback;
+}
+
+function goDashboardTab(tab) {
+  window.location.href = '/?tab=' + encodeURIComponent(tab);
+}
+
+async function appApi(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (opts.body && !(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  const res = await fetch('/api/v1' + path, {
+    ...opts,
+    headers,
+    credentials: 'include',
+  });
+  if (res.status === 204) return null;
+  if (!res.ok) throw new Error(await apiErrorMessage(res, 'App API failed'));
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+const CAT_COLORS = {
+  coffee:'#C9A84C', lunch:'#C9A84C', groceries:'#C9A84C', dining:'#E09040',
+  transport:'#9B72EF', shopping:'#5B8DEF', health:'#2DC98A',
+  fun:'#E09040', gas:'#9B72EF', rent:'#E05252', utilities:'#5B8DEF',
+  savings:'#2DC98A', other:'#6E6B64',
+};
+
+const VARIABLE_CATS = ['coffee','lunch','groceries','transport','dining','shopping','health','fun','gas','other'];
+const SAVINGS_CATS  = ['savings'];
+
+// Category reward messages (existing MONIVO patterns)
+const REWARDS = {
+  coffee:    ['$AMT for coffee — if daily, that\'s $MO/month. Just context, no judgment.', 'Logged. Small choice, real data.'],
+  lunch:     ['$AMT for lunch. Every entry builds a clearer picture of your week.', 'Logged. The more you track, the less money surprises you.'],
+  groceries: ['$AMT on groceries. This category moves more than people expect.', 'Logged. Most people underestimate groceries by a third.'],
+  transport: ['$AMT on transport. Most people guess this category wrong by 40%.', 'Logged. Transport is the invisible one.'],
+  dining:    ['$AMT for dining out. You\'re building a real picture now.', 'Logged. One data point is never the full story.'],
+  shopping:  ['$AMT logged. You chose to spend it — now you\'ll remember it.', 'Logged. Awareness is the first step. You\'ve just taken it.'],
+  health:    ['$AMT on health. Usually the category worth protecting.', 'Logged. Health spending is investment spending.'],
+  fun:       ['$AMT on fun. This is the category worth protecting — don\'t cut it first.', 'Logged. Fun spending is real spending, and that\'s okay.'],
+  gas:       ['$AMT on gas. Adds up faster than most people expect.', 'Logged. Gas is one to watch monthly.'],
+  savings:   ['$AMT to savings. Future you says thank you.', 'Savings logged. The most important line item.'],
+  other:     ['$AMT logged. One data point is better than none.', 'In the books.'],
+};
+
+// ─── Greeting ──────────────────────────────────────────────────────────────
+(function() {
+  const h = new Date().getHours();
+  document.getElementById('log-greet').textContent =
+    (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Sam';
+  const now = new Date();
+  document.getElementById('log-date').textContent = now.toLocaleDateString('en-US', {
+    weekday:'long', month:'long', day:'numeric'
+  });
+})();
+
+// ─── Category select ───────────────────────────────────────────────────────
+function selectCat(el, key) {
+  document.querySelectorAll('.cp').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  catVal   = key;
+  catLabel = el.textContent.trim();
+  updatePreview();
+}
+
+// ─── Numpad ────────────────────────────────────────────────────────────────
+function nk(v) {
+  const btn = event.currentTarget;
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 180);
+
+  if (v === 'del') {
+    amtStr = amtStr.slice(0, -1);
+  } else if (v === '.' && amtStr.includes('.')) {
+    // no double decimal
+  } else if (amtStr.includes('.') && amtStr.split('.')[1]?.length >= 2) {
+    // max 2 decimal places
+  } else if (amtStr.replace('.', '').length >= 6) {
+    // max 6 digits
+  } else {
+    amtStr += v;
+  }
+
+  const parsed = parseFloat(amtStr) || 0;
+  const dispEl = document.getElementById('amt-display');
+  const valEl  = document.getElementById('amt-val');
+  valEl.textContent = amtStr || '0';
+  dispEl.classList.toggle('amt-zero', !amtStr || amtStr === '0' || parsed === 0);
+  dispEl.classList.toggle('has-val', parsed > 0);
+  document.getElementById('log-btn').disabled = !(parsed > 0);
+
+  updatePreview();
+}
+
+// ─── Live preview under the amount ────────────────────────────────────────
+function updatePreview() {
+  const amt    = parseFloat(amtStr) || 0;
+  const prevEl = document.getElementById('amt-preview');
+  if (amt <= 0) { prevEl.classList.remove('show'); return; }
+  prevEl.classList.add('show');
+
+  const hourly   = CFG.income / (CFG.hours * 4.33);
+  const workMins = (amt / hourly) * 60;
+  const pct      = Math.round((amt / CFG.daily) * 100);
+
+  document.getElementById('prev-time').textContent = fmtWork(workMins);
+  document.getElementById('prev-pct').textContent  = pct + '%';
+}
+
+// ─── Submit log ────────────────────────────────────────────────────────────
+async function submitLog() {
+  const amt  = parseFloat(amtStr);
+  if (!amt || amt <= 0) return;
+
+  const cat  = catVal  || 'other';
+  const lbl  = catLabel || '✦ Other';
+  const note = document.getElementById('note-in').value.trim();
+  const now  = new Date();
+  const time = now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+
+  // Update totals
+  totalSpentToday += amt;
+  const newLeft = Math.max(0, CFG.daily - totalSpentToday + 142.50 /* pre-existing variable */);
+  // Actually: daily budget - today's variable spent
+  const todayVariable = entries.filter(e => VARIABLE_CATS.includes(e.cat)).reduce((s,e)=>s+e.amt,0) + (VARIABLE_CATS.includes(cat) ? amt : 0);
+  const safeLeft = Math.max(0, CFG.daily - todayVariable);
+
+  // Update DA pill
+  const daEl = document.getElementById('da-amount');
+  daEl.textContent = '$' + safeLeft.toFixed(2);
+  daEl.className = 'da-amount' + (safeLeft < 0 ? ' over' : safeLeft < CFG.daily * 0.2 ? ' warn' : '');
+  document.getElementById('da-right').textContent = '$' + totalSpentToday.toFixed(0) + ' spent';
+  document.getElementById('top-badge').textContent = '$' + safeLeft.toFixed(0) + ' today';
+
+  // Add to entry list
+  const localEntry = { cat, label: lbl, note, amt, time, syncing: true };
+  entries.unshift(localEntry);
+  renderEntries();
+  appApi('/entries', {
+    method: 'POST',
+    body: JSON.stringify({
+      amount: amt,
+      category: cat,
+      entryDate: now.toISOString().slice(0, 10),
+      entryTs: now.getTime(),
+      note: [lbl.replace(/^[^\w]+/,'').trim(), note].filter(Boolean).join(' - '),
+    }),
+  }).then(saved => {
+    localEntry.id = saved?.id;
+    localEntry.syncing = false;
+    renderEntries();
+  }).catch(() => {
+    localEntry.syncing = false;
+    localEntry.demoOnly = true;
+    renderEntries();
+  });
+
+  // Reset input
+  amtStr = '';
+  document.getElementById('amt-val').textContent = '0';
+  document.getElementById('amt-display').classList.add('amt-zero');
+  document.getElementById('amt-display').classList.remove('has-val');
+  document.getElementById('log-btn').disabled = true;
+  document.getElementById('note-in').value = '';
+  document.getElementById('amt-preview').classList.remove('show');
+  document.querySelectorAll('.cp').forEach(c => c.classList.remove('on'));
+
+  // Show true cost toast
+  showTrueCost(amt, cat, lbl, safeLeft, todayVariable);
+
+  // Scroll to toast
+  setTimeout(() => {
+    document.getElementById('tc-toast').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }, 120);
+}
+
+// ─── TRUE COST ENGINE ──────────────────────────────────────────────────────
+function fmtMoney(n) {
+  if (n >= 1_000_000) return '$' + (n/1_000_000).toFixed(1) + 'M';
+  if (n >= 10_000)    return '$' + Math.round(n/1000) + 'k';
+  if (n >= 1_000)     return '$' + n.toLocaleString('en-US', {maximumFractionDigits:0});
+  return '$' + n.toFixed(n < 10 ? 2 : 0);
+}
+function fmtWork(mins) {
+  if (mins < 1)   return Math.round(mins * 60) + 's';
+  if (mins < 60)  return Math.round(mins) + 'm';
+  const h = Math.floor(mins / 60), m = Math.round(mins % 60);
+  return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+}
+function fmtDays(d) {
+  if (d < 0.05)  return '< 1h';
+  if (d < 0.5)   return Math.round(d * 24) + 'h';
+  if (d < 1.5)   return '1 day';
+  if (d < 30)    return d.toFixed(1) + ' days';
+  return (d / 30).toFixed(1) + ' mo';
+}
+
+let lastLogData = {};
+
+async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
+  const toast     = document.getElementById('tc-toast');
+  const isSavings = SAVINGS_CATS.includes(cat);
+  const isVariable= VARIABLE_CATS.includes(cat);
+  let apiResult = null;
+  try {
+    apiResult = await postTool('true-cost/calculate', {
+      amount: amt,
+      category: cat,
+      label: lbl,
+      monthlyIncome: CFG.income,
+      dailyBudget: CFG.daily,
+      weeklyWorkHours: CFG.hours,
+      todayVariableTotal,
+      isSavings,
+      isVariable,
+    });
+  } catch {}
+
+  // ── Status bar ──
+  const pctBudget = (todayVariableTotal / CFG.daily) * 100;
+  let statusClass, statusLabel, rewardMsg;
+  if (pctBudget > 100) {
+    statusClass = 'bad'; statusLabel = "Over today's budget";
+  } else if (pctBudget > 80) {
+    statusClass = 'warn'; statusLabel = 'Getting close';
+  } else {
+    statusClass = 'ok'; statusLabel = 'Logged';
+  }
+
+  if (entries.filter(e => isToday(e)).length === 1) {
+    rewardMsg = 'First entry today. People who log the first entry are 3× more likely to still be here next week.';
+  } else {
+    const pool = REWARDS[cat] || REWARDS.other;
+    rewardMsg = pool[Math.floor(Math.random() * pool.length)]
+      .replace('$AMT', '$' + amt.toFixed(2))
+      .replace('$MO', fmtMoney(amt * 22));
+  }
+
+  document.getElementById('tc-status-icon').className  = 'tc-logged-icon ' + statusClass;
+  document.getElementById('tc-status-icon').textContent = statusClass === 'ok' ? '✓' : statusClass === 'warn' ? '!' : '×';
+  document.getElementById('tc-status-label').className  = 'tc-logged-label ' + statusClass;
+  document.getElementById('tc-status-label').textContent= statusLabel;
+  document.getElementById('tc-reward-msg').textContent  = rewardMsg;
+  document.getElementById('tc-amt-badge').textContent   = '$' + amt.toFixed(2);
+
+  // ── Calculations ──
+  const hourly     = CFG.income / (CFG.hours * 4.33);
+  const workMins   = apiResult?.metrics?.workMinutes ?? ((amt / hourly) * 60);
+  const incomeDays = apiResult?.metrics?.incomeDays ?? (amt / (CFG.income / 30.44));
+  const pct        = apiResult?.metrics?.percentOfDailyBudget ?? ((amt / CFG.daily) * 100);
+  const fv10       = apiResult?.metrics?.investedTenYearValue ?? (amt * Math.pow(1.07, 10));
+  const habitMonthly = apiResult?.metrics?.habitMonthly ?? (amt * 30);
+  const habitFV10    = apiResult?.metrics?.habitTenYearValue ?? (habitMonthly * 12 * 13.816); // FV annuity 7% 10yr
+
+  // ── Metric cards ──
+  const wEl = document.getElementById('tc-work');
+  const pEl = document.getElementById('tc-pct');
+  const dEl = document.getElementById('tc-days');
+
+  wEl.textContent = fmtWork(workMins);
+  wEl.style.color = workMins < 30 ? 'var(--teal)' : workMins < 120 ? 'var(--amber)' : 'var(--red)';
+  pEl.textContent = Math.round(pct) + '%';
+  pEl.style.color = pct <= 30 ? 'var(--teal)' : pct <= 80 ? 'var(--amber)' : 'var(--red)';
+  dEl.textContent = fmtDays(incomeDays);
+  dEl.style.color = incomeDays < 0.5 ? 'var(--teal)' : incomeDays < 2 ? 'var(--amber)' : 'var(--red)';
+
+  // ── Insight ──
+  let insIcon = '💡', insHtml = '';
+  if (apiResult?.insight) {
+    insIcon = apiResult.insight.icon === 'growth' ? '🌱' : apiResult.insight.icon === 'fixed' ? '📌' : '💡';
+    insHtml = apiResult.insight.text;
+  } else if (isSavings) {
+    insIcon = '🌱';
+    insHtml = `<strong>Strong move.</strong> $${amt.toFixed(2)} saved monthly grows to <strong>${fmtMoney(amt * 12 * 13.816)}</strong> over 10 years at 7% growth.`;
+  } else if (!isVariable) {
+    insIcon = '📌';
+    insHtml = `Fixed cost logged. This doesn't count against your daily variable budget — only variable spending affects today's number.`;
+  } else if (pct <= 15) {
+    insIcon = '✨';
+    insHtml = `Barely a ripple. You could log this <strong>${Math.floor(CFG.daily / amt)}× today</strong> and still stay within your daily budget.`;
+  } else if (pct <= 50) {
+    insHtml = `If this were a daily habit, it would cost <strong>${fmtMoney(habitMonthly)}/month</strong> and reach <strong>${fmtMoney(habitFV10)}</strong> in compound savings over 10 years.`;
+  } else if (pct <= 100) {
+    const saveDays = Math.ceil(pct / 30);
+    insHtml = `This is <strong>${Math.round(pct)}%</strong> of your daily budget. Planned and deliberate? Great. Habitual? Set aside ${saveDays} days to replenish.`;
+  } else {
+    insHtml = `You've gone past today's variable budget. Tomorrow is a fresh $${CFG.daily.toFixed(0)}. No judgment — just awareness.`;
+  }
+  document.getElementById('tc-ins-icon').textContent = insIcon;
+  document.getElementById('tc-ins-text').innerHTML   = insHtml;
+
+  // ── Bar ──
+  if (isVariable) {
+    const fillPct   = Math.min(pct, 100);
+    const fillColor = pct <= 30 ? 'var(--teal)' : pct <= 80 ? 'var(--amber)' : 'var(--red)';
+    document.getElementById('tc-bar-fill').style.width      = fillPct.toFixed(1) + '%';
+    document.getElementById('tc-bar-fill').style.background = fillColor;
+    document.getElementById('tc-bar-pct-label').textContent = Math.round(pct) + '% of $' + CFG.daily + ' daily budget';
+    document.getElementById('tc-bar-wrap').style.display    = '';
+  } else {
+    document.getElementById('tc-bar-wrap').style.display    = 'none';
+  }
+
+  // ── 10-year ──
+  document.getElementById('tc-ty-val').textContent = fmtMoney(fv10);
+  document.getElementById('tc-ty-desc').textContent = `If $${amt.toFixed(2)} invested at 7% compounded annually`;
+
+  // ── Habit row ──
+  if (isVariable && !isSavings) {
+    document.getElementById('tc-habit-title').textContent = `If "${lbl.replace(/^[^\w]+/,'').trim()}" were a daily habit`;
+    document.getElementById('tc-habit-sub').textContent   = `$${amt.toFixed(2)}/day = ${fmtMoney(habitFV10)} over 10 years`;
+    document.getElementById('tc-habit-val').textContent   = fmtMoney(habitMonthly) + '/mo';
+    document.getElementById('tc-habit-row').style.display = '';
+  } else {
+    document.getElementById('tc-habit-row').style.display = 'none';
+  }
+
+  // ── Save for share ──
+  lastLogData = { amt, cat, lbl, workMins, pct, fv10, habitMonthly };
+
+  // ── Show toast ──
+  toast.classList.add('show');
+  toast.style.borderColor = statusClass === 'ok' ? 'rgba(45,201,138,.18)' : statusClass === 'warn' ? 'rgba(224,144,64,.18)' : 'rgba(224,82,82,.18)';
+
+  // Trigger scan line
+  const sl = document.getElementById('tc-scanline');
+  sl.classList.remove('scan');
+  void sl.offsetWidth;
+  sl.classList.add('scan');
+
+  // Re-open body if collapsed
+  if (!tcOpen) toggleTrueCost();
+}
+
+// ─── Collapse/expand TC body ───────────────────────────────────────────────
+function toggleTrueCost() {
+  tcOpen = !tcOpen;
+  const body  = document.getElementById('tc-body');
+  const arrow = document.getElementById('tc-arrow');
+  if (tcOpen) {
+    body.style.display = '';
+    body.style.animation = 'fadeUp .25s ease';
+    arrow.classList.add('open');
+  } else {
+    body.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+// ─── Share ─────────────────────────────────────────────────────────────────
+function buildShareText() {
+  const d = lastLogData;
+  if (!d.amt) return '';
+  return `Just logged $${d.amt.toFixed(2)} on ${d.lbl.replace(/^[^\w]+/,'').trim()} in MONIVO.\n\n` +
+    `True cost:\n• ${fmtWork(d.workMins)} of working time\n` +
+    `• ${Math.round(d.pct)}% of my daily budget\n` +
+    `• Would grow to ${fmtMoney(d.fv10)} in 10 years if invested\n\n` +
+    `monivo.ai`;
+}
+
+async function copyTrueCost() {
+  const btn = document.getElementById('tc-copy-btn');
+  try {
+    await navigator.clipboard.writeText(buildShareText());
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy result`;
+    }, 2200);
+  } catch { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy result', 2000); }
+}
+
+async function shareTrueCost() {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'My MONIVO spending insight', text: buildShareText() }); return; } catch {}
+  }
+  copyTrueCost();
+}
+
+// ─── Entry list ────────────────────────────────────────────────────────────
+function isToday(e) { return true; } // all entries in demo are today
+
+function renderEntries() {
+  const list = document.getElementById('entry-list');
+  document.getElementById('e-count').textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+  list.innerHTML = entries.map((e, i) => {
+    const color = CAT_COLORS[e.cat] || '#6E6B64';
+    return `<div class="e-row${i === 0 ? ' e-new' : ''}">
+      <div class="e-dot" style="background:${color}"></div>
+      <div class="e-info">
+        <div class="e-cat">${e.label}</div>
+        ${e.note ? '<div class="e-note">'+e.note+'</div>' : ''}
+        ${e.demoOnly ? '<div class="e-note">Demo only - sign in with access to save this entry</div>' : ''}
+      </div>
+      <div class="e-right">
+        <div class="e-amt">$${e.amt.toFixed(2)}</div>
+        <div class="e-time">${e.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Settings sheet ────────────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('settings-sheet').classList.add('open');
+  document.getElementById('sheet-overlay').classList.add('on');
+}
+function closeSettings() {
+  document.getElementById('settings-sheet').classList.remove('open');
+  document.getElementById('sheet-overlay').classList.remove('on');
+}
+function liveUpdate() {
+  CFG.income = parseFloat(document.getElementById('cfg-income').value) || 5200;
+  CFG.hours  = parseFloat(document.getElementById('cfg-hours').value)  || 40;
+  CFG.daily  = parseFloat(document.getElementById('cfg-daily').value)  || 88;
+  updatePreview();
+}
+function saveSettings() {
+  liveUpdate();
+  closeSettings();
+}
+
+// ─── Keyboard support ──────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (document.getElementById('settings-sheet').classList.contains('open')) return;
+  if (document.getElementById('note-in') === document.activeElement) return;
+  if (e.key >= '0' && e.key <= '9') nk(e.key);
+  else if (e.key === '.')            nk('.');
+  else if (e.key === 'Backspace')    nk('del');
+  else if (e.key === 'Enter') {
+    if (!(document.getElementById('log-btn').disabled)) submitLog();
+  }
+});
+</script>
+  <script src="coming-soon.js"></script>
+<script src="/navigation.js"></script>
+</body>
+</html>

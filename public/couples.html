@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MONIVO | Household</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ─── Tokens ─────────────────────────────────────────────────────────── */
+:root{
+  --bg:#0F0E0C; --bg2:#1A1916; --bg3:#252320; --bg4:#2F2D2A; --bg5:#3A3835;
+  --ink:#F2EFE8; --ink2:#B8B4AC; --ink3:#6E6B64; --ink4:#3A3835;
+  --gold:#C9A84C; --gold-d:#7A6128; --gold-bg:rgba(201,168,76,.09);
+  --teal:#2DC98A; --teal-d:#0E6B47; --teal-bg:rgba(45,201,138,.09);
+  --red:#E05252; --red-d:#7A2020; --red-bg:rgba(224,82,82,.09);
+  --amber:#E09040; --amber-bg:rgba(224,144,64,.09);
+  --blue:#5B8DEF; --blue-bg:rgba(91,141,239,.09);
+  --purple:#9B72EF; --purple-bg:rgba(155,114,239,.09);
+  --border:rgba(242,239,232,.08); --border2:rgba(242,239,232,.15);
+  --r:14px; --r-lg:20px; --nav-h:68px;
+  --fd:'Playfair Display',Georgia,serif; --fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:var(--fb);cursor:pointer}
+input{font-family:var(--fb)}
+a{text-decoration:none;color:inherit}
+
+/* ─── Grain ──────────────────────────────────────────────────────────── */
+body::before{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size:160px 160px;pointer-events:none;z-index:0}
+
+/* ─── Animations ─────────────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes scaleIn{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.25)}28%{transform:scale(1)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ─── App shell ──────────────────────────────────────────────────────── */
+.app-top{position:fixed;top:0;left:0;right:0;z-index:80;background:rgba(15,14,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 18px;height:54px;display:flex;align-items:center;justify-content:space-between}
+.top-logo{font-family:var(--fd);font-size:16px;letter-spacing:.5px}
+.top-logo span{color:var(--gold)}
+.top-right{display:flex;align-items:center;gap:8px}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.av-you{background:var(--gold-bg);border:1px solid var(--gold-d);color:var(--gold)}
+.av-partner{background:var(--teal-bg);border:1px solid var(--teal-d);color:var(--teal)}
+
+/* ─── Bottom nav ─────────────────────────────────────────────────────── */
+.app-nav{position:fixed;bottom:0;left:0;right:0;z-index:80;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:rgba(15,14,12,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;padding:6px 4px env(safe-area-inset-bottom,0px)}
+.nav-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border:none;background:none;color:var(--ink3);cursor:pointer;transition:color .15s;flex:1}
+.nav-b svg{width:20px;height:20px;stroke:currentColor}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1}
+.nav-b.on{color:var(--gold)}
+
+/* ─── Screens ────────────────────────────────────────────────────────── */
+.scr{display:none;position:relative;z-index:1;padding:70px 16px calc(var(--nav-h) + 48px + env(safe-area-inset-bottom,0px))}
+.scr.active{display:block;animation:fadeUp .3s ease}
+
+/* ─── Cards / utilities ──────────────────────────────────────────────── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:12px}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ─── Buttons ────────────────────────────────────────────────────────── */
+.btn{width:100%;padding:13px;border:none;border-radius:var(--r);font-size:15px;font-weight:500;letter-spacing:.2px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--gold);color:var(--bg)}
+.btn-primary:hover{background:#DDB85A;transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg2);color:var(--ink)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(224,82,82,.3)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:7px 16px;font-size:13px;border-radius:99px;border:1px solid var(--border2);background:transparent;color:var(--ink2);transition:all .12s}
+.btn-sm:hover{background:var(--bg2);color:var(--ink)}
+.btn-sm.gold{background:var(--gold-bg);border-color:rgba(201,168,76,.3);color:var(--gold)}
+
+/* ─── Field ──────────────────────────────────────────────────────────── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--ink2);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.field input{width:100%;padding:11px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:14px;outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--gold)}
+.field input::placeholder{color:var(--ink3)}
+
+/* ─── Modal ──────────────────────────────────────────────────────────── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.on{display:flex}
+.modal{background:var(--bg2);border-radius:24px 24px 0 0;padding:22px 20px 40px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;animation:slideUp .26s ease}
+.modal-handle{width:34px;height:4px;border-radius:2px;background:var(--bg4);margin:0 auto 20px}
+.modal-title{font-family:var(--fd);font-size:22px;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.5}
+
+/* ─── Spinner ────────────────────────────────────────────────────────── */
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid var(--bg4);border-top-color:var(--gold);animation:spin .7s linear infinite;flex-shrink:0}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCREEN 1 — SETUP (no household yet)
+════════════════════════════════════════════════════════════════════════ */
+.setup-hero{text-align:center;padding:28px 0 32px}
+.setup-hearts{font-size:40px;margin-bottom:20px;animation:heartbeat 2.4s ease infinite}
+.setup-h{font-family:var(--fd);font-size:clamp(26px,6vw,34px);line-height:1.15;color:var(--ink);margin-bottom:10px}
+.setup-h em{font-style:italic;color:var(--gold)}
+.setup-sub{font-size:14px;color:var(--ink2);line-height:1.65;max-width:320px;margin:0 auto}
+
+.privacy-strip{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.15);border-radius:var(--r);margin-bottom:20px}
+.privacy-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.privacy-text{font-size:12px;color:var(--ink2);line-height:1.6}
+.privacy-text strong{color:var(--teal)}
+
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.feat-tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px}
+.feat-tile-icon{font-size:20px;margin-bottom:8px}
+.feat-tile-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.feat-tile-desc{font-size:11px;color:var(--ink3);line-height:1.5}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCREEN 2 — INVITE SENT
+════════════════════════════════════════════════════════════════════════ */
+.invite-card{text-align:center;padding:28px 20px}
+.invite-avatars{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px;position:relative}
+.inv-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;border:2px solid var(--bg2)}
+.inv-av-you{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-d)}
+.inv-av-partner{background:var(--bg4);color:var(--ink3);border-color:var(--bg3);margin-left:-10px}
+.inv-av-partner.pending{animation:pulse 1.8s ease infinite}
+.invite-link{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px}
+.invite-link-text{flex:1;font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invite-link-copy{padding:5px 12px;border-radius:99px;border:1px solid var(--border2);background:transparent;font-size:11px;color:var(--ink2);transition:all .12s;white-space:nowrap}
+.invite-link-copy:hover{background:var(--bg2);color:var(--ink)}
+.invite-link-copy.done{color:var(--teal);border-color:rgba(45,201,138,.3)}
+.timer-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;background:var(--amber-bg);border:1px solid rgba(224,144,64,.25);font-size:11px;color:var(--amber)}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCREEN 3 — ACCEPT INCOMING (partner's view)
+════════════════════════════════════════════════════════════════════════ */
+.accept-card{background:linear-gradient(135deg,var(--bg2),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.2);border-radius:var(--r-lg);padding:24px;margin-bottom:14px;text-align:center}
+.accept-from-av{width:60px;height:60px;border-radius:50%;background:var(--gold-bg);border:2px solid var(--gold-d);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--gold);margin:0 auto 14px}
+.accept-from-name{font-family:var(--fd);font-size:22px;color:var(--ink);margin-bottom:4px}
+.accept-from-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+.accept-what-list{text-align:left;margin-bottom:20px}
+.accept-what-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink2)}
+.accept-what-row:last-child{border-bottom:none}
+.accept-what-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCREEN 4 — CONFLICT RESOLUTION
+════════════════════════════════════════════════════════════════════════ */
+.conflict-opt{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:10px;cursor:pointer;transition:all .18s;position:relative}
+.conflict-opt:hover{border-color:var(--border2)}
+.conflict-opt.selected{border-color:var(--gold);background:linear-gradient(135deg,var(--bg2),var(--gold-bg))}
+.conflict-opt-radio{position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);transition:all .15s}
+.conflict-opt.selected .conflict-opt-radio{border-color:var(--gold);background:var(--gold)}
+.conflict-opt.selected .conflict-opt-radio::after{content:'';position:absolute;inset:3px;background:var(--bg);border-radius:50%}
+.conflict-opt-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.conflict-opt-desc{font-size:12px;color:var(--ink3);line-height:1.5;padding-right:28px}
+.conflict-budget-preview{margin-top:10px;padding:10px 12px;background:var(--bg3);border-radius:var(--r);font-size:12px;color:var(--ink2)}
+.conflict-budget-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
+.conflict-budget-row:last-child{border-bottom:none}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCREEN 5 — ACTIVE HOUSEHOLD (Today tab)
+════════════════════════════════════════════════════════════════════════ */
+.household-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(45,201,138,.08),rgba(201,168,76,.05));border:1px solid rgba(45,201,138,.18);border-radius:var(--r-lg);margin-bottom:16px;cursor:pointer;transition:border-color .2s}
+.household-banner:hover{border-color:rgba(45,201,138,.3)}
+.hb-avatars{display:flex}
+.hb-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;border:2px solid var(--bg2)}
+.hb-av+.hb-av{margin-left:-6px}
+.hb-body{flex:1}
+.hb-title{font-size:13px;font-weight:500;color:var(--ink)}
+.hb-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+.hb-arrow{color:var(--ink3);font-size:14px}
+
+/* Safe-to-spend hero */
+.sts-hero{text-align:center;padding:8px 0 22px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.sts-eye{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3);margin-bottom:6px}
+.sts-amount{font-family:var(--fd);font-size:64px;color:var(--teal);letter-spacing:-3px;line-height:1;margin-bottom:6px}
+.sts-sub{font-size:13px;color:var(--ink3)}
+.sts-members{display:flex;justify-content:center;gap:16px;margin-top:14px}
+.sts-member{text-align:center}
+.sts-member-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin:0 auto 5px;border:2px solid transparent}
+.sts-member-name{font-size:10px;color:var(--ink3)}
+.sts-member-spent{font-family:var(--fd);font-size:14px;color:var(--ink)}
+
+/* Progress bar */
+.prog-wrap{margin-bottom:18px}
+.prog-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.prog-meta{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--ink3)}
+
+/* Entry list */
+.entry-list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.entry-list-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.e-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)}
+.e-row:last-child{border-bottom:none}
+.e-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.e-info{flex:1}
+.e-cat{font-size:13px;color:var(--ink)}
+.e-note{font-size:11px;color:var(--ink3);margin-top:1px}
+.e-right{text-align:right}
+.e-amt{font-family:var(--fd);font-size:15px}
+.e-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:2px}
+.e-time{font-size:10px;color:var(--ink3)}
+.e-who{font-size:9px;font-weight:600;padding:2px 6px;border-radius:99px}
+.e-who-you{background:var(--gold-bg);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+.e-who-partner{background:var(--teal-bg);color:var(--teal);border:1px solid rgba(45,201,138,.2)}
+.e-row-new{animation:slideRight .28s ease}
+@keyframes slideRight{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+
+/* Whose turn indicator */
+.turn-card{display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:14px;cursor:pointer;transition:all .18s}
+.turn-card:hover{border-color:var(--border2)}
+.turn-label{font-size:12px;color:var(--ink3);margin-bottom:2px}
+.turn-name{font-size:14px;font-weight:500;color:var(--ink)}
+.turn-toggle{margin-left:auto;padding:6px 14px;border-radius:99px;border:1px solid var(--border2);background:transparent;font-size:12px;color:var(--ink2);transition:all .12s}
+.turn-toggle:hover{background:var(--bg3);color:var(--ink)}
+
+/* Health score row */
+.health-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.health-tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;text-align:center}
+.health-score{font-family:var(--fd);font-size:36px;line-height:1;margin-bottom:3px;color:var(--teal)}
+.health-label{font-size:11px;color:var(--ink3);margin-bottom:4px}
+.health-sub{font-size:11px;color:var(--ink3)}
+
+/* ─── Category colours ─── */
+.dc-coffee{background:#C9A84C}
+.dc-groceries{background:#C9A84C}
+.dc-dining{background:#C9A84C}
+.dc-lunch{background:#C9A84C}
+.dc-transport{background:#9B72EF}
+.dc-shopping{background:#5B8DEF}
+.dc-health{background:#2DC98A}
+.dc-fun{background:#E09040}
+.dc-rent{background:#E05252}
+.dc-utilities{background:#5B8DEF}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SETTINGS PANEL (in household Settings tab)
+════════════════════════════════════════════════════════════════════════ */
+.settings-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-icon{width:36px;height:36px;border-radius:var(--r);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.settings-body{flex:1}
+.settings-title{font-size:14px;color:var(--ink);margin-bottom:2px}
+.settings-desc{font-size:12px;color:var(--ink3)}
+.toggle-wrap{width:44px;height:24px;border-radius:99px;border:1px solid var(--border2);background:var(--bg4);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle-wrap.on{background:var(--teal);border-color:var(--teal-d)}
+.toggle-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);position:absolute;top:3px;left:3px;transition:transform .2s}
+.toggle-wrap.on .toggle-thumb{transform:translateX(20px);background:var(--bg)}
+
+/* ─── Privacy notice ─── */
+.privacy-notice{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(45,201,138,.06);border:1px solid rgba(45,201,138,.15);border-radius:var(--r);font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:12px}
+.privacy-notice strong{color:var(--teal)}
+
+/* ─── Member card ─── */
+.member-card{display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px}
+.member-av-wrap{position:relative}
+.member-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.online-dot{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--bg2)}
+.member-body{flex:1}
+.member-name{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.member-meta{font-size:12px;color:var(--ink3)}
+.member-role{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--gold-bg);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-weight:500}
+
+/* ─── Step flow (demo navigation) ─── */
+.demo-nav{position:fixed;top:54px;left:0;right:0;z-index:70;background:var(--bg);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;display:flex;padding:10px 12px;gap:6px;white-space:nowrap}
+.demo-nav::-webkit-scrollbar{display:none}
+.demo-step{padding:5px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;font-size:12px;color:var(--ink3);cursor:pointer;transition:all .12s;white-space:nowrap}
+.demo-step.active{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600}
+.demo-step.done{border-color:rgba(45,201,138,.3);color:var(--teal)}
+</style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+
+<!-- ─── App top bar ─── -->
+<div class="app-top">
+  <div class="top-logo" onclick="location.href='/index.html'" style="cursor:pointer">MONIVO <span>+</span></div>
+  <div class="top-right" id="top-avatars" style="display:none">
+    <div class="av av-you" id="av-you">SC</div>
+    <div class="av av-partner" id="av-partner">JC</div>
+  </div>
+</div>
+
+<!-- ─── Demo step nav ─── -->
+<div class="demo-nav" id="demo-nav">
+  <button class="demo-step active" onclick="goStep(0)">1. Setup</button>
+  <button class="demo-step"        onclick="goStep(1)">2. Send invite</button>
+  <button class="demo-step"        onclick="goStep(2)">3. Partner accepts</button>
+  <button class="demo-step"        onclick="goStep(3)">4. Merge budgets</button>
+  <button class="demo-step"        onclick="goStep(4)">5. Household live</button>
+  <button class="demo-step"        onclick="goStep(5)">6. Settings</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 0 — SETUP SCREEN
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr active" id="step-0" style="padding-top:120px">
+
+  <div class="setup-hero">
+    <div class="setup-hearts">💑</div>
+    <h1 class="setup-h">Budget together.<br><em>Spend guilt-free.</em></h1>
+    <p class="setup-sub">Link accounts with your partner. One shared daily number, zero visibility into each other's private data.</p>
+  </div>
+
+  <div class="privacy-strip">
+    <div class="privacy-icon">🔒</div>
+    <div class="privacy-text"><strong>Your financial data stays yours.</strong> Your partner sees shared spending totals — never your individual income, salary, or account details.</div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat-tile">
+      <div class="feat-tile-icon">💰</div>
+      <div class="feat-tile-title">One shared number</div>
+      <div class="feat-tile-desc">A single safe-to-spend built from both incomes</div>
+    </div>
+    <div class="feat-tile">
+      <div class="feat-tile-icon">✏️</div>
+      <div class="feat-tile-title">Log independently</div>
+      <div class="feat-tile-desc">Each person logs their own spending on their own device</div>
+    </div>
+    <div class="feat-tile">
+      <div class="feat-tile-icon">👁️</div>
+      <div class="feat-tile-title">See who spent what</div>
+      <div class="feat-tile-desc">Entries tagged with name initials — no guessing</div>
+    </div>
+    <div class="feat-tile">
+      <div class="feat-tile-icon">🔄</div>
+      <div class="feat-tile-title">Whose turn to pay?</div>
+      <div class="feat-tile-desc">A simple nudge to keep things fair at dinner</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="goStep(1)" style="margin-bottom:10px">
+    Invite my partner &rarr;
+  </button>
+  <button class="btn btn-ghost" onclick="goStep(4)">
+    Preview household view
+  </button>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 1 — INVITE FORM + SENT STATE
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr" id="step-1" style="padding-top:120px">
+
+  <!-- Form state -->
+  <div id="invite-form-state">
+    <div style="margin-bottom:24px">
+      <div class="section-label">Invite your partner</div>
+      <div style="font-family:var(--fd);font-size:26px;color:var(--ink);margin-bottom:6px;line-height:1.2">Enter their email<br>address</div>
+      <div style="font-size:13px;color:var(--ink3)">They'll receive a link to join your household. The invite expires in 7 days.</div>
+    </div>
+    <div class="field">
+      <label>Partner's email</label>
+      <input type="email" id="partner-email" placeholder="partner@example.com" value="jordan@example.com">
+    </div>
+    <div style="background:var(--bg3);border-radius:var(--r);padding:13px 15px;margin-bottom:20px;font-size:12px;color:var(--ink3);line-height:1.6">
+      <strong style="color:var(--ink2);display:block;margin-bottom:4px">What your partner will see in the invite email</strong>
+      Sam Chen is inviting you to a shared MONIVO household. You'll share a combined budget and daily spending view. Your individual income details stay private.
+    </div>
+    <button class="btn btn-primary" id="send-invite-btn" onclick="sendInvite()">
+      Send invite
+    </button>
+  </div>
+
+  <!-- Sent state (hidden initially) -->
+  <div id="invite-sent-state" style="display:none">
+    <div class="card invite-card">
+      <div class="invite-avatars" style="margin-bottom:16px">
+        <div class="inv-av inv-av-you">SC</div>
+        <div class="inv-av inv-av-partner pending" id="partner-av-pending">?</div>
+      </div>
+      <div style="font-family:var(--fd);font-size:22px;color:var(--ink);margin-bottom:6px">Invite sent!</div>
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:20px" id="invite-sent-to">Waiting for jordan@example.com to accept</div>
+
+      <div class="timer-badge" style="margin-bottom:20px">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Expires in 6 days 23 hours
+      </div>
+
+      <div class="invite-link">
+        <span class="invite-link-text" id="invite-link-text">monivo.ai/join/hh_8f2a9d14e...</span>
+        <button class="invite-link-copy" id="copy-link-btn" onclick="copyLink()">Copy</button>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" style="font-size:13px" onclick="shareInvite()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share link
+        </button>
+        <button class="btn btn-ghost" style="font-size:13px" onclick="goStep(2)">
+          Preview acceptance &rarr;
+        </button>
+      </div>
+    </div>
+
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-top:4px">
+      <div class="section-label" style="margin-bottom:8px">While you wait</div>
+      <div style="font-size:13px;color:var(--ink2);line-height:1.6">Your household budget will be set up once your partner accepts. You can keep using MONIVO normally until then.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 2 — PARTNER ACCEPTS (partner's device view)
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr" id="step-2" style="padding-top:120px">
+
+  <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);font-size:11px;color:var(--teal);margin-bottom:18px;text-transform:uppercase;letter-spacing:.08em">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;display:block"></span>
+    Jordan's device
+  </div>
+
+  <div class="accept-card">
+    <div class="accept-from-av">SC</div>
+    <div class="accept-from-name">Sam Chen</div>
+    <div class="accept-from-sub">is inviting you to a shared household</div>
+
+    <div class="accept-what-list">
+      <div class="accept-what-row">
+        <span class="accept-what-dot" style="background:var(--teal)"></span>
+        You'll share a combined daily safe-to-spend number
+      </div>
+      <div class="accept-what-row">
+        <span class="accept-what-dot" style="background:var(--teal)"></span>
+        Both can log spending independently on your own devices
+      </div>
+      <div class="accept-what-row">
+        <span class="accept-what-dot" style="background:var(--teal)"></span>
+        Sam cannot see your salary or individual income
+      </div>
+      <div class="accept-what-row">
+        <span class="accept-what-dot" style="background:var(--teal)"></span>
+        You can leave the household at any time from Settings
+      </div>
+    </div>
+
+    <div style="background:var(--teal-bg);border:1px solid rgba(45,201,138,.15);border-radius:var(--r);padding:11px 14px;font-size:12px;color:var(--ink2);margin-bottom:20px;text-align:left">
+      <strong style="color:var(--teal);display:block;margin-bottom:3px">Privacy guarantee</strong>
+      Sam can only see your combined totals — never your salary, individual entries, or personal goals.
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+    <button class="btn btn-ghost" onclick="declineInvite()">Decline</button>
+    <button class="btn btn-primary" onclick="acceptInvite()">Join household</button>
+  </div>
+  <div style="text-align:center;font-size:12px;color:var(--ink3)">You can leave at any time from Settings</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 3 — BUDGET CONFLICT RESOLUTION
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr" id="step-3" style="padding-top:120px">
+
+  <div style="margin-bottom:22px">
+    <div class="section-label">Almost there</div>
+    <div style="font-family:var(--fd);font-size:26px;color:var(--ink);margin-bottom:6px;line-height:1.2">Both of you have<br>budgets set up</div>
+    <div style="font-size:13px;color:var(--ink3);line-height:1.5">Choose which budget to use as your household starting point. The other is saved as personal history and not deleted.</div>
+  </div>
+
+  <div class="conflict-opt selected" id="conflict-a" onclick="selectConflict('a')">
+    <div class="conflict-opt-radio"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div class="av av-you" style="width:26px;height:26px;font-size:10px">SC</div>
+      <div style="font-size:12px;color:var(--ink3)">Sam's budget</div>
+    </div>
+    <div class="conflict-opt-title">Use Sam's budget</div>
+    <div class="conflict-opt-desc">$7,200/mo combined income &middot; $2,800 variable &middot; $1,200 savings</div>
+    <div class="conflict-budget-preview">
+      <div class="conflict-budget-row"><span>Rent</span><span style="font-family:var(--fd)">$1,850</span></div>
+      <div class="conflict-budget-row"><span>Groceries</span><span style="font-family:var(--fd)">$600</span></div>
+      <div class="conflict-budget-row"><span>Dining</span><span style="font-family:var(--fd)">$400</span></div>
+    </div>
+  </div>
+
+  <div class="conflict-opt" id="conflict-b" onclick="selectConflict('b')">
+    <div class="conflict-opt-radio"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div class="av av-partner" style="width:26px;height:26px;font-size:10px">JC</div>
+      <div style="font-size:12px;color:var(--ink3)">Jordan's budget</div>
+    </div>
+    <div class="conflict-opt-title">Use Jordan's budget</div>
+    <div class="conflict-opt-desc">$7,200/mo combined income &middot; $3,200 variable &middot; $900 savings</div>
+    <div class="conflict-budget-preview">
+      <div class="conflict-budget-row"><span>Rent</span><span style="font-family:var(--fd)">$1,850</span></div>
+      <div class="conflict-budget-row"><span>Groceries</span><span style="font-family:var(--fd)">$650</span></div>
+      <div class="conflict-budget-row"><span>Dining</span><span style="font-family:var(--fd)">$600</span></div>
+    </div>
+  </div>
+
+  <div class="conflict-opt" id="conflict-c" onclick="selectConflict('c')">
+    <div class="conflict-opt-radio"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <div style="font-size:12px;color:var(--gold)">Merge both</div>
+    </div>
+    <div class="conflict-opt-title">Combine both budgets</div>
+    <div class="conflict-opt-desc">We'll average the variable amounts and keep the shared fixed costs. You can edit everything afterwards.</div>
+  </div>
+
+  <button class="btn btn-primary" style="margin-top:14px" onclick="setupHouseholdBudget()">
+    Set up household with this budget &rarr;
+  </button>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 4 — ACTIVE HOUSEHOLD TODAY TAB
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr" id="step-4" style="padding-top:120px">
+
+  <!-- Household banner -->
+  <div class="household-banner" onclick="goStep(5)">
+    <div class="hb-avatars">
+      <div class="hb-av av-you">SC</div>
+      <div class="hb-av av-partner">JC</div>
+    </div>
+    <div class="hb-body">
+      <div class="hb-title">Sam &amp; Jordan's household</div>
+      <div class="hb-sub">Active &middot; Both logging today</div>
+    </div>
+    <div class="hb-arrow">›</div>
+  </div>
+
+  <!-- Safe to spend -->
+  <div class="sts-hero">
+    <div class="sts-eye">Safe to spend today</div>
+    <div class="sts-amount" id="sts-amount">$88</div>
+    <div class="sts-sub" id="sts-sub">Combined household &middot; $142 spent today</div>
+    <div class="sts-members">
+      <div class="sts-member">
+        <div class="sts-member-av av-you">SC</div>
+        <div class="sts-member-name">Sam</div>
+        <div class="sts-member-spent" id="sam-spent">$97</div>
+      </div>
+      <div style="display:flex;align-items:center;padding-top:12px;color:var(--ink4);font-size:18px">+</div>
+      <div class="sts-member">
+        <div class="sts-member-av av-partner">JC</div>
+        <div class="sts-member-name">Jordan</div>
+        <div class="sts-member-spent" id="jordan-spent">$45</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="prog-wrap">
+    <div class="prog-track">
+      <div class="prog-fill" id="prog-fill" style="width:62%;background:var(--teal)"></div>
+    </div>
+    <div class="prog-meta">
+      <span>Variable budget left today</span>
+      <span style="color:var(--teal)" id="prog-left">$88 left</span>
+    </div>
+  </div>
+
+  <!-- Whose turn to pay -->
+  <div class="turn-card" id="turn-card" onclick="toggleTurn()">
+    <div style="font-size:22px">🍽️</div>
+    <div>
+      <div class="turn-label">Whose turn to pay?</div>
+      <div class="turn-name" id="turn-name">Jordan's turn</div>
+    </div>
+    <button class="turn-toggle" id="turn-toggle-btn">Switch</button>
+  </div>
+
+  <!-- Health scores -->
+  <div class="health-row">
+    <div class="health-tile">
+      <div class="health-label">Household score</div>
+      <div class="health-score">76</div>
+      <div class="health-sub" style="color:var(--teal)">Good shape</div>
+    </div>
+    <div class="health-tile">
+      <div class="health-label">Month forecast</div>
+      <div style="font-family:var(--fd);font-size:28px;line-height:1;margin-bottom:3px;color:var(--teal)">+$720</div>
+      <div class="health-sub">projected savings</div>
+    </div>
+  </div>
+
+  <!-- Entry list -->
+  <div class="entry-list-head">
+    <div class="entry-list-lbl">Today's entries</div>
+    <button class="btn-sm" onclick="addEntry()">+ Log spend</button>
+  </div>
+
+  <div id="entry-list">
+    <div class="e-row e-row-new">
+      <div class="e-dot dc-coffee"></div>
+      <div class="e-info"><div class="e-cat">Coffee</div></div>
+      <div class="e-right">
+        <div class="e-amt">$6.50</div>
+        <div class="e-meta">
+          <span class="e-time">8:14 AM</span>
+          <span class="e-who e-who-you">SC</span>
+        </div>
+      </div>
+    </div>
+    <div class="e-row">
+      <div class="e-dot dc-transport"></div>
+      <div class="e-info"><div class="e-cat">Transport</div><div class="e-note">Metro card top-up</div></div>
+      <div class="e-right">
+        <div class="e-amt">$22.00</div>
+        <div class="e-meta">
+          <span class="e-time">8:42 AM</span>
+          <span class="e-who e-who-partner">JC</span>
+        </div>
+      </div>
+    </div>
+    <div class="e-row">
+      <div class="e-dot dc-lunch"></div>
+      <div class="e-info"><div class="e-cat">Lunch</div></div>
+      <div class="e-right">
+        <div class="e-amt">$14.00</div>
+        <div class="e-meta">
+          <span class="e-time">12:31 PM</span>
+          <span class="e-who e-who-you">SC</span>
+        </div>
+      </div>
+    </div>
+    <div class="e-row">
+      <div class="e-dot dc-groceries"></div>
+      <div class="e-info"><div class="e-cat">Groceries</div><div class="e-note">Whole Foods</div></div>
+      <div class="e-right">
+        <div class="e-amt">$76.50</div>
+        <div class="e-meta">
+          <span class="e-time">1:08 PM</span>
+          <span class="e-who e-who-partner">JC</span>
+        </div>
+      </div>
+    </div>
+    <div class="e-row">
+      <div class="e-dot dc-coffee"></div>
+      <div class="e-info"><div class="e-cat">Coffee</div></div>
+      <div class="e-right">
+        <div class="e-amt">$5.50</div>
+        <div class="e-meta">
+          <span class="e-time">3:22 PM</span>
+          <span class="e-who e-who-you">SC</span>
+        </div>
+      </div>
+    </div>
+    <div class="e-row">
+      <div class="e-dot dc-fun"></div>
+      <div class="e-info"><div class="e-cat">Fun</div><div class="e-note">Cinema tickets</div></div>
+      <div class="e-right">
+        <div class="e-amt">$18.00</div>
+        <div class="e-meta">
+          <span class="e-time">6:45 PM</span>
+          <span class="e-who e-who-partner">JC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div style="height:20px"></div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     STEP 5 — HOUSEHOLD SETTINGS
+════════════════════════════════════════════════════════════════════════ -->
+<div class="scr" id="step-5" style="padding-top:120px">
+
+  <div style="font-family:var(--fd);font-size:22px;margin-bottom:18px">Household settings</div>
+
+  <!-- Members -->
+  <div class="section-label">Members</div>
+  <div class="member-card">
+    <div class="member-av-wrap">
+      <div class="member-av av-you">SC</div>
+      <div class="online-dot"></div>
+    </div>
+    <div class="member-body">
+      <div class="member-name">Sam Chen <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span></div>
+      <div class="member-meta">sam@example.com</div>
+    </div>
+    <div class="member-role">Owner</div>
+  </div>
+  <div class="member-card">
+    <div class="member-av-wrap">
+      <div class="member-av av-partner">JC</div>
+      <div class="online-dot"></div>
+    </div>
+    <div class="member-body">
+      <div class="member-name">Jordan Chen</div>
+      <div class="member-meta">jordan@example.com</div>
+    </div>
+    <button class="btn-sm" onclick="removePartner()">Remove</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Privacy notice -->
+  <div class="privacy-notice">
+    <div style="font-size:16px;flex-shrink:0">🔒</div>
+    <div><strong>Your financial data is private.</strong> Jordan cannot see your salary, personal income breakdown, or individual spending history prior to joining this household.</div>
+  </div>
+
+  <!-- Settings toggles -->
+  <div class="section-label">Preferences</div>
+  <div class="card" style="padding:0 16px">
+    <div class="settings-row">
+      <div class="settings-icon">🔄</div>
+      <div class="settings-body">
+        <div class="settings-title">Whose turn to pay</div>
+        <div class="settings-desc">Show a nudge on the Today tab</div>
+      </div>
+      <div class="toggle-wrap on" id="toggle-turn" onclick="toggleSetting('toggle-turn')">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-icon">👁️</div>
+      <div class="settings-body">
+        <div class="settings-title">Show who logged each entry</div>
+        <div class="settings-desc">Name initials on every entry row</div>
+      </div>
+      <div class="toggle-wrap on" id="toggle-who" onclick="toggleSetting('toggle-who')">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-icon">🔔</div>
+      <div class="settings-body">
+        <div class="settings-title">Notify partner when you log</div>
+        <div class="settings-desc">Sends a push notification to Jordan</div>
+      </div>
+      <div class="toggle-wrap" id="toggle-notify" onclick="toggleSetting('toggle-notify')">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Danger zone -->
+  <div class="section-label">Danger zone</div>
+  <button class="btn btn-danger" onclick="openLeaveModal()" style="margin-bottom:8px">
+    Leave household
+  </button>
+  <div style="font-size:12px;color:var(--ink3);text-align:center;line-height:1.5">Leaving copies the shared budget to your personal account.<br>Your data is never deleted.</div>
+
+</div>
+
+<!-- ─── Bottom nav (shared across app states) ─── -->
+<nav class="app-nav" id="app-nav" style="display:none">
+  <button class="nav-b on" onclick="tab('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 15.5 14"/></svg>
+    <span class="nav-label">Today</span>
+  </button>
+  <button class="nav-b" onclick="tab('budget')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span class="nav-label">Budget</span>
+  </button>
+  <button class="nav-b" onclick="tab('log')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span class="nav-label">Log</span>
+  </button>
+  <button class="nav-b" onclick="tab('reports')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="nav-label">Reports</span>
+  </button>
+  <button class="nav-b" onclick="goStep(5)">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    <span class="nav-label">Account</span>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     LEAVE HOUSEHOLD MODAL
+════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-bg" id="leave-modal" onclick="mClose('leave-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Leave household?</div>
+    <div class="modal-sub">Here's exactly what happens when you leave</div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px">
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r);padding:12px 14px">
+        <div style="font-size:18px;flex-shrink:0">📋</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">Budget is duplicated</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">The shared budget is copied to both your and Jordan's personal accounts. Neither of you loses anything.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r);padding:12px 14px">
+        <div style="font-size:18px;flex-shrink:0">📊</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">History stays read-only</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Shared entries from this household are retained in both accounts as read-only history.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg3);border-radius:var(--r);padding:12px 14px">
+        <div style="font-size:18px;flex-shrink:0">🔒</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px">Data is never deleted</div>
+          <div style="font-size:12px;color:var(--ink3);line-height:1.5">Your MONIVO account continues normally as a solo account.</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-danger" onclick="confirmLeave()" style="margin-bottom:10px">Yes, leave household</button>
+    <button class="btn btn-ghost" onclick="mClose('leave-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     ADD ENTRY MODAL
+════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-bg" id="add-modal" onclick="mClose('add-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log a spend</div>
+    <div class="modal-sub">This will appear in the shared household feed</div>
+    <div class="field">
+      <label>Amount</label>
+      <input type="number" id="add-amount" placeholder="0.00" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <input type="text" id="add-category" placeholder="e.g. Coffee, Groceries, Dining...">
+    </div>
+    <div class="field">
+      <label>Note (optional)</label>
+      <input type="text" id="add-note" placeholder="e.g. Whole Foods run">
+    </div>
+    <button class="btn btn-primary" onclick="submitEntry()">Log spend</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="mClose('add-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PARTNER REMOVED MODAL
+════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-bg" id="remove-modal" onclick="mClose('remove-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Remove Jordan?</div>
+    <div class="modal-sub" style="margin-bottom:20px">Jordan's Premium access through this household will end at the close of the current billing month. Their MONIVO account and personal data are unaffected.</div>
+    <button class="btn btn-danger" onclick="confirmRemove()" style="margin-bottom:10px">Remove Jordan from household</button>
+    <button class="btn btn-ghost" onclick="mClose('remove-modal')">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────
+let currentStep = 0;
+let turnPerson  = 'Jordan';
+let totalSpent  = 142;
+let dailyBudget = 230;
+let entryCount = 0;
+let householdDemo = null;
+let currentHousehold = null;
+let currentSummary = null;
+let latestInvite = null;
+let couplesRealMode = false;
+let selectedMergeStrategy = 'owner';
+
+const CAT_COLORS = {
+  coffee:'#C9A84C', groceries:'#C9A84C', dining:'#C9A84C', lunch:'#C9A84C',
+  transport:'#9B72EF', shopping:'#5B8DEF', health:'#2DC98A',
+  fun:'#E09040', rent:'#E05252', utilities:'#5B8DEF', other:'#6E6B64'
+};
+
+async function couplesApi(path, payload, method = 'POST') {
+  const suffix = path ? '/' + path.replace(/^\/+/, '') : '';
+  const res = await fetch('/api/v1/couples' + suffix, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: method === 'GET' ? undefined : JSON.stringify(payload || {}),
+  });
+  if (!res.ok) throw new Error(await apiErrorMessage(res, 'Couples API failed'));
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+async function apiErrorMessage(res, fallback) {
+  const payload = await res.json().catch(() => ({}));
+  return payload.error?.message || payload.message || fallback;
+}
+
+async function loadCouplesDemo() {
+  try {
+    const summary = await couplesApi('current', null, 'GET');
+    if (summary?.household?.id) {
+      couplesRealMode = true;
+      currentHousehold = summary.household;
+      currentSummary = summary;
+      totalSpent = Number(summary.totalSpent || 0);
+      dailyBudget = Number(summary.household.dailyBudget || dailyBudget);
+      applyHouseholdSummary(summary);
+      goStep(4);
+      return;
+    }
+  } catch {}
+  try {
+    householdDemo = await couplesApi('demo', null, 'GET');
+    totalSpent = householdDemo.totalSpent ?? totalSpent;
+    dailyBudget = householdDemo.household?.dailyBudget ?? dailyBudget;
+    applyHouseholdSummary(householdDemo);
+  } catch {}
+}
+
+function applyHouseholdSummary(summary) {
+  if (!summary) return;
+  currentSummary = summary;
+  if (summary.household?.id && summary.household.id !== 'demo-household') currentHousehold = summary.household;
+  dailyBudget = Number(summary.household?.dailyBudget ?? summary.dailyBudget ?? dailyBudget);
+  const left = Math.max(0, Number(summary.safeToSpend ?? dailyBudget - totalSpent));
+  const spent = Number(summary.totalSpent ?? totalSpent);
+  totalSpent = spent;
+  const pct = Math.min(spent / Math.max(1, dailyBudget) * 100, 100);
+  const householdName = summary.household?.name || "Sam & Jordan's household";
+  const title = document.querySelector('.hb-title');
+  if (title) title.textContent = householdName;
+  const amount = document.getElementById('sts-amount');
+  if (amount) amount.textContent = '$' + left.toFixed(0);
+  const sub = document.getElementById('sts-sub');
+  if (sub) sub.textContent = `Combined household · $${spent.toFixed(0)} spent today`;
+  const fill = document.getElementById('prog-fill');
+  if (fill) {
+    fill.style.width = pct.toFixed(1) + '%';
+    fill.style.background = pct > 85 ? 'var(--amber)' : 'var(--teal)';
+  }
+  const progLeft = document.getElementById('prog-left');
+  if (progLeft) {
+    progLeft.textContent = `$${left.toFixed(0)} left`;
+    progLeft.style.color = pct > 85 ? 'var(--amber)' : 'var(--teal)';
+  }
+  const health = document.querySelector('.health-score');
+  if (health && summary.healthScore) health.textContent = summary.healthScore;
+  if (summary.turnPerson) {
+    turnPerson = summary.turnPerson;
+    const turn = document.getElementById('turn-name');
+    if (turn) turn.textContent = `${turnPerson}'s turn`;
+  }
+  if (Array.isArray(summary.members)) renderMembers(summary.members);
+  if (Array.isArray(summary.entries)) renderHouseholdEntries(summary.entries);
+}
+
+function notifyCouples(message, tone='gold') {
+  const host = document.querySelector('.scr.active') || document.getElementById('step-0');
+  if (!host) return;
+  const color = tone === 'teal' ? 'var(--teal)' : tone === 'red' ? 'var(--red)' : 'var(--gold)';
+  const bg = tone === 'teal' ? 'var(--teal-bg)' : tone === 'red' ? 'var(--red-bg)' : 'var(--gold-bg)';
+  const toast = document.createElement('div');
+  toast.style.cssText = `background:${bg};border:1px solid ${color}55;border-radius:var(--r);padding:12px 14px;font-size:13px;color:${color};margin-bottom:16px;animation:fadeIn .25s ease`;
+  toast.setAttribute('role', tone === 'red' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', tone === 'red' ? 'assertive' : 'polite');
+  toast.textContent = message;
+  host.insertBefore(toast, host.firstChild);
+  setTimeout(() => toast.remove(), 4200);
+}
+
+function renderHouseholdEntries(items) {
+  const list = document.getElementById('entry-list');
+  if (!list || !Array.isArray(items) || !items.length) return;
+  list.innerHTML = items.map(entry => {
+    const cat = (entry.category || 'other').toLowerCase();
+    const color = CAT_COLORS[cat] || '#6E6B64';
+    const initials = entry.initials || entry.member?.initials || 'SC';
+    const note = entry.note || '';
+    const time = entry.time || new Date(Number(entry.entryTs || Date.now())).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+    return `<div class="e-row">
+      <div class="e-dot" style="background:${color}"></div>
+      <div class="e-info"><div class="e-cat">${entry.category || 'Other'}</div>${note ? `<div class="e-note">${note}</div>` : ''}</div>
+      <div class="e-right">
+        <div class="e-amt">$${Number(entry.amount || 0).toFixed(2)}</div>
+        <div class="e-meta"><span class="e-time">${time}</span><span class="e-who e-who-you">${initials}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMembers(members) {
+  if (!Array.isArray(members) || !members.length) return;
+  const owner = members.find(m => m.role === 'owner') || members[0];
+  const partner = members.find(m => m.role !== 'owner') || members[1];
+  if (owner) {
+    document.querySelectorAll('.av-you,.hb-av.av-you,.sts-member-av.av-you,.member-av.av-you,.accept-from-av,.inv-av-you').forEach(el => { el.textContent = owner.initials || 'SC'; });
+    const ownerName = document.querySelectorAll('.member-name')[0];
+    if (ownerName) ownerName.innerHTML = `${owner.name || 'You'} <span style="font-size:11px;color:var(--ink3);font-weight:400">(You)</span>`;
+    const ownerEmail = document.querySelectorAll('.member-meta')[0];
+    if (ownerEmail) ownerEmail.textContent = owner.email || '';
+    const samSpent = document.getElementById('sam-spent');
+    if (samSpent) samSpent.textContent = '$' + Number(owner.spentToday || 0).toFixed(0);
+  }
+  if (partner) {
+    document.querySelectorAll('.av-partner,.hb-av.av-partner,.sts-member-av.av-partner,.member-av.av-partner').forEach(el => { el.textContent = partner.initials || 'PT'; });
+    const partnerName = document.querySelectorAll('.member-name')[1];
+    if (partnerName) partnerName.textContent = partner.name || 'Partner';
+    const partnerEmail = document.querySelectorAll('.member-meta')[1];
+    if (partnerEmail) partnerEmail.textContent = partner.email || '';
+    const jordanSpent = document.getElementById('jordan-spent');
+    if (jordanSpent) jordanSpent.textContent = '$' + Number(partner.spentToday || 0).toFixed(0);
+  }
+}
+
+async function ensureHousehold() {
+  if (currentHousehold?.id && currentHousehold.id !== 'demo-household') return currentHousehold;
+  const summary = await couplesApi('', { name: 'Shared household', dailyBudget }, 'POST');
+  couplesRealMode = true;
+  currentHousehold = summary.household;
+  applyHouseholdSummary(summary);
+  return currentHousehold;
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.demo-step').forEach((b,i) => {
+    b.classList.remove('active');
+    if (i < n) b.classList.add('done');
+    else b.classList.remove('done');
+  });
+  document.getElementById('step-' + n).classList.add('active');
+  document.querySelectorAll('.demo-step')[n].classList.add('active');
+  currentStep = n;
+
+  // Show avatars + bottom nav once household is active
+  const showApp = n >= 4;
+  document.getElementById('top-avatars').style.display = showApp ? 'flex' : 'none';
+  document.getElementById('app-nav').style.display = showApp ? 'flex' : 'none';
+
+  window.scrollTo(0, 0);
+}
+
+function tab(name) {
+  document.querySelectorAll('.nav-b').forEach(b => b.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+  if (name === 'today') goStep(4);
+}
+
+// ─── Invite flow ──────────────────────────────────────────────────────────
+async function sendInvite() {
+  const btn = document.getElementById('send-invite-btn');
+  const email = document.getElementById('partner-email').value.trim() || 'jordan@example.com';
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Sending...';
+  let invite = null;
+  try {
+    const household = await ensureHousehold();
+    invite = await couplesApi(household.id + '/invites', { email, name: email.split('@')[0] });
+    latestInvite = invite;
+    couplesRealMode = true;
+  } catch (e) {
+    try {
+      invite = await couplesApi('demo/invite', { email, name: 'Jordan Carter' });
+      latestInvite = invite;
+      couplesRealMode = false;
+      notifyCouples(e.message || 'Demo invite shown. Sign in with Premium to send a real invite.', 'gold');
+    } catch {}
+  }
+  setTimeout(() => {
+    document.getElementById('invite-form-state').style.display = 'none';
+    document.getElementById('invite-sent-state').style.display = 'block';
+    document.getElementById('invite-sent-to').textContent = `Waiting for ${email} to accept`;
+    if (invite?.inviteLink) document.getElementById('invite-link-text').textContent = invite.inviteLink;
+    btn.disabled = false;
+    btn.innerHTML = 'Send invite';
+  }, 350);
+}
+
+async function copyLink() {
+  const btn = document.getElementById('copy-link-btn');
+  try {
+    await navigator.clipboard.writeText(latestInvite?.inviteLink || document.getElementById('invite-link-text').textContent);
+    btn.textContent = 'Copied!';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 2000);
+  } catch { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000); }
+}
+
+async function shareInvite() {
+  const text = 'You are invited to a shared MONIVO household. Click to join: ' + (latestInvite?.inviteLink || document.getElementById('invite-link-text').textContent);
+  if (navigator.share) { try { await navigator.share({ title: 'Join my MONIVO household', text }); return; } catch {} }
+  copyLink();
+}
+
+function declineInvite() {
+  document.getElementById('step-2').innerHTML = `
+    <div style="text-align:center;padding:60px 20px">
+      <div style="font-size:40px;margin-bottom:16px">👋</div>
+      <div style="font-family:var(--fd);font-size:22px;margin-bottom:8px">Invite declined</div>
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:24px">Sam will be notified. You can always join later if you change your mind.</div>
+      <button class="btn btn-ghost" onclick="goStep(0)" style="max-width:280px;margin:0 auto">Back to setup</button>
+    </div>`;
+}
+
+async function acceptInvite() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Joining...';
+  try {
+    if (latestInvite?.token && couplesRealMode) {
+      const summary = await couplesApi('invites/accept', { token: latestInvite.token });
+      applyHouseholdSummary(summary);
+    }
+    setTimeout(() => { btn.disabled = false; btn.innerHTML = 'Join household'; goStep(3); }, 500);
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = 'Join household';
+    notifyCouples(e.message || 'Could not accept invite with this account. Preview mode remains available.', 'gold');
+    goStep(3);
+  }
+}
+
+// ─── Conflict resolution ──────────────────────────────────────────────────
+function selectConflict(id) {
+  ['a','b','c'].forEach(x => {
+    document.getElementById('conflict-' + x).classList.toggle('selected', x === id);
+  });
+  selectedMergeStrategy = id === 'b' ? 'partner' : id === 'c' ? 'combined' : 'owner';
+}
+
+async function setupHouseholdBudget() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Setting up...';
+  try {
+    if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
+      const summary = await couplesApi(currentHousehold.id + '/merge', { strategy: selectedMergeStrategy }, 'PATCH');
+      applyHouseholdSummary(summary);
+      couplesRealMode = true;
+      goStep(4);
+      notifyCouples('Household budget updated.', 'teal');
+    } else {
+      goStep(4);
+    }
+  } catch (e) {
+    notifyCouples(e.message || 'Could not merge household budget.', 'red');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Set up household with this budget &rarr;';
+  }
+}
+
+// ─── Today tab interactions ───────────────────────────────────────────────
+let turnIsJordan = true;
+
+function toggleTurn() {
+  turnIsJordan = !turnIsJordan;
+  document.getElementById('turn-name').textContent = (turnIsJordan ? 'Jordan' : 'Sam') + "'s turn";
+}
+
+// ─── Log entry ────────────────────────────────────────────────────────────
+function addEntry() { mOpen('add-modal'); }
+
+async function submitEntry() {
+  const amt  = parseFloat(document.getElementById('add-amount').value) || 0;
+  const cat  = (document.getElementById('add-category').value.trim() || 'Other').toLowerCase().replace(/\s+/g,'');
+  const note = document.getElementById('add-note').value.trim();
+  if (!amt) return;
+
+  let apiResult = null;
+  let renderedFromServer = false;
+  try {
+    if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
+      apiResult = await couplesApi(currentHousehold.id + '/entries', { amount: amt, category: cat || 'Other', note });
+      applyHouseholdSummary(apiResult);
+      renderedFromServer = true;
+    } else {
+      apiResult = await couplesApi('demo/entry', { amount: amt, category: cat || 'Other', note });
+    }
+  } catch {}
+
+  totalSpent = apiResult?.totalSpent ?? (totalSpent + amt);
+  const left = Math.max(0, apiResult?.safeToSpend ?? (dailyBudget - totalSpent));
+  const pct  = Math.min(totalSpent / dailyBudget * 100, 100);
+
+  document.getElementById('sts-amount').textContent = '$' + left;
+  document.getElementById('sts-sub').textContent    = `Combined household \u00b7 $${totalSpent.toFixed(0)} spent today`;
+  document.getElementById('sam-spent').textContent  = '$' + (97 + amt).toFixed(0);
+  document.getElementById('prog-fill').style.width  = pct.toFixed(1) + '%';
+  document.getElementById('prog-fill').style.background = pct > 85 ? 'var(--amber)' : 'var(--teal)';
+  document.getElementById('prog-left').textContent  = `$${left.toFixed(0)} left`;
+  document.getElementById('prog-left').style.color  = pct > 85 ? 'var(--amber)' : 'var(--teal)';
+
+  const color = CAT_COLORS[cat] || '#6E6B64';
+  const now   = new Date();
+  const time  = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  const label = document.getElementById('add-category').value.trim() || 'Other';
+  const entry = apiResult?.entry;
+
+  if (!renderedFromServer) {
+    const row = document.createElement('div');
+    row.className = 'e-row e-row-new';
+    row.innerHTML = `
+      <div class="e-dot" style="background:${color}"></div>
+      <div class="e-info">
+        <div class="e-cat">${entry?.category || label}</div>
+        ${(entry?.note || note) ? `<div class="e-note">${entry?.note || note}</div>` : ''}
+      </div>
+      <div class="e-right">
+        <div class="e-amt">$${amt.toFixed(2)}</div>
+        <div class="e-meta">
+          <span class="e-time">${entry?.time || time}</span>
+          <span class="e-who e-who-you">${entry?.initials || 'SC'}</span>
+        </div>
+      </div>`;
+
+    const list = document.getElementById('entry-list');
+    list.insertBefore(row, list.firstChild);
+  }
+
+  // Reset form
+  document.getElementById('add-amount').value = '';
+  document.getElementById('add-category').value = '';
+  document.getElementById('add-note').value = '';
+  mClose('add-modal');
+}
+
+// ─── Settings toggles ─────────────────────────────────────────────────────
+function toggleSetting(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('on');
+  if (!currentHousehold?.id || currentHousehold.id === 'demo-household') return;
+  const body = {
+    turnNudges: document.getElementById('toggle-turn').classList.contains('on'),
+    showEntryOwner: document.getElementById('toggle-who').classList.contains('on'),
+    partnerNotifications: document.getElementById('toggle-notify').classList.contains('on'),
+  };
+  couplesApi(currentHousehold.id + '/settings', body, 'PATCH')
+    .then(applyHouseholdSummary)
+    .catch(e => notifyCouples(e.message || 'Could not update setting.', 'red'));
+}
+
+// ─── Leave / remove modals ────────────────────────────────────────────────
+function openLeaveModal() { mOpen('leave-modal'); }
+function removePartner()   { mOpen('remove-modal'); }
+
+async function confirmLeave() {
+  mClose('leave-modal');
+  if (currentHousehold?.id && currentHousehold.id !== 'demo-household') {
+    try { await couplesApi(currentHousehold.id + '/leave', {}, 'POST'); }
+    catch (e) { notifyCouples(e.message || 'Could not leave household.', 'red'); return; }
+  }
+  setTimeout(() => {
+    document.getElementById('app-nav').style.display = 'none';
+    document.getElementById('top-avatars').style.display = 'none';
+    goStep(0);
+    const step5 = document.getElementById('step-0');
+    const toast = document.createElement('div');
+    toast.style.cssText = 'background:var(--teal-bg);border:1px solid rgba(45,201,138,.2);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--teal);margin-bottom:16px;animation:fadeIn .4s ease';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.textContent = 'You have left the household. Your budget and history have been saved to your personal account.';
+    step5.insertBefore(toast, step5.firstChild);
+    setTimeout(() => toast.remove(), 5000);
+  }, 200);
+}
+
+async function confirmRemove() {
+  mClose('remove-modal');
+  const partner = currentSummary?.members?.find(m => m.role !== 'owner');
+  if (currentHousehold?.id && partner?.id && currentHousehold.id !== 'demo-household') {
+    try {
+      const summary = await couplesApi(currentHousehold.id + '/members/' + partner.id, null, 'DELETE');
+      applyHouseholdSummary(summary);
+    } catch (e) {
+      notifyCouples(e.message || 'Could not remove partner.', 'red');
+      return;
+    }
+  }
+  const card = document.querySelectorAll('.member-card')[1];
+  card.style.opacity = '0.4';
+  card.style.pointerEvents = 'none';
+  const badge = document.createElement('div');
+  badge.style.cssText = 'font-size:11px;padding:3px 9px;border-radius:99px;background:var(--amber-bg);border:1px solid rgba(224,144,64,.25);color:var(--amber);display:inline-block;margin-top:6px';
+  badge.textContent = 'Removal scheduled end of billing period';
+  card.appendChild(badge);
+}
+
+// ─── Modal helpers ────────────────────────────────────────────────────────
+function mOpen(id) { document.getElementById(id).classList.add('on'); document.body.style.overflow = 'hidden'; }
+function mClose(id, e) {
+  if (e && e.target !== document.getElementById(id)) return;
+  document.getElementById(id).classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+loadCouplesDemo();
+</script>
+  <script src="coming-soon.js"></script>
+<script src="/navigation.js"></script>
+</body>
+</html>
