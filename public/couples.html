@@ -327,7 +327,7 @@ body::before{content:'';position:fixed;inset:0;
 </div>
 
 
-<div class="container">
+<div class="container" id="couples-content" style="visibility:hidden">
 
 <!-- ─── Demo step nav ─── -->
 <div class="demo-nav" id="demo-nav">
@@ -759,9 +759,15 @@ async function apiErrorMessage(res, fallback) {
 async function loadCouplesPage() {
   try {
     const meRes=await fetch('/api/v1/auth/me',{credentials:'include'});
-    if(!meRes.ok) throw new Error(meRes.status===401?'Sign in to use Couples Mode':'Could not load your account');
+    if(meRes.status===401){
+      const returnTo=location.pathname+location.search;
+      location.replace('/?signin=1&returnTo='+encodeURIComponent(returnTo));
+      return;
+    }
+    if(!meRes.ok) throw new Error('Could not load your account');
     const meJson=await meRes.json();
     currentUser=meJson.data??meJson;
+    document.getElementById('couples-content').style.visibility='visible';
     const fullName=[currentUser.fname,currentUser.lname].filter(Boolean).join(' ')||currentUser.email||'You';
     const initials=currentUser.initials||fullName.split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase()||'YO';
     document.querySelectorAll('.av-you,.hb-av.av-you,.sts-member-av.av-you,.member-av.av-you,.accept-from-av,.inv-av-you').forEach(el=>el.textContent=initials);
@@ -785,6 +791,7 @@ async function loadCouplesPage() {
     }
     renderMembers([]);renderHouseholdEntries([]);goStep(0);
   }catch(error){
+    document.getElementById('couples-content').style.visibility='visible';
     renderMembers([]);renderHouseholdEntries([]);goStep(0);
     notifyCouples(error.message||'Could not load household data. Please try again.','red');
   }

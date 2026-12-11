@@ -150,6 +150,22 @@ async function loadAndEnterApp() {
     tab('profile');
     openSubscriptionModal();
     showSubscriptionMessage('Billing portal closed. Your subscription details are refreshed here.');
+    return;
+  }
+  const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+  if (returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
+    try {
+      const target = new URL(returnTo, window.location.origin);
+      const feature = FEATURE_PATHS[target.pathname];
+      if (feature) {
+        if (hasFeature(feature)) {
+          window.location.assign(target.pathname + target.search + target.hash);
+        } else {
+          canOpenFeaturePath(target.pathname);
+        }
+        return;
+      }
+    } catch { /* Keep the normal dashboard destination for an invalid return path. */ }
   }
 }
 
@@ -201,6 +217,7 @@ const FEATURE_PATHS = {
   '/true-cost.html': 'true_cost_full',
   '/ocr.html': 'receipt_ocr',
   '/bills.html': 'bill_calendar',
+  '/couples.html': 'couples_household',
 };
 
 function featureInfo(feature) {
@@ -238,6 +255,12 @@ function canOpenFeaturePath(pathname) {
 }
 
 function openFeaturePage(pathname) {
+  if (!getUser()) {
+    const target = new URL(pathname, window.location.origin);
+    if (target.origin !== window.location.origin) return;
+    window.location.assign('/?signin=1&returnTo=' + encodeURIComponent(target.pathname + target.search + target.hash));
+    return;
+  }
   if (canOpenFeaturePath(pathname)) location.href = pathname;
 }
 

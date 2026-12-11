@@ -216,7 +216,7 @@
         <button class="dropdown-trigger" onclick="toggleDropdown(event)">Features ▾</button>
         <div class="dropdown-content" id="coming-features-menu">
           <a href="/teams.html" class="dropdown-item"><span>🏢</span> Team Dashboard</a>
-          <a href="/couples.html" class="dropdown-item"><span>👥</span> Couples Mode</a>
+          <a href="/couples.html" class="dropdown-item" onclick="event.preventDefault();openFeaturePage('/couples.html')"><span>👥</span> Couples Mode</a>
           <a href="/ocr.html" class="dropdown-item"><span>📸</span> Receipt Logging</a>
           <a href="/true-cost.html" class="dropdown-item"><span>⚖️</span> True Cost Converter</a>
           <a href="/quiz.html" class="dropdown-item"><span>🧠</span> Personality Quiz</a>
@@ -239,7 +239,7 @@
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin:15px 0 10px;padding-left:14px">Explore MONVIO</div>
     <div id="coming-features-mobile">
       <a href="/teams.html" style="color:var(--teal);font-size:14px" onclick="toggleMobileMenu()">🏢 Team Dashboard</a>
-      <a href="/couples.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">👥 Couples Mode</a>
+      <a href="/couples.html" style="color:var(--ink2);font-size:14px" onclick="event.preventDefault();toggleMobileMenu();openFeaturePage('/couples.html')">👥 Couples Mode</a>
       <a href="/ocr.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">📸 Receipt Logging</a>
       <a href="/true-cost.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">⚖️ True Cost Converter</a>
       <a href="/quiz.html" style="color:var(--ink2);font-size:14px" onclick="toggleMobileMenu()">🧠 Personality Quiz</a>

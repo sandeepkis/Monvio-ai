@@ -650,11 +650,17 @@ async function loadTrueCostData(){
     document.getElementById('cfg-hours').value=CFG.hours;
     document.getElementById('cfg-daily').value=CFG.daily.toFixed(2);
     const todayIso=new Date().toISOString().slice(0,10);
-    entries=(Array.isArray(today)?today:[]).map(entry=>({
-      id:entry.id,cat:String(entry.category||'other').toLowerCase(),label:String(entry.category||'Other'),
-      note:entry.note||'',amt:Number(entry.amount)||0,time:new Date(Number(entry.entryTs)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-      date:entry.entryDate||todayIso,
-    }));
+    entries=(Array.isArray(today)?today:[]).map(entry=>{
+      const rawCategory=String(entry.category||'').trim();
+      const category=rawCategory.toLowerCase()||'other';
+      const timestamp=Number(entry.entryTs);
+      return {
+        id:entry.id,cat:category,label:rawCategory||'Other',
+        note:String(entry.note||'').trim(),amt:Number(entry.amount)||0,
+        time:Number.isFinite(timestamp)&&timestamp>0?new Date(timestamp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'',
+        date:entry.entryDate||todayIso,
+      };
+    });
     totalSpentToday=entries.reduce((sum,entry)=>sum+entry.amt,0);
     accountDataReady=true;
     renderEntries();updateDailyAvailable();liveUpdate();

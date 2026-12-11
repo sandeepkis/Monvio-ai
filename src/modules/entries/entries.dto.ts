@@ -1,5 +1,5 @@
 import {
-  IsString, IsNumber, IsPositive, IsDateString,
+  IsString, IsNumber, IsPositive, IsDateString, IsNotEmpty,
   IsOptional, MaxLength, IsInt, Min, Max,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
@@ -9,7 +9,9 @@ export class CreateEntryDto {
   @IsPositive()
   amount: number;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
   category: string;
 
@@ -21,6 +23,7 @@ export class CreateEntryDto {
 
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @MaxLength(500)
   note?: string;
 }
