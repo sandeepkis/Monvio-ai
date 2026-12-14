@@ -612,9 +612,9 @@ a{text-decoration:none;color:inherit}
 .bgt-item-input:focus{border-color:var(--gold)}
 .bgt-add-btn{width:100%;padding:9px;background:transparent;border:1px dashed var(--border2);border-radius:var(--r);font-size:13px;color:var(--ink3);margin-top:8px;transition:all .14s}
 .bgt-add-btn:hover{border-color:var(--border2);color:var(--ink);background:var(--bg2)}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center}
 .modal-bg.on{display:flex}
-.modal{background:var(--bg2);border-radius:24px 24px 0 0;padding:22px 20px 40px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;animation:slideUp .25s ease}
+.modal{background:var(--bg2);border-radius:20px;padding:22px 20px 40px;width: calc(100% - 30px);max-width:440px;max-height:96vh;overflow-y:auto;animation:slideUp .25s ease}
 .modal-handle{width:34px;height:4px;border-radius:2px;background:var(--bg4);margin:0 auto 18px}
 .modal-title{font-family:var(--fd);font-size:20px;margin-bottom:4px}
 .modal-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
@@ -930,7 +930,7 @@ a{text-decoration:none;color:inherit}
 
 @media(max-width:991px){
  .shock-grid{
-grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr);
  }
 }
 @media(max-width:480px){
@@ -990,9 +990,15 @@ grid-template-columns: repeat(2, 1fr);
 
 /* App shell mobile */
 @media(max-width:680px){
-  .app-top{padding:0 14px;height:50px}
-  .top-logo{font-size:16px}
+  .app-top{padding:0 12px;height:50px;gap:8px}
+  .top-logo{font-size:15px;gap:6px;white-space:nowrap;flex-shrink:0}
   .top-home{display:none}
+  .top-r{min-width:0;gap:5px;flex:0 1 auto;justify-content:flex-end}
+  .top-user-btn{display:none}
+  .av{width:27px;height:27px;flex-shrink:0}
+  .subscription-pill{padding:4px 8px;font-size:10px;flex-shrink:0}
+  #trial-days-badge{padding:4px 8px;font-size:10px;gap:3px;flex-shrink:0}
+  .top-so{font-size:10px;padding:4px 5px;white-space:nowrap;flex-shrink:0}
   .app-scr{padding:58px 14px calc(var(--nav-h) + 44px + env(safe-area-inset-bottom,0px))!important}
   .app-nav{height:calc(60px + env(safe-area-inset-bottom,0px));padding:6px 2px env(safe-area-inset-bottom,0px)}
   :root { --nav-h: 60px; }
@@ -1034,10 +1040,21 @@ grid-template-columns: repeat(2, 1fr);
   .ia-sep{font-size:14px}
   .bgt-income-val{font-size:20px}
   .ap-btn{font-size:11px;padding:5px 10px}
+  .top-r{
+    gap: 4px;
+  }
 }
 
 /* Very small screens */
 @media(max-width:360px){
+  .app-top{padding:0 9px;gap:5px}
+  .top-logo{font-size:14px;gap:5px}
+  .top-logo-img{width:23px;height:23px}
+  .av{display:none}
+  .top-r{gap:3px}
+  .subscription-pill{padding:4px 6px;font-size:9px}
+  #trial-days-badge{padding:4px 6px;font-size:9px}
+  .top-so{font-size:9px;padding:4px 3px}
   .hero-h{font-size:30px}
   .cat-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .cp{font-size:12px;padding:8px 7px}

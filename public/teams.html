@@ -215,7 +215,7 @@ body::before{content:'';position:fixed;inset:0;
 .admin-av{width:32px;height:32px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--gold)}
 
 /* Portal content */
-.portal-content{padding:0 32px}
+.portal-content{padding:116px 32px 48px}
 .portal-auth{min-height:calc(100vh - 0px);display:flex;align-items:center;justify-content:center;padding:96px 24px;background:var(--bg)}
 .portal-auth-box{width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
 .portal-auth-title{font-family:var(--fd);font-size:28px;margin-bottom:8px}
@@ -401,6 +401,132 @@ body::before{content:'';position:fixed;inset:0;
     max-width: 1320px;
   }
 }
+
+/* Responsive team portal */
+.portal-menu-btn{display:none;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--ink);cursor:pointer;flex-shrink:0}
+.portal-menu-btn svg{width:20px;height:20px;stroke:currentColor}
+.portal-backdrop{display:none}
+@media(max-width:760px){
+  .portal-wrap{min-height:100dvh}
+  .portal-menu-btn{display:inline-flex}
+  .portal-topbar{left:0;height:60px;padding:0 16px;gap:12px}
+  .portal-topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+  .portal-page-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .portal-top-right{gap:8px}
+  .portal-top-right .btn-g{font-size:0!important;padding:8px!important;width:38px;height:38px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .portal-top-right .btn-g:first-child::before{content:'↗';font-size:16px}
+  .portal-top-right .btn-g:nth-child(2)::before{content:'⇥';font-size:17px}
+  .portal-top-right .admin-av{display:none}
+  .sidebar{top:44px;bottom:0;width:min(300px,86vw);max-width:300px;transform:translateX(-105%);transition:transform .24s ease;z-index:150;box-shadow:18px 0 40px rgba(0,0,0,.3);padding-bottom:env(safe-area-inset-bottom)}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .portal-backdrop.on{display:block;position:fixed;inset:44px 0 0;background:rgba(0,0,0,.58);z-index:140}
+  .portal-main{margin-left:0!important;width:100%;min-width:0}
+  .portal-content{padding:120px 16px 32px}
+  .stat-cards{gap:10px}
+  .stat-card{padding:15px}
+  .stat-val{font-size:29px}
+  .charts-row{gap:12px}
+  .chart-card{padding:16px}
+  .donut-wrap{gap:14px}
+  .team-table-head{align-items:flex-start;gap:12px;flex-wrap:wrap;padding:14px}
+  .team-search{width:100%;max-width:none}
+  .team-card{overflow-x:auto}
+  .t-row{min-width:680px}
+  .team-footer{gap:10px;flex-wrap:wrap;padding:12px 14px}
+  .invite-form{flex-direction:column}
+  .invite-form .invite-btn,.invite-form .csv-btn{width:100%;justify-content:center}
+  .seats-row{align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .bill-card-top{gap:12px;flex-wrap:wrap}
+  .bill-item{gap:14px;align-items:flex-start}
+  .bill-item-label{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:480px){
+  .portal-topbar{padding:0 12px}
+  .portal-topbar-left{gap:8px}
+  .portal-menu-btn{width:36px;height:36px}
+  .portal-top-right{gap:6px}
+  .portal-top-right .btn-g{width:34px;height:34px;padding:6px!important}
+  .portal-content{padding:116px 12px 26px}
+  .stat-cards{grid-template-columns:1fr 1fr}
+  .stat-card{padding:13px;border-radius:12px}
+  .stat-card-icon{margin-bottom:8px}
+  .stat-val{font-size:26px}
+  .stat-label{font-size:11px}
+  .stat-delta{font-size:10px;padding:2px 6px}
+  .privacy-reminder{padding:14px;gap:10px}
+  .chart-card,.invite-block,.seats-meter,.bill-card{padding:15px}
+  .donut-svg{width:100px;height:100px}
+  .donut-wrap{gap:10px}
+  .dl-row{font-size:11px}
+  .modal-bg{padding:12px}
+  .modal{padding:22px 18px;max-height:calc(100dvh - 24px);overflow-y:auto}
+  .portal-auth{padding:88px 12px 24px}
+  .portal-auth-box{padding:22px 18px}
+}
+/* Landing and signed-out portal layouts */
+.portal-content.is-auth{padding:0!important}
+@media(max-width:700px){
+  .switcher{gap:5px;padding:8px 10px;min-height:44px}
+  .switch-label{font-size:10px;margin-right:1px}
+  .switch-btn{padding:7px 12px;font-size:11px}
+  .l-nav{top:44px;padding:12px 16px;gap:10px}
+  .l-logo{font-size:17px;gap:7px;white-space:nowrap}
+  .l-logo-tag{font-size:9px;padding:2px 6px}
+  .l-nav>div:last-child{gap:6px!important}
+  .l-nav>div:last-child .btn-g,.l-nav>div:last-child .btn-p{padding:8px 10px;font-size:11px;white-space:nowrap}
+  .hero{min-height:calc(100svh - 44px);padding:122px 18px 56px}
+  .hero::before{width:min(800px,130vw);height:450px}
+  .hero-eye{font-size:10px;margin-bottom:18px}
+  .hero-h{font-size:clamp(36px,10vw,58px);line-height:1.08;margin-bottom:16px}
+  .hero-sub{font-size:15px;line-height:1.6;margin-bottom:24px}
+  .hero-cta{width:100%;gap:9px}
+  .hero-cta button{flex:1;min-width:140px;padding:12px 14px!important;font-size:13px!important}
+  .hero-note{max-width:340px;line-height:1.6}
+  .hero-logos{gap:8px;margin-top:32px}
+  .logo-chip{padding:7px 10px;font-size:11px}
+  .stats-bar{padding:32px 18px;gap:24px 30px}
+  .s-item{width:calc(50% - 16px)}
+  .s-num{font-size:31px}
+  .s-desc{font-size:11px;line-height:1.5}
+  .section,.how{padding:64px 18px}
+  .sec-sub{font-size:14px;margin-bottom:32px}
+  .feat-grid{grid-template-columns:1fr}
+  .feat-card{padding:25px 22px}
+  .feat-card:first-child{border-radius:var(--r-lg) var(--r-lg) 0 0}
+  .feat-card:nth-child(3){border-radius:0}
+  .feat-card:nth-child(4){border-radius:0}
+  .feat-card:last-child{border-radius:0 0 var(--r-lg) var(--r-lg)}
+  .steps-grid{gap:24px 16px;margin-top:36px}
+  .privacy-section,.pricing-section{padding:64px 18px}
+  .privacy-grid{gap:12px;margin-top:28px}
+  .privacy-tile{padding:22px}
+  .price-grid{gap:20px}
+  .p-card{padding:26px 20px}
+  .testimonials{padding:64px 18px}
+  .t-grid{grid-template-columns:1fr;margin-top:28px}
+  .final-cta{padding:76px 18px}
+  .final-cta p{font-size:14px;line-height:1.6}
+  .l-footer{padding:24px 18px}
+  .portal-content.is-auth .portal-auth{min-height:calc(100svh - 44px);padding:24px 16px}
+  .portal-content.is-auth .portal-auth-box{max-width:460px}
+  .portal-content.is-auth .portal-auth-title{font-size:25px}
+  .portal-content.is-auth .portal-auth-actions{flex-wrap:wrap}
+  .portal-content.is-auth .portal-auth-actions>*{flex:1 1 120px}
+  #team-checkout-button{width:100%}
+  .hero{overflow: hidden;}
+}
+@media(max-width:380px){
+  .switch-btn{padding:7px 9px;font-size:10px}
+  .l-nav{padding:10px 12px;gap:6px}
+  .l-logo{font-size:15px}
+  .l-logo-tag{font-size:8px;margin-left:0}
+  .l-nav>div:last-child .btn-g,.l-nav>div:last-child .btn-p{padding:8px;font-size:10px}
+  .hero{padding-right:14px;padding-left:14px}
+  .hero-cta{flex-direction:column}
+  .hero-cta button{width:100%;flex:none}
+  .steps-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("monivo-theme-mode")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="stylesheet" href="/design-system.css">
@@ -727,7 +853,7 @@ body::before{content:'';position:fixed;inset:0;
 <div class="view" id="view-portal">
 
   <!-- Sidebar -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="portal-sidebar">
     <div class="sb-header">
       <div class="sb-logo">MONIVO <span style="color:var(--gold)">Teams</span></div>
       <div class="sb-company">Team</div>
@@ -765,13 +891,19 @@ body::before{content:'';position:fixed;inset:0;
       </div>
     </div>
   </aside>
+  <div class="portal-backdrop" onclick="closePortalSidebar()" aria-hidden="true"></div>
 
   <!-- Top bar -->
   <div class="portal-topbar">
-    <div class="portal-page-title" id="portal-page-title">Dashboard</div>
+    <div class="portal-topbar-left">
+      <button class="portal-menu-btn" type="button" aria-label="Open dashboard menu" aria-expanded="false" aria-controls="portal-sidebar" onclick="togglePortalSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="portal-page-title" id="portal-page-title">Dashboard</div>
+    </div>
     <div class="portal-top-right">
-      <button class="btn-g" style="padding:7px 16px;font-size:13px" onclick="switchView('landing',document.querySelectorAll('.switch-btn')[0])">View marketing page</button>
-      <button class="btn-g" style="padding:7px 16px;font-size:13px" onclick="teamPortalLogout()">Sign out</button>
+      <button class="btn-g" type="button" aria-label="View marketing page" title="View marketing page" style="padding:7px 16px;font-size:13px" onclick="switchView('landing',document.querySelectorAll('.switch-btn')[0])">View marketing page</button>
+      <button class="btn-g" type="button" aria-label="Sign out" title="Sign out" style="padding:7px 16px;font-size:13px" onclick="teamPortalLogout()">Sign out</button>
       <div class="admin-av">JT</div>
     </div>
   </div>
@@ -1238,6 +1370,7 @@ function setPortalShellVisible(visible) {
 function renderPortalLogin(options = {}) {
   const accountMismatch = options.accountMismatch === true;
   setPortalShellVisible(false);
+  document.querySelector('#view-portal .portal-content')?.classList.add('is-auth');
   document.querySelector('#view-portal .portal-main').style.marginLeft = '0';
   const emailValue = TEAM_LOGIN_EMAIL_PREFILL;
   if (accountMismatch) {
@@ -1288,6 +1421,7 @@ function restorePortalShell() {
   if (content && !document.getElementById('panel-dashboard')) {
     content.innerHTML = PORTAL_CONTENT_TEMPLATE;
   }
+  content?.classList.remove('is-auth');
   setPortalShellVisible(true);
   document.querySelector('#view-portal .portal-main').style.marginLeft = '';
 }
@@ -1391,6 +1525,24 @@ function showPanel(id, el) {
   document.getElementById('panel-' + id).classList.add('active');
   if (el) el.classList.add('on');
   document.getElementById('portal-page-title').textContent = panelTitles[id] || id;
+  closePortalSidebar();
+}
+
+function togglePortalSidebar() {
+  const sidebar = document.getElementById('portal-sidebar');
+  const backdrop = document.querySelector('.portal-backdrop');
+  const button = document.querySelector('.portal-menu-btn');
+  const isOpen = sidebar?.classList.toggle('mobile-open') || false;
+  backdrop?.classList.toggle('on', isOpen);
+  button?.setAttribute('aria-expanded', String(isOpen));
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+
+function closePortalSidebar() {
+  document.getElementById('portal-sidebar')?.classList.remove('mobile-open');
+  document.querySelector('.portal-backdrop')?.classList.remove('on');
+  document.querySelector('.portal-menu-btn')?.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
 }
 
 // ── Team data ──────────────────────────────────────────────────────────────

@@ -615,7 +615,9 @@ body::before {
   color: var(--ink3);
 }
 .proof-chip strong { color: var(--ink2); font-weight: 500; }
-
+:where(button, a, input, select, textarea, [tabindex]):focus-visible{
+  outline: none !important;
+}
 /* ─────────────────────────────────────────────────────────────────────────
    ANIMATIONS
 ───────────────────────────────────────────────────────────────────────── */

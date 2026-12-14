@@ -177,6 +177,89 @@ body { font-family: var(--fb); }
 :root[data-theme="light"] #page-landing .stats-bar { background: #e5dfd0; }
 :root[data-theme="light"] .theme-toggle { box-shadow: 0 8px 24px rgba(24, 35, 28, .14); }
 
+/* Shared small-screen safeguards for every MONIVO page. */
+img, video, canvas, svg { max-width: 100%; }
+body { overflow-x: clip; }
+input, select, textarea, button { max-width: 100%; }
+
+@media (max-width: 680px) {
+  .admin-layout { min-width: 0; }
+  .admin-layout > div:not(.sidebar) { min-width: 0; flex: 1 1 auto; }
+  .admin-layout > .sidebar {
+    width: 48px;
+    flex: 0 0 48px;
+  }
+  .admin-layout > .sidebar .logo-t,
+  .admin-layout > .sidebar .nl-t,
+  .admin-layout > .sidebar .ns-l,
+  .admin-layout > .sidebar .sf3-name,
+  .admin-layout > .sidebar .sf3-email { display: none !important; }
+  .admin-layout > .sidebar .sh2 { justify-content: center; padding: 10px 4px; }
+  .admin-layout > .sidebar .logo-wrap { display: none; }
+  .admin-layout > .sidebar nav.snav { padding: 6px 2px; }
+  .admin-layout > .sidebar .nl { justify-content: center; padding: 10px 4px; margin: 2px; }
+  .admin-layout > .sidebar .nl-icon { width: 16px; height: 16px; }
+  .admin-layout > .sidebar .sf3 { padding: 8px 10px; }
+  .admin-layout > .sidebar .sf3-inner { justify-content: center; }
+  .admin-layout > .sidebar .sf3-out { display: none; }
+  .admin-layout > main, .admin-layout > .main, .admin-layout > .workspace { min-width: 0; flex: 1 1 auto; }
+  .admin-layout .content { min-width: 0; padding: 14px 12px; }
+  .admin-layout .topbar { gap: 8px; padding: 0 12px; }
+  .admin-layout .tb-bc, .admin-layout .tb-date { display: none; }
+  .admin-layout .tb-right { gap: 5px; }
+  .env-bar { gap: 8px; padding: 7px 10px; flex-wrap: wrap; }
+  .env-bar-left, .env-bar-right { min-width: 0; flex-wrap: wrap; }
+  .admin-layout .m3, .admin-layout .m4, .admin-layout .pg,
+  .admin-layout .ai-grid, .admin-layout .hg, .admin-layout .ustat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-layout .g3 { grid-template-columns: 1fr; }
+  .admin-layout table { min-width: 620px; }
+  .admin-layout :is(.card, .panel, .section, .subsection, .table-card):has(table) { max-width: 100%; overflow-x: auto; }
+  .admin-layout .table-wrap, .admin-layout .tbl-wrap, .admin-layout .table-scroll { max-width: 100%; overflow-x: auto; }
+  .login-box { width: min(400px, calc(100vw - 32px)); padding: 28px 22px; }
+  .login-glow { width: min(600px, 130vw); height: min(600px, 130vw); }
+  .nav-steps { overflow: hidden; }
+  .layout { min-width: 0; }
+  .portal-content, .content, .container, main { min-width: 0; }
+  .portal-auth-actions { flex-wrap: wrap; }
+  .portal-auth-actions > * { min-width: 110px; flex: 1 1 auto; }
+  .footer, .l-footer { gap: 12px; }
+  .theme-toggle { right: 12px; min-height: 40px; padding: 0 12px; }
+}
+
+@media (max-width: 420px) {
+  .admin-layout .content { padding: 12px 9px; }
+  .admin-layout .m3, .admin-layout .m4, .admin-layout .pg,
+  .admin-layout .ai-grid, .admin-layout .hg, .admin-layout .ustat { grid-template-columns: 1fr; }
+  .admin-layout .topbar { padding: 0 9px; }
+  .login-box { padding: 24px 18px; }
+  .auth-card [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .modal [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .team-table-head, .bill-item, .pay-hd-row { flex-wrap: wrap; }
+  .xgrid, .frow { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .coming-soon-page {
+    height: auto;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(20px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom));
+  }
+  .coming-soon-page .container { width: min(100%, 480px); }
+  .coming-soon-page .logo { margin-bottom: 28px; }
+  .coming-soon-page .icon { font-size: clamp(48px, 16vw, 64px); }
+  .coming-soon-page h1 { font-size: clamp(26px, 8vw, 32px); }
+  .coming-soon-page p { font-size: 15px; margin-bottom: 28px; }
+  .coming-soon-page .btn { max-width: 100%; padding: 14px 24px; }
+}
+
+@media (max-width: 360px) {
+  .portal-content, .content { padding-left: 10px; padding-right: 10px; }
+  .modal { max-width: calc(100vw - 20px); }
+  .theme-toggle { right: 8px; bottom: calc(var(--nav-h, 68px) + 8px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* Shared MONIVO admin dashboard tokens. */
 :root {
   --g: #45c492;
