@@ -8,6 +8,9 @@ import { TeamMember } from './team-member.entity';
 import { User } from '../users/user.entity';
 import { PaymentEnvironmentService } from '../payments/payment-environment.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { TeamPlanCatalog } from '../payments/team-plan.entity';
+import { FeatureKey } from '../payments/feature-access';
+import { BillingInvoicesService } from '../payments/billing-invoices.service';
 
 @Injectable()
 export class TeamsService {
@@ -18,13 +21,37 @@ export class TeamsService {
     private readonly config: ConfigService,
     private readonly paymentEnv: PaymentEnvironmentService,
     private readonly notifications: NotificationsService,
+    @InjectRepository(TeamPlanCatalog) private readonly teamPlanRepo: Repository<TeamPlanCatalog>,
+    private readonly billingInvoices: BillingInvoicesService,
   ) {}
+
+  async listPlanCatalog() {
+    const rows = await this.teamPlanRepo.find();
+    const environment = this.paymentEnv.getActiveEnvironment().active;
+    const defaults: Record<TeamPlan, Partial<TeamPlanCatalog>> = {
+      starter: { monthlyPriceCents: 1200, annualPriceCents: 9600, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 1, maxSeats: 24, features: ['core_app', 'income', 'budget', 'entries', 'streak', 'goals', 'reports'] },
+      growth: { monthlyPriceCents: 1000, annualPriceCents: 8400, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 25, maxSeats: 99, features: ['core_app', 'income', 'budget', 'entries', 'streak', 'goals', 'reports', 'ai_recommendations', 'subscription_detector', 'bill_calendar', 'receipt_ocr', 'true_cost_full'] },
+      enterprise: { monthlyPriceCents: 1200, annualPriceCents: 8400, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 100, maxSeats: 10000, features: ['core_app', 'income', 'budget', 'entries', 'streak', 'goals', 'reports', 'ai_recommendations', 'bank_sync', 'subscription_detector', 'bill_calendar', 'receipt_ocr', 'true_cost_full', 'couples_household'] },
+    };
+    return (['starter', 'growth', 'enterprise'] as TeamPlan[]).map((plan) => {
+      const row = rows.find((entry) => entry.plan === plan) ?? defaults[plan];
+      return { plan, ...row, paymentEnvironment: environment, stripePriceIds: {
+        monthly: (environment === 'live' ? row.liveStripePriceMonthlyId : row.testStripePriceMonthlyId) || this.paymentEnv.teamStripePriceId(plan, 'monthly'),
+        annual: (environment === 'live' ? row.liveStripePriceAnnualId : row.testStripePriceAnnualId) || this.paymentEnv.teamStripePriceId(plan, 'annual'),
+      } };
+    });
+  }
 
   async createCheckout(user: User, dto: CreateTeamCheckoutDto) {
     const secretKey = this.paymentEnv.secretKey();
     if (!secretKey) throw new ServiceUnavailableException('Stripe is not configured for this payment environment.');
-    const priceId = this.paymentEnv.teamStripePriceId(dto.plan, dto.billing);
+    const planConfig = (await this.listPlanCatalog()).find((row) => row.plan === dto.plan);
+    if (!planConfig || dto.seatCount < Number(planConfig.minSeats) || dto.seatCount > Number(planConfig.maxSeats)) {
+      throw new BadRequestException(`The ${dto.plan} plan allows ${planConfig?.minSeats ?? 1} to ${planConfig?.maxSeats ?? 10000} seats.`);
+    }
+    const priceId = planConfig.stripePriceIds?.[dto.billing];
     if (!priceId) throw new ServiceUnavailableException(`Stripe price is not configured for team ${dto.plan} ${dto.billing}.`);
+    await this.assertStripePriceMatches(priceId, planConfig, dto.billing, secretKey);
 
     const email = user.email.trim().toLowerCase();
     let team = await this.teamRepo.findOne({ where: { adminEmail: email }, order: { createdAt: 'DESC' } });
@@ -33,7 +60,7 @@ export class TeamsService {
     }
 
     const seatCount = Math.max(1, Math.floor(dto.seatCount));
-    const pricePerSeatCents = this.priceFor(dto.plan, dto.billing);
+    const pricePerSeatCents = await this.priceFor(dto.plan, dto.billing);
     if (team) {
       team.adminName = [user.fname, user.lname].filter(Boolean).join(' ') || team.adminName;
       team.companyName = dto.companyName?.trim() || team.companyName;
@@ -133,10 +160,29 @@ export class TeamsService {
       ? new Date(Number(subscription.current_period_end) * 1000)
       : team.currentPeriodEnd;
     await this.teamRepo.save(team);
-    if (team.stripeSubscriptionId) {
-      await this.queuePaymentNotice(team);
-    }
     return { teamId: team.id, status: team.status, plan: team.plan, seatCount: team.seatCount };
+  }
+
+  async createTeamBillingPortal(email: string, teamId: string) {
+    const team = await this.resolveTeamForAdminEmail(email, teamId);
+    if (!team.stripeCustomerId || !team.stripeSubscriptionId) {
+      throw new BadRequestException('This team does not have a confirmed Stripe subscription to manage.');
+    }
+    const secretKey = this.paymentEnv.secretKey();
+    if (!secretKey) throw new ServiceUnavailableException('Stripe is not configured for the active payment environment.');
+    const baseUrl = (this.config.get<string>('app.frontendUrl') ?? 'http://localhost:3000').replace(/\/$/, '');
+    const body = new URLSearchParams({
+      customer: team.stripeCustomerId,
+      return_url: `${baseUrl}/teams.html?portal=1&billing=return`,
+    });
+    const response = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const result = await response.json() as Record<string, any>;
+    if (!response.ok || !result.url) throw new BadRequestException(result.error?.message ?? 'Could not open Stripe billing portal.');
+    return { url: result.url };
   }
 
   async createLead(dto: CreateTeamLeadDto) {
@@ -150,7 +196,7 @@ export class TeamsService {
         team.adminName = dto.name.trim();
         team.plan = plan;
         team.seatCount = seatCount;
-        team.pricePerSeatCents = this.priceFor(plan, team.billing || 'monthly');
+        team.pricePerSeatCents = await this.priceFor(plan, team.billing || 'monthly');
         team.senderName = `${dto.companyName.trim()} People Team`;
         team.notes = `Requested demo for ${dto.teamSize}`;
         team = await this.teamRepo.save(team);
@@ -164,7 +210,7 @@ export class TeamsService {
         billing: 'monthly',
         status: 'lead',
         seatCount,
-        pricePerSeatCents: this.priceFor(plan, 'monthly'),
+        pricePerSeatCents: await this.priceFor(plan, 'monthly'),
         senderName: `${dto.companyName.trim()} People Team`,
         notes: `Requested demo for ${dto.teamSize}`,
       }));
@@ -317,12 +363,12 @@ export class TeamsService {
   private async inviteForTeam(team: TeamAccount, dto: InviteTeamMemberDto) {
     this.assertTeamCanInvite(team);
     this.assertEmailDeliveryConfigured();
-    const activeAndPending = await this.memberRepo.count({ where: { teamId: team.id, status: In(['active', 'pending']) } });
-    if (activeAndPending >= team.seatCount) {
-      throw new BadRequestException('No seats available. Add seats before inviting more employees.');
-    }
     const email = dto.email.trim().toLowerCase();
     const existing = await this.memberRepo.findOne({ where: { teamId: team.id, email } });
+    const activeAndPending = await this.memberRepo.count({ where: { teamId: team.id, status: In(['active', 'pending']) } });
+    if (existing?.status !== 'active' && existing?.status !== 'pending' && activeAndPending >= team.seatCount) {
+      throw new BadRequestException('No seats available. Add seats before inviting more employees.');
+    }
     const now = new Date();
     const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const member = this.memberRepo.create({
@@ -353,6 +399,10 @@ export class TeamsService {
   }
 
   private async updateSeatsForTeam(team: TeamAccount, dto: UpdateTeamSeatsDto) {
+    const planConfig = (await this.listPlanCatalog()).find((row) => row.plan === team.plan);
+    if (dto.seatCount < Number(planConfig?.minSeats || 1) || dto.seatCount > Number(planConfig?.maxSeats || 10000)) {
+      throw new BadRequestException(`The ${team.plan} plan allows ${planConfig?.minSeats} to ${planConfig?.maxSeats} seats.`);
+    }
     const used = await this.memberRepo.count({ where: { teamId: team.id, status: In(['active', 'pending']) } });
     if (dto.seatCount < Math.max(1, used)) {
       throw new BadRequestException(`Seat count cannot be below current member count (${used}).`);
@@ -366,6 +416,23 @@ export class TeamsService {
   }
 
   private async updateStripeSeatQuantity(subscriptionId: string, quantity: number) {
+    await this.updateStripeSubscriptionItem(subscriptionId, quantity);
+  }
+
+  private async assertStripePriceMatches(priceId: string, plan: any, billing: TeamBilling, secretKey: string) {
+    const response = await fetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(priceId)}`, {
+      headers: { Authorization: `Bearer ${secretKey}` },
+    });
+    const price = await response.json() as Record<string, any>;
+    if (!response.ok || !price.active) throw new BadRequestException('The configured Stripe team price is missing or inactive. Update the team plan price link in admin.');
+    const expectedAmount = billing === 'annual' ? Number(plan.annualPriceCents) : Number(plan.monthlyPriceCents);
+    const expectedInterval = billing === 'annual' ? 'year' : 'month';
+    if (Number(price.unit_amount) !== expectedAmount || price.recurring?.interval !== expectedInterval || String(price.currency).toLowerCase() !== 'usd') {
+      throw new BadRequestException(`Stripe price ${priceId} does not match the ${billing} USD amount configured for ${plan.plan}. Update the price in Stripe and link the matching price ID in admin.`);
+    }
+  }
+
+  private async updateStripeSubscriptionItem(subscriptionId: string, quantity: number, priceId?: string) {
     const secretKey = this.paymentEnv.secretKey();
     if (!secretKey) throw new ServiceUnavailableException('Stripe is not configured for this payment environment.');
     const subscriptionResponse = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
@@ -387,6 +454,7 @@ export class TeamsService {
       body: new URLSearchParams({
         quantity: String(quantity),
         proration_behavior: 'create_prorations',
+        ...(priceId ? { price: priceId } : {}),
       }),
     });
     const result = await update.json() as Record<string, any>;
@@ -409,16 +477,54 @@ export class TeamsService {
   async updateAccount(teamId: string, dto: UpdateTeamAccountDto) {
     const team = await this.teamRepo.findOne({ where: { id: teamId } });
     if (!team) throw new NotFoundException('Team account not found');
+
+    const nextPlan = dto.plan ?? team.plan;
+    const nextBilling = dto.billing ?? team.billing;
+    const nextSeatCount = dto.seatCount ?? team.seatCount;
+    const nextPlanConfig = (await this.listPlanCatalog()).find((row) => row.plan === nextPlan);
+    const providerManaged = Boolean(team.stripeSubscriptionId);
+    const stripeBillingActive = Boolean(team.stripeSubscriptionId && ['active', 'trialing', 'past_due'].includes(team.status));
+    const priceChanged = nextPlan !== team.plan || nextBilling !== team.billing;
+    const seatsChanged = nextSeatCount !== team.seatCount;
+
+    if (providerManaged && dto.status !== undefined && dto.status !== team.status) {
+      throw new BadRequestException('Stripe-managed team status is updated by verified payment events. Use the Stripe dashboard to cancel or change payment status.');
+    }
+    if (nextSeatCount < 1) throw new BadRequestException('A team must have at least one seat.');
+    if (nextSeatCount < Number(nextPlanConfig?.minSeats || 1) || nextSeatCount > Number(nextPlanConfig?.maxSeats || 10000)) {
+      throw new BadRequestException(`The ${nextPlan} plan allows ${nextPlanConfig?.minSeats} to ${nextPlanConfig?.maxSeats} seats.`);
+    }
+    if (seatsChanged) {
+      const used = await this.memberRepo.count({ where: { teamId: team.id, status: In(['active', 'pending']) } });
+      if (nextSeatCount < Math.max(1, used)) {
+        throw new BadRequestException(`Seat count cannot be below current member count (${used}).`);
+      }
+    }
+    if (stripeBillingActive && (priceChanged || seatsChanged)) {
+      let newPriceId: string | undefined;
+      if (priceChanged) {
+        newPriceId = nextPlanConfig?.stripePriceIds?.[nextBilling];
+        if (!newPriceId) {
+          throw new ServiceUnavailableException(`Stripe price is not configured for team ${nextPlan} ${nextBilling}.`);
+        }
+        const secretKey = this.paymentEnv.secretKey();
+        if (!secretKey) throw new ServiceUnavailableException('Stripe is not configured for this payment environment.');
+        await this.assertStripePriceMatches(newPriceId, nextPlanConfig, nextBilling, secretKey);
+      }
+      await this.updateStripeSubscriptionItem(team.stripeSubscriptionId!, nextSeatCount, newPriceId);
+      if (newPriceId) team.stripePriceId = newPriceId;
+    }
+
     if (dto.companyName !== undefined) team.companyName = dto.companyName.trim();
     if (dto.adminName !== undefined) team.adminName = dto.adminName.trim();
     if (dto.adminEmail !== undefined) team.adminEmail = dto.adminEmail.trim().toLowerCase();
-    if (dto.plan !== undefined) team.plan = dto.plan;
-    if (dto.billing !== undefined) team.billing = dto.billing;
+    team.plan = nextPlan;
+    team.billing = nextBilling;
     if (dto.status !== undefined) team.status = dto.status;
-    if (dto.seatCount !== undefined) team.seatCount = dto.seatCount;
+    team.seatCount = nextSeatCount;
     if (dto.senderName !== undefined) team.senderName = dto.senderName.trim();
     if (dto.notes !== undefined) team.notes = dto.notes.trim() || null;
-    team.pricePerSeatCents = this.priceFor(team.plan, team.billing);
+    team.pricePerSeatCents = await this.priceFor(team.plan, team.billing);
     await this.teamRepo.save(team);
     return this.getPortal(team.id);
   }
@@ -491,7 +597,7 @@ export class TeamsService {
         billing: 'annual',
         status: 'active',
         seatCount: 50,
-        pricePerSeatCents: this.priceFor('growth', 'annual'),
+        pricePerSeatCents: await this.priceFor('growth', 'annual'),
         senderName: 'The Acme People Team',
         currentPeriodEnd: periodEnd,
       }));
@@ -630,53 +736,20 @@ export class TeamsService {
     }
   }
 
-  private async queuePaymentNotice(team: TeamAccount) {
-    try {
-      await this.notifications.queueTeamPaymentConfirmed(
-        team.adminEmail,
-        team.adminName,
-        team.companyName,
-        team.plan,
-        team.seatCount,
-        team.billing,
-        team.stripeSubscriptionId ?? team.id,
-      );
-    } catch (error) {
-      this.logger.error(`Could not queue team payment notice for team ${team.id}`, error);
-    }
-  }
-
   private monthlyAmount(team: TeamAccount) {
     return Math.round((team.pricePerSeatCents * team.seatCount) / 100);
   }
 
   private async invoicesFor(team: TeamAccount) {
-    const secretKey = this.paymentEnv.secretKey();
-    if (!secretKey || !team.stripeSubscriptionId) return [];
-    try {
-      const query = new URLSearchParams({ subscription: team.stripeSubscriptionId, limit: '6' });
-      const response = await fetch(`https://api.stripe.com/v1/invoices?${query.toString()}`, {
-        headers: { Authorization: `Bearer ${secretKey}` },
-      });
-      const payload = await response.json() as Record<string, any>;
-      if (!response.ok) return [];
-      return (payload.data || []).map((invoice: Record<string, any>) => ({
-        date: this.formatDate(new Date(Number(invoice.created) * 1000)),
-        amt: new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: String(invoice.currency || 'usd').toUpperCase(),
-        }).format(Number(invoice.amount_paid ?? invoice.total ?? 0) / 100),
-        status: invoice.status === 'paid' ? 'Paid' : String(invoice.status || 'open'),
-        pdf: invoice.invoice_pdf ?? null,
-        url: invoice.hosted_invoice_url ?? null,
-      }));
-    } catch {
-      return [];
-    }
+    return this.billingInvoices.listForTeam(team.id);
   }
 
-  private priceFor(plan: TeamPlan, billing: TeamBilling) {
-    const configuredCents = this.paymentEnv.teamPriceCents(plan, billing);
+  private async priceFor(plan: TeamPlan, billing: TeamBilling) {
+    const catalog = await this.teamPlanRepo.findOne({ where: { plan } });
+    const fallbackCents = this.paymentEnv.teamPriceCents(plan, billing);
+    const configuredCents = catalog
+      ? (billing === 'annual' ? catalog.annualPriceCents : catalog.monthlyPriceCents)
+      : fallbackCents;
     return billing === 'annual' ? Math.round(configuredCents / 12) : configuredCents;
   }
 

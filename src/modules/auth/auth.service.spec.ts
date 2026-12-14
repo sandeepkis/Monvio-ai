@@ -37,6 +37,7 @@ const mockConfig = () => ({
 });
 const mockNotifications = () => ({
   queueEmailVerification: jest.fn().mockResolvedValue(undefined),
+  queueWelcome: jest.fn().mockResolvedValue(undefined),
 });
 
 describe('AuthService', () => {

@@ -24,6 +24,7 @@ export const envValidationSchema = Joi.object({
   REDIS_HOST:     Joi.string().default('localhost'),
   REDIS_PORT:     Joi.number().integer().default(6379),
   REDIS_PASSWORD: Joi.string().optional().allow(''),
+  REDIS_TLS:      Joi.boolean().default(false),
 
   // Auth
   JWT_SECRET:          Joi.string().min(32).required(),
@@ -54,6 +55,10 @@ export const envValidationSchema = Joi.object({
   SMTP_USER: Joi.string().optional().allow(''),
   SMTP_PASSWORD: Joi.string().optional().allow(''),
   SMTP_FROM_EMAIL: Joi.string().email().optional(),
+  EMAIL_PROVIDER: Joi.string().valid('smtp', 'sendgrid', 'ses').optional(),
+  SENDGRID_API_KEY: Joi.string().optional().allow(''),
+  SENDGRID_FROM_EMAIL: Joi.string().email().optional(),
+  ADMIN_NOTIFICATION_EMAIL: Joi.string().email().optional(),
 
   // Rate limiting
   THROTTLE_TTL:   Joi.number().integer().default(60),

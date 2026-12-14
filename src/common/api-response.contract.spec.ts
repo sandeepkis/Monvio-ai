@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { of, firstValueFrom } from 'rxjs';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { AllExceptionsFilter } from './filters/http-exception.filter';
@@ -61,6 +61,26 @@ describe('API response contract', () => {
         },
       },
       meta: expect.objectContaining({ requestId: 'req-err' }),
+    }));
+  });
+
+  it('hides internal server details behind a safe user-facing message', () => {
+    const filter = new AllExceptionsFilter();
+    const json = jest.fn();
+    const status = jest.fn(() => ({ json }));
+    const host = {
+      switchToHttp: () => ({
+        getResponse: () => ({ status }),
+        getRequest: () => ({ method: 'GET', url: '/api/v1/team', requestId: 'req-500' }),
+      }),
+    } as any;
+
+    filter.catch(new InternalServerErrorException('database password leaked'), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Something went wrong. Please try again shortly.',
+      error: expect.objectContaining({ message: 'Something went wrong. Please try again shortly.' }),
     }));
   });
 });

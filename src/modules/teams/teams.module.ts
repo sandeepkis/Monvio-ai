@@ -6,9 +6,10 @@ import { TeamsController } from './teams.controller';
 import { TeamsService } from './teams.service';
 import { PaymentsModule } from '../payments/payments.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { TeamPlanCatalog } from '../payments/team-plan.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([TeamAccount, TeamMember]), PaymentsModule, NotificationsModule],
+  imports: [TypeOrmModule.forFeature([TeamAccount, TeamMember, TeamPlanCatalog]), PaymentsModule, NotificationsModule],
   controllers: [TeamsController],
   providers: [TeamsService],
   exports: [TeamsService],

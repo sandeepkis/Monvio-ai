@@ -4,4 +4,6 @@ coverage/
 .env
 .env.*
 !.env.example
+*.tfvars
+!*.tfvars.example
 npm-debug.log*

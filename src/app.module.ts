@@ -55,9 +55,13 @@ import { Streak } from './modules/streak/streak.entity';
 import { Goal } from './modules/goals/goal.entity';
 import { PlaidItem } from './modules/plaid/plaid-item.entity';
 import { PlanFeature } from './modules/payments/plan-feature.entity';
+import { TeamPlanCatalog } from './modules/payments/team-plan.entity';
 import { Subscription } from './modules/payments/subscription.entity';
+import { BillingInvoice } from './modules/payments/billing-invoice.entity';
 import { TeamAccount } from './modules/teams/team-account.entity';
 import { TeamMember } from './modules/teams/team-member.entity';
+import { NewsletterSubscriber } from './modules/admin/newsletter-subscriber.entity';
+import { NewsletterCampaign } from './modules/admin/newsletter-campaign.entity';
 import { Household } from './modules/couples/household.entity';
 import { HouseholdMember } from './modules/couples/household-member.entity';
 import { HouseholdInvite } from './modules/couples/household-invite.entity';
@@ -118,7 +122,7 @@ import { Bill } from './modules/bill-calendar/bill.entity';
         ssl: cfg.get('database.ssl') ? { rejectUnauthorized: false } : false,
         entities: [
           User, Entry, BudgetCategory, Income, Streak, Goal, PlaidItem,
-          Subscription, PlanFeature, TeamAccount, TeamMember,
+          Subscription, BillingInvoice, PlanFeature, TeamPlanCatalog, TeamAccount, TeamMember, NewsletterSubscriber, NewsletterCampaign,
           Household, HouseholdMember, HouseholdInvite, HouseholdEntry, Bill,
         ],
         synchronize: cfg.get('database.synchronize'),
@@ -150,6 +154,7 @@ import { Bill } from './modules/bill-calendar/bill.entity';
           host: cfg.get('redis.host'),
           port: cfg.get('redis.port'),
           password: cfg.get('redis.password') || undefined,
+          ...(cfg.get<boolean>('redis.tls') ? { tls: {} } : {}),
           maxRetriesPerRequest: null,
           enableReadyCheck: false,
           retryStrategy: (times: number) => Math.min(times * 200, 5000),

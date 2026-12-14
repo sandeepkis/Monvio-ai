@@ -1,4 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Query, Res } from '@nestjs/common';
+import { IsArray, IsInt, IsIn, IsOptional, IsString, Min, Max, MaxLength } from 'class-validator';
+import { FeatureKey } from '../payments/feature-access';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -13,6 +15,16 @@ import {
 } from './admin.service';
 import { AccessPlan } from '../payments/feature-access';
 import { UpdateTeamAccountDto } from '../teams/teams.dto';
+
+class UpdateTeamPlanCatalogDto {
+  @IsInt() @Min(0) monthlyPriceCents: number;
+  @IsInt() @Min(0) annualPriceCents: number;
+  @IsInt() @Min(1) @Max(10000) minSeats: number;
+  @IsInt() @Min(1) @Max(10000) maxSeats: number;
+  @IsOptional() @IsString() @MaxLength(255) stripePriceMonthlyId?: string | null;
+  @IsOptional() @IsString() @MaxLength(255) stripePriceAnnualId?: string | null;
+  @IsArray() @IsIn(['core_app','income','budget','entries','streak','goals','reports','ai_recommendations','bank_sync','subscription_detector','bill_calendar','receipt_ocr','true_cost_full','couples_household'], { each: true }) features: FeatureKey[];
+}
 
 @ApiTags('admin')
 @ApiBearerAuth()
@@ -61,6 +73,13 @@ export class AdminController {
   ) {
     this.adminService.assertAdmin(user.email);
     return this.adminService.updatePlanFeatures(plan, dto);
+  }
+
+  @Patch('team-plans/:plan')
+  @ApiOperation({ summary: 'Admin update team plan pricing, seat limits, and feature entitlements' })
+  updateTeamPlan(@CurrentUser() user: User, @Param('plan') plan: 'starter' | 'growth' | 'enterprise', @Body() dto: UpdateTeamPlanCatalogDto) {
+    this.adminService.assertAdmin(user.email);
+    return this.adminService.updateTeamPlan(plan, dto);
   }
 
   @Get('subscriptions')

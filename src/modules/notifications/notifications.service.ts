@@ -14,7 +14,16 @@ export type EmailJob =
   | { type: 'password-reset'; to: string; fname: string; resetUrl: string }
   | { type: 'team-invite'; to: string; fname: string; companyName: string; inviterName: string; inviteUrl: string; expiresAt: string }
   | { type: 'team-member-joined'; to: string; adminName: string; employeeName: string; employeeEmail: string; companyName: string }
-  | { type: 'team-payment-confirmed'; to: string; adminName: string; companyName: string; plan: string; seats: number; billing: string; subscriptionId: string };
+  | { type: 'newsletter-campaign'; to: string; subject: string; body: string; unsubscribeToken: string }
+  | { type: 'custom-invoice'; to: string; fname: string; invoice: InvoiceEmailData; invoiceUrl: string }
+  | { type: 'admin-custom-invoice'; to: string; invoice: InvoiceEmailData; invoiceUrl: string };
+
+export interface InvoiceEmailData {
+  invoiceNumber: string; status: string; issuedAt: Date | string; customerName: string; customerEmail: string;
+  companyName?: string | null; description: string; plan: string; billing: string; provider: string;
+  quantity: number; subtotalCents: number; taxCents: number; discountCents: number; totalCents: number; currency: string;
+  paymentReference?: string | null;
+}
 
 export interface WeeklySummaryData {
   weekStart: string; weekEnd: string;
@@ -30,12 +39,22 @@ export class NotificationsService {
   private readonly from: string;
   private readonly smtp: nodemailer.Transporter | null;
   private readonly smtpFrom: string;
+  private readonly sendgridApiKey: string;
+  private readonly sendgridFrom: string;
+  private readonly fromName: string;
+  private readonly adminEmail: string;
+  private readonly provider: string;
 
   constructor(
     @InjectQueue('notifications') private queue: Queue<EmailJob>,
     private configService: ConfigService,
   ) {
     this.from = configService.get<string>('notifications.fromEmail') ?? 'noreply@monivo.ai';
+    this.provider = configService.get<string>('notifications.provider') || (configService.get<string>('app.nodeEnv') === 'development' ? 'smtp' : configService.get<string>('app.nodeEnv') === 'production' ? 'sendgrid' : 'ses');
+    this.sendgridApiKey = configService.get<string>('notifications.sendgridApiKey') ?? '';
+    this.sendgridFrom = configService.get<string>('notifications.sendgridFromEmail') ?? this.from;
+    this.fromName = configService.get<string>('notifications.fromName') ?? 'MONIVO';
+    this.adminEmail = configService.get<string>('notifications.adminEmail') ?? '';
     const smtpHost = configService.get<string>('notifications.smtpHost') ?? '';
     const smtpUser = configService.get<string>('notifications.smtpUser') ?? '';
     const smtpPassword = configService.get<string>('notifications.smtpPassword') ?? '';
@@ -53,7 +72,9 @@ export class NotificationsService {
     const region = configService.get<string>('notifications.sesRegion') ?? 'us-east-1';
     const hasAwsCreds =
       !!configService.get<string>('aws.accessKeyId') ||
-      !!process.env.AWS_EXECUTION_ENV; // running in ECS/Lambda
+      !!process.env.AWS_EXECUTION_ENV ||
+      !!process.env.AWS_CONTAINER_CREDENTIALS_RELATIVE_URI ||
+      !!process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI;
 
     if (hasAwsCreds) {
       this.ses = new AWS.SES({ region });
@@ -63,10 +84,6 @@ export class NotificationsService {
         this.logger.warn('SMTP and AWS SES are not configured — email delivery is disabled.');
       }
     }
-  }
-
-  async queueWelcome(to: string, fname: string): Promise<void> {
-    await this.queue.add({ type: 'welcome', to, fname }, { attempts: 3, backoff: 5000 });
   }
 
   async queueEmailVerification(
@@ -94,7 +111,17 @@ export class NotificationsService {
   }
 
   isEmailDeliveryConfigured(): boolean {
-    return Boolean(this.smtp || this.ses);
+    return this.provider === 'smtp' ? Boolean(this.smtp) : this.provider === 'sendgrid' ? Boolean(this.sendgridApiKey) : Boolean(this.ses);
+  }
+
+  async queueCustomInvoice(to: string, fname: string, invoice: InvoiceEmailData, invoiceUrl: string, eventId: string): Promise<void> {
+    const eventKey = `${eventId}-${invoice.status}`;
+    await this.queue.add({ type: 'custom-invoice', to, fname, invoice, invoiceUrl }, { attempts: 5, backoff: { type: 'exponential', delay: 5000 }, jobId: `custom-invoice-user-${eventKey}` });
+    if (this.adminEmail) await this.queue.add({ type: 'admin-custom-invoice', to: this.adminEmail, invoice, invoiceUrl }, { attempts: 5, backoff: { type: 'exponential', delay: 5000 }, jobId: `custom-invoice-admin-${eventKey}` });
+  }
+
+  async queueWelcome(to: string, fname: string): Promise<void> {
+    await this.queue.add({ type: 'welcome', to, fname }, { attempts: 3, backoff: 5000 });
   }
 
   async queueTeamInvite(to: string, fname: string, companyName: string, inviterName: string, inviteUrl: string, expiresAt: Date): Promise<void> {
@@ -109,12 +136,6 @@ export class NotificationsService {
     }, { attempts: 3, backoff: 5000, jobId: `team-member-joined-${eventId}` });
   }
 
-  async queueTeamPaymentConfirmed(to: string, adminName: string, companyName: string, plan: string, seats: number, billing: string, subscriptionId: string): Promise<void> {
-    await this.queue.add({
-      type: 'team-payment-confirmed', to, adminName, companyName, plan, seats, billing, subscriptionId,
-    }, { attempts: 3, backoff: 5000, jobId: `team-payment-confirmed-${subscriptionId}` });
-  }
-
   async queueOverBudget(to: string, fname: string, category: string, amount: number): Promise<void> {
     await this.queue.add(
       { type: 'over-budget', to, fname, category, amount },
@@ -122,17 +143,21 @@ export class NotificationsService {
     );
   }
 
+  async queueNewsletterCampaign(to: string, subject: string, body: string, unsubscribeToken: string): Promise<void> {
+    await this.queue.add({ type: 'newsletter-campaign', to, subject, body, unsubscribeToken }, { attempts: 3, backoff: 5000 });
+  }
+
 
   async send(job: EmailJob): Promise<void> {
-    if (!this.smtp && !this.ses) {
-      this.logger.debug(`[dev] Email suppressed (SES not configured): ${job.type} → ${job.to}`);
-      return;
+    if (!this.isEmailDeliveryConfigured()) {
+      this.logger.warn(`Email delivery provider "${this.provider}" is not configured; suppressed ${job.type} → ${job.to}`);
+      throw new Error(`Email delivery provider "${this.provider}" is not configured.`);
     }
     const { subject, html } = this.buildEmail(job);
     try {
-      if (this.smtp) {
+      if (this.provider === 'smtp' && this.smtp) {
         await this.smtp.sendMail({
-          from: `MONIVO <${this.smtpFrom}>`,
+          from: `${this.fromName} <${this.smtpFrom}>`,
           to: job.to,
           subject,
           html,
@@ -140,7 +165,17 @@ export class NotificationsService {
         this.logger.log(`Sent ${job.type} via SMTP → ${job.to}`);
         return;
       }
-      if (!this.ses) return;
+      if (this.provider === 'sendgrid' && this.sendgridApiKey) {
+        const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${this.sendgridApiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ personalizations: [{ to: [{ email: job.to }] }], from: { email: this.sendgridFrom, name: this.fromName }, subject, content: [{ type: 'text/html', value: html }] }),
+        });
+        if (!response.ok) throw new Error(`SendGrid returned HTTP ${response.status}: ${(await response.text()).slice(0, 400)}`);
+        this.logger.log(`Sent ${job.type} via SendGrid → ${job.to}`);
+        return;
+      }
+      if (this.provider !== 'ses' || !this.ses) throw new Error(`Configured email provider "${this.provider}" is unavailable.`);
       await this.ses.sendEmail({
         Source: `MONIVO <${this.from}>`,
         Destination: { ToAddresses: [job.to] },
@@ -183,46 +218,67 @@ export class NotificationsService {
           subject: `${job.employeeName} joined ${job.companyName}`,
           html: this.teamMemberJoinedTemplate(job),
         };
-      case 'team-payment-confirmed':
+      case 'newsletter-campaign':
         return {
-          subject: `MONIVO Teams subscription active for ${job.companyName}`,
-          html: this.teamPaymentConfirmedTemplate(job),
+          subject: job.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 180),
+          html: this.newsletterTemplate(job.body, job.unsubscribeToken),
         };
+      case 'custom-invoice':
+        return { subject: job.invoice.status === 'paid' ? `MONIVO invoice ${job.invoice.invoiceNumber}` : `MONIVO invoice ${job.invoice.invoiceNumber} needs payment`, html: this.customInvoiceEmail(job.fname, job.invoice, job.invoiceUrl) };
+      case 'admin-custom-invoice':
+        return { subject: `MONIVO invoice ${job.invoice.status}: ${job.invoice.invoiceNumber}`, html: this.customInvoiceEmail(job.invoice.customerName, job.invoice, job.invoiceUrl) };
     }
   }
 
   private base(content: string): string {
-    return `<!DOCTYPE html><html><head><meta charset="utf-8">
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <style>
-  body{font-family:Arial,sans-serif;background:#0F0E0C;color:#F2EFE8;margin:0;padding:0}
-  .wrap{max-width:560px;margin:0 auto;padding:32px 24px}
-  .logo{color:#C9A84C;font-size:24px;font-weight:bold;margin-bottom:24px}
-  .card{background:#1A1916;border-radius:12px;padding:24px;margin:16px 0}
-  .teal{color:#2DC98A}.gray{color:#6E6B64;font-size:13px}
-  .btn{display:inline-block;background:#C9A84C;color:#0F0E0C;padding:12px 28px;border-radius:99px;text-decoration:none;font-weight:600;margin-top:16px}
-  .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #252320;font-size:14px}
+  body{font-family:Arial,Helvetica,sans-serif;background:#f2efe8;color:#24231f;margin:0;padding:0;-webkit-text-size-adjust:100%}
+  table{border-collapse:collapse}
+  .email-card{width:100%;max-width:600px;background:#fffefa;border:1px solid #e5e0d3;border-radius:18px;overflow:hidden}
+  .email-inner{padding:36px 40px}
+  .logo{color:#201f1b;font-size:22px;font-weight:700;letter-spacing:.04em;margin-bottom:28px}
+  h2{color:#201f1b;font-size:25px;line-height:1.25;font-weight:600;margin:0 0 12px}
+  p{color:#55534c;font-size:15px;line-height:1.65;margin:0 0 16px}
+  .card{background:#f7f4ec;border:1px solid #e9e4d8;border-radius:12px;padding:18px 20px;margin:18px 0}
+  .teal{color:#117c59}.gray{color:#77736a;font-size:13px}
+  .btn{display:inline-block;background:#c9a84c;color:#17150e!important;padding:13px 22px;border-radius:999px;text-decoration:none;font-weight:700;margin-top:8px}
+  .row{display:table;width:100%;padding:9px 0;border-bottom:1px solid #e5e0d3;font-size:14px;color:#34322c}
+  .row span,.row strong{display:table-cell;vertical-align:top}
+  .row span:last-child,.row strong:last-child{text-align:right;padding-left:12px}
+  @media only screen and (max-width:600px){.email-inner{padding:28px 22px}.logo{margin-bottom:22px}h2{font-size:22px}}
 </style></head>
-<body><div class="wrap">
-  <div class="logo">MONIVO</div>
-  ${content}
-  <p class="gray" style="margin-top:32px;">monivo.ai</p>
-</div></body></html>`;
+<body style="margin:0;padding:0;background:#f2efe8;color:#24231f;font-family:Arial,Helvetica,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2efe8" style="width:100%;background:#f2efe8">
+    <tr><td align="center" style="padding:28px 14px">
+      <table role="presentation" class="email-card" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#fffefa" style="width:100%;max-width:600px;background:#fffefa;border:1px solid #e5e0d3;border-radius:18px">
+        <tr><td class="email-inner" style="padding:36px 40px;font-family:Arial,Helvetica,sans-serif;color:#24231f;line-height:1.65">
+          <div class="logo" style="color:#201f1b;font-size:22px;font-weight:700;letter-spacing:.04em;margin:0 0 28px">MONIVO <span style="color:#c9a84c">+</span></div>
+          ${content}
+          <p class="gray" style="border-top:1px solid #e5e0d3;padding-top:18px;margin:28px 0 0;color:#77736a;font-size:13px">Thoughtful money habits, made daily.<br><a href="https://monivo.ai" style="color:#8c722e;text-decoration:none">monivo.ai</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
   }
 
   private welcomeTemplate(fname: string): string {
     const url = this.configService.get<string>('app.frontendUrl') ?? 'https://monivo.ai';
     return this.base(`
-      <h2>Welcome, ${fname}</h2>
+      <h2>Welcome, ${this.escapeHtml(fname)}</h2>
       <p>Your daily spending intelligence is ready. Every day, MONIVO tells you one number: how much you can safely spend today.</p>
-      <a href="${url}" class="btn">Open MONIVO</a>`);
+      <a href="${this.escapeHtml(url)}" class="btn">Open MONIVO</a>`);
   }
 
   private emailVerificationTemplate(fname: string, code: string, expiresInMinutes: number): string {
     return this.base(`
       <h2>Verify your email</h2>
-      <p>Hi ${fname}, enter this code in MONIVO to finish setting up your account.</p>
+      <p>Hi ${this.escapeHtml(fname)}, enter this code in MONIVO to finish setting up your account.</p>
       <div class="card" style="text-align:center">
-        <div style="font-size:32px;letter-spacing:.22em;font-weight:700;color:#C9A84C">${code}</div>
+        <div style="font-size:32px;letter-spacing:.22em;font-weight:700;color:#C9A84C">${this.escapeHtml(code)}</div>
       </div>
       <p>This code expires in ${expiresInMinutes} minutes.</p>
       <p class="gray" style="margin-top:24px;">If you did not create a MONIVO account, you can safely ignore this email.</p>`);
@@ -233,7 +289,7 @@ export class NotificationsService {
     const color = s.difference > 0 ? '#E05252' : '#2DC98A';
     const sign  = s.difference > 0 ? '+' : '';
     const rows  = s.topCategories.map(c =>
-      `<div class="row"><span style="text-transform:capitalize">${c.category}</span><span>$${c.total.toFixed(0)}</span></div>`
+      `<div class="row"><span style="text-transform:capitalize">${this.escapeHtml(c.category)}</span><span>$${c.total.toFixed(0)}</span></div>`
     ).join('');
     return this.base(`
       <h2>Your week with money</h2>
@@ -244,7 +300,7 @@ export class NotificationsService {
         <div class="row"><span>Difference</span><span style="color:${color}">${sign}$${Math.abs(s.difference).toFixed(0)}</span></div>
       </div>
       ${rows ? `<div class="card">${rows}</div>` : ''}
-      <a href="${url}" class="btn">View full report</a>`);
+      <a href="${this.escapeHtml(url)}" class="btn">View full report</a>`);
   }
 
   private streakTemplate(fname: string, days: number): string {
@@ -252,23 +308,23 @@ export class NotificationsService {
     return this.base(`
       <h2>${days}-day streak</h2>
       <p>Logging every day is the single most powerful financial habit. You are still here.</p>
-      <a href="${url}" class="btn">Log today</a>`);
+      <a href="${this.escapeHtml(url)}" class="btn">Log today</a>`);
   }
 
   private overBudgetTemplate(fname: string, category: string, amount: number): string {
     const url = this.configService.get<string>('app.frontendUrl') ?? 'https://monivo.ai';
     return this.base(`
-      <h2>Heads up, ${fname}</h2>
-      <p>Your <strong>${category}</strong> spending is $${amount.toFixed(0)} over budget this month.</p>
-      <a href="${url}" class="btn">Review budget</a>`);
+      <h2>Heads up, ${this.escapeHtml(fname)}</h2>
+      <p>Your <strong>${this.escapeHtml(category)}</strong> spending is $${amount.toFixed(0)} over budget this month.</p>
+      <a href="${this.escapeHtml(url)}" class="btn">Review budget</a>`);
   }
 
   private passwordResetTemplate(fname: string, resetUrl: string): string {
     return this.base(`
       <h2>Reset your password</h2>
-      <p>Hi ${fname}, we received a request to reset your MONIVO password.</p>
+      <p>Hi ${this.escapeHtml(fname)}, we received a request to reset your MONIVO password.</p>
       <p>Click the button below. This link expires in 30 minutes.</p>
-      <a href="${resetUrl}" class="btn">Reset password</a>
+      <a href="${this.escapeHtml(resetUrl)}" class="btn">Reset password</a>
       <p class="gray" style="margin-top:24px;">If you did not request this, you can safely ignore this email. Your password has not changed.</p>`);
   }
 
@@ -285,10 +341,29 @@ export class NotificationsService {
       <p>Hello ${this.escapeHtml(job.adminName || 'team admin')}, <strong>${this.escapeHtml(job.employeeName)}</strong> (${this.escapeHtml(job.employeeEmail)}) accepted the invitation and activated a seat in <strong>${this.escapeHtml(job.companyName)}</strong>.</p>`);
   }
 
-  private teamPaymentConfirmedTemplate(job: Extract<EmailJob, { type: 'team-payment-confirmed' }>): string {
-    return this.base(`<h2>Team subscription active</h2>
-      <p>Hello ${this.escapeHtml(job.adminName || 'team admin')}, Stripe confirmed the MONIVO Teams subscription for <strong>${this.escapeHtml(job.companyName)}</strong>.</p>
-      <p>${this.escapeHtml(job.plan)} plan · ${job.seats} seats · billed ${this.escapeHtml(job.billing)}.</p>`);
+  private newsletterTemplate(body: string, unsubscribeToken: string): string {
+    const frontendUrl = (this.configService.get<string>('app.frontendUrl') ?? 'https://monivo.ai').replace(/\/$/, '');
+    const unsubscribeUrl = `${frontendUrl}/newsletter.html?unsubscribe=${encodeURIComponent(unsubscribeToken)}`;
+    const safeBody = this.escapeHtml(body).replace(/\r?\n/g, '<br>');
+    return this.base(`<div style="line-height:1.7">${safeBody}</div>
+      <p class="gray" style="margin-top:28px">You receive this because you opted in to MONIVO updates. <a href="${this.escapeHtml(unsubscribeUrl)}">Unsubscribe</a>.</p>`);
+  }
+
+  private customInvoiceEmail(name: string, invoice: InvoiceEmailData, invoiceUrl: string): string {
+    const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: invoice.currency }).format(cents / 100);
+    const isPaid = invoice.status === 'paid';
+    return this.base(`<h2>MONIVO invoice</h2><p>Hello ${this.escapeHtml(name || 'there')}, your custom MONIVO invoice is ${isPaid ? 'ready' : 'available'}.</p>
+      <div class="card"><div class="row"><span>Invoice</span><span>${this.escapeHtml(invoice.invoiceNumber)}</span></div>
+      <div class="row"><span>Issued</span><span>${this.escapeHtml(new Date(invoice.issuedAt).toLocaleDateString('en-US'))}</span></div>
+      <div class="row"><span>Bill to</span><span>${this.escapeHtml(invoice.customerName)} · ${this.escapeHtml(invoice.customerEmail)}</span></div>
+      ${invoice.companyName ? `<div class="row"><span>Company</span><span>${this.escapeHtml(invoice.companyName)}</span></div>` : ''}
+      <div class="row"><span>${this.escapeHtml(invoice.description)} × ${invoice.quantity}</span><span>${money(invoice.subtotalCents)}</span></div>
+      ${invoice.discountCents ? `<div class="row"><span>Discount</span><span>−${money(invoice.discountCents)}</span></div>` : ''}
+      <div class="row"><span>Tax</span><span>${money(invoice.taxCents)}</span></div>
+      <div class="row"><strong>${isPaid ? 'Total paid' : 'Amount due'}</strong><strong>${money(invoice.totalCents)}</strong></div>
+      <div class="row"><span>Payment method</span><span>${this.escapeHtml(invoice.provider)}</span></div></div>
+      <a href="${this.escapeHtml(invoiceUrl)}" class="btn">View printable MONIVO invoice</a>
+      <p class="gray">This invoice was issued by MONIVO. ${isPaid ? `Payment was processed by ${this.escapeHtml(invoice.provider)}.` : 'Please update your payment method in MONIVO to settle the invoice.'}</p>`);
   }
 
   private escapeHtml(value: string): string {

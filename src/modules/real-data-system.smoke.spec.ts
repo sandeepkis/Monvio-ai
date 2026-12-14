@@ -6,6 +6,7 @@ import { defaultBudgetCategories } from './budget/budget.defaults';
 import { TeamsService } from './teams/teams.service';
 import { TeamAccount } from './teams/team-account.entity';
 import { TeamMember } from './teams/team-member.entity';
+import { BillingInvoicesService } from './payments/billing-invoices.service';
 import { User } from './users/user.entity';
 
 type Row = Record<string, any>;
@@ -78,6 +79,7 @@ describe('Real-data system smoke test', () => {
     const planFeatures = repo<Row>();
     const teams = repo<TeamAccount & Row>();
     const members = repo<TeamMember & Row>();
+    const teamPlans = repo<Row>();
 
     const config = {
       get: jest.fn((key: string) => ({
@@ -155,6 +157,7 @@ describe('Real-data system smoke test', () => {
       })),
       setActiveEnvironment: jest.fn((mode: 'test' | 'live') => ({ active: mode })),
       teamPriceCents: jest.fn((plan: string) => plan === 'growth' ? 1000 : 1200),
+      teamStripePriceId: jest.fn(() => undefined),
       secretKey: jest.fn(() => undefined),
     };
     const teamNotifications = {
@@ -162,8 +165,15 @@ describe('Real-data system smoke test', () => {
       queueTeamInvite: jest.fn().mockResolvedValue(undefined),
       queueTeamMemberJoined: jest.fn().mockResolvedValue(undefined),
       queueTeamPaymentConfirmed: jest.fn().mockResolvedValue(undefined),
+      queueTeamPurchaseConfirmation: jest.fn().mockResolvedValue(undefined),
+      queuePurchaseConfirmation: jest.fn().mockResolvedValue(undefined),
+      queueInvoicePaymentFailed: jest.fn().mockResolvedValue(undefined),
     };
-    const teamsService = new TeamsService(teams as any, members as any, config as any, paymentEnv as any, teamNotifications as any);
+    const invoiceService = {
+      invoiceUrl: jest.fn((token: string) => `https://monivo.test/invoice.html?token=${token}`),
+      listForTeam: jest.fn().mockResolvedValue([]),
+    };
+    const teamsService = new TeamsService(teams as any, members as any, config as any, paymentEnv as any, teamNotifications as any, teamPlans as any, invoiceService as any);
     const admin = new AdminService(
       config as any,
       {} as any,
@@ -172,6 +182,9 @@ describe('Real-data system smoke test', () => {
       payments as any,
       paymentEnv as any,
       teamsService,
+      repo<Row>() as any,
+      repo<Row>() as any,
+      teamNotifications as any,
     );
 
     admin.assertAdmin('admin@monivo.test');

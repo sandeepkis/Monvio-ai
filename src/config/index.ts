@@ -22,6 +22,7 @@ export const redisConfig = registerAs('redis', () => ({
   host: process.env.REDIS_HOST ?? 'localhost',
   port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
   password: process.env.REDIS_PASSWORD ?? undefined,
+  tls: process.env.REDIS_TLS === 'true',
 }));
 
 export const jwtConfig = registerAs('jwt', () => ({
@@ -48,6 +49,11 @@ export const plaidConfig = registerAs('plaid', () => ({
 }));
 
 export const notificationsConfig = registerAs('notifications', () => ({
+  provider: process.env.EMAIL_PROVIDER ?? (process.env.NODE_ENV === 'development' ? 'smtp' : 'sendgrid'),
+  sendgridApiKey: process.env.SENDGRID_API_KEY ?? '',
+  sendgridFromEmail: process.env.SENDGRID_FROM_EMAIL ?? process.env.SES_FROM_EMAIL ?? 'noreply@monivo.ai',
+  adminEmail: process.env.ADMIN_NOTIFICATION_EMAIL ?? process.env.ORDER_NOTIFICATION_EMAIL ?? process.env.ADMIN_EMAILS?.split(',')[0]?.trim() ?? '',
+  fromName: process.env.SMTP_FROM_NAME ?? 'MONIVO',
   fromEmail: process.env.SES_FROM_EMAIL ?? 'noreply@monivo.ai',
   sesRegion: process.env.SES_REGION ?? 'us-east-1',
   smtpHost: process.env.SMTP_HOST ?? '',

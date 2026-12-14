@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────
-#  MONIVO — production stack
+#  MONIVO — local demo stack only (not for public production hosting)
 #
 #  Run:        docker-compose up -d
 #  App:        http://localhost:3000
@@ -18,7 +18,7 @@ services:
       sh -c "node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js &&
              node dist/main.js"
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     environment:
       NODE_ENV:               production
       PORT:                   3000
@@ -37,6 +37,8 @@ services:
       # Redis — matches the redis service below
       REDIS_HOST:             redis
       REDIS_PORT:             6379
+      REDIS_PASSWORD:         local_demo_redis_password
+      REDIS_TLS:              'false'
 
       # Auth — change before any real deployment
       JWT_SECRET:             dev-jwt-secret-at-least-32-chars-long
@@ -118,7 +120,7 @@ services:
       POSTGRES_USER:     monivo
       POSTGRES_PASSWORD: monivo_dev
     ports:
-      - '5433:5432'     # mapped to 5433 on host to avoid conflicts with existing postgres
+      - '127.0.0.1:5433:5432' # local development access only
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -131,13 +133,13 @@ services:
   # ── Redis ──────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    command: redis-server --save 60 1 --loglevel warning
+    command: redis-server --save 60 1 --loglevel warning --requirepass local_demo_redis_password
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ['CMD-SHELL', 'redis-cli -a local_demo_redis_password ping | grep -q PONG']
       interval: 5s
       timeout: 3s
       retries: 10

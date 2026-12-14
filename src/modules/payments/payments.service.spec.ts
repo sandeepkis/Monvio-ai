@@ -8,7 +8,8 @@ import { Subscription } from './subscription.entity';
 import { User } from '../users/user.entity';
 import { TeamAccount } from '../teams/team-account.entity';
 import { TeamMember } from '../teams/team-member.entity';
-import { NotificationsService } from '../notifications/notifications.service';
+import { TeamPlanCatalog } from './team-plan.entity';
+import { BillingInvoicesService } from './billing-invoices.service';
 
 const repo = () => ({
   find: jest.fn().mockResolvedValue([]),
@@ -23,6 +24,7 @@ describe('PaymentsService', () => {
   let subscriptions: ReturnType<typeof repo>;
   let users: ReturnType<typeof repo>;
   let planFeatures: ReturnType<typeof repo>;
+  let teamPlans: ReturnType<typeof repo>;
   let config: { get: jest.Mock };
 
   beforeEach(async () => {
@@ -50,19 +52,38 @@ describe('PaymentsService', () => {
         { provide: getRepositoryToken(PlanFeature), useFactory: repo },
         { provide: getRepositoryToken(TeamAccount), useFactory: repo },
         { provide: getRepositoryToken(TeamMember), useFactory: repo },
-        { provide: NotificationsService, useValue: { queueTeamPaymentConfirmed: jest.fn() } },
+        { provide: getRepositoryToken(TeamPlanCatalog), useFactory: repo },
+        { provide: BillingInvoicesService, useValue: { issue: jest.fn().mockResolvedValue({}) } },
       ],
     }).compile();
     service = module.get(PaymentsService);
     subscriptions = module.get(getRepositoryToken(Subscription));
     users = module.get(getRepositoryToken(User));
     planFeatures = module.get(getRepositoryToken(PlanFeature));
+    teamPlans = module.get(getRepositoryToken(TeamPlanCatalog));
   });
 
   it('returns server-configured prices', async () => {
     const result = await service.getPublicConfig();
     expect(result.configured).toBe(true);
     expect(result.plans.premium.annual).toBe(72);
+  });
+
+  it('keeps team plan features and seat limits in the editable team catalog', async () => {
+    const catalog = await service.getTeamPlanCatalog();
+    expect(catalog.starter.minSeats).toBe(1);
+    expect(catalog.growth.maxSeats).toBe(99);
+    expect(catalog.growth.features).toContain('bill_calendar');
+    teamPlans.find.mockResolvedValue([{ plan: 'starter', monthlyPriceCents: 1500, annualPriceCents: 15000, minSeats: 2, maxSeats: 20, features: ['core_app'] }]);
+    const updated = await service.updateTeamPlanCatalog('starter', {
+      monthlyPriceCents: 1500,
+      annualPriceCents: 15000,
+      minSeats: 2,
+      maxSeats: 20,
+      features: ['core_app'],
+    });
+    expect(teamPlans.save).toHaveBeenCalledWith(expect.objectContaining({ plan: 'starter', monthlyPriceCents: 1500, minSeats: 2 }));
+    expect(updated.teamPlans.starter).toEqual(expect.objectContaining({ minSeats: 2, maxSeats: 20, features: ['core_app'] }));
   });
 
   it('returns an active entitlement for a paid user', async () => {

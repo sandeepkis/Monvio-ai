@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { existsSync, readFileSync } from 'fs';
+import { resolve } from 'path';
+import { parse } from 'dotenv';
 import type { SubscriptionBilling, SubscriptionPlan } from './subscription.entity';
 
 export type PaymentEnvironmentMode = 'test' | 'live';
@@ -128,9 +131,24 @@ export class PaymentEnvironmentService {
   private modeValueFor(mode: PaymentEnvironmentMode, name: string, fallbackPath: string) {
     const scoped = this.config.get<string>(`${this.envPrefix(mode)}_${name}`) ?? '';
     if (scoped) return scoped;
+    const fileValue = this.modeFileValue(mode, name);
+    if (fileValue && this.valueMatchesMode(fileValue, mode)) return fileValue;
     const fallback = this.config.get<string>(fallbackPath) ?? '';
     if (this.valueMatchesMode(fallback, mode)) return fallback;
     return '';
+  }
+
+  private modeFileValue(mode: PaymentEnvironmentMode, name: string) {
+    const nodeEnv = process.env.NODE_ENV ?? this.config.get<string>('app.nodeEnv');
+    if (nodeEnv !== 'development') return '';
+    const file = resolve(process.cwd(), mode === 'live' ? '.env' : '.env.dev');
+    try {
+      if (!existsSync(file)) return '';
+      const value = parse(readFileSync(file))[name] ?? '';
+      return value.trim();
+    } catch {
+      return '';
+    }
   }
 
   private envPrefix(mode: PaymentEnvironmentMode) {

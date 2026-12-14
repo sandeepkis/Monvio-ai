@@ -625,7 +625,7 @@
       <div class="feat-card clickable" onclick="openFeaturePage('/ocr.html')"><div class="feat-icon">📷</div><div class="feat-t">Receipt Photo Logging <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Point at any receipt — all line items extracted automatically. 97% accuracy. Image deleted from memory immediately — never stored.</div></div>
       <div class="feat-card clickable" onclick="openFeaturePage('/bills.html')"><div class="feat-icon">📅</div><div class="feat-t">Bill Calendar &amp; Alerts <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Monthly calendar with every bill marked. Danger zone detection: 3+ bills within 3 days triggers an automatic alert 3 days before.</div></div>
       <div class="feat-card"><div class="feat-icon">🌊</div><div class="feat-t">Irregular Income Mode <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">For freelancers and contractors. Log payments as they arrive. Pace-based month-end forecast and safety floor built from actual received income.</div></div>
-      <div class="feat-card clickable" onclick="openFeaturePage('/couples.html')"><div class="feat-icon">💑</div><div class="feat-t">Couples &amp; Household Mode <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gold-bg);color:var(--gold);vertical-align:middle">★ Pro</span></div><div class="feat-b">Shared safe-to-spend from combined incomes. Each person logs independently. Partner gets a 30-day trial. Your salary is never visible to them.</div></div>
+      <div class="feat-card clickable" onclick="openFeaturePage('/couples.html')"><div class="feat-icon">💑</div><div class="feat-t">Couples &amp; Household Mode <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--purple-bg);color:var(--purple);vertical-align:middle">Premium</span></div><div class="feat-b">Shared safe-to-spend from combined incomes. Each person logs independently. Partner gets a 30-day trial. Your salary is never visible to them.</div></div>
       <div class="feat-card clickable" onclick="location.href='/teams.html'"><div class="feat-icon">🏢</div><div class="feat-t">MONIVO for Teams <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--teal-bg);color:var(--teal);vertical-align:middle">Teams</span></div><div class="feat-b">Full Pro for every employee at $8/seat/month. HR admin portal shows only aggregate adoption — never individual financial data.</div></div>
     </div>
   </section>
@@ -851,6 +851,7 @@
     <div style="display:flex;gap:20px">
       <a href="#" onclick="gp('privacy');return false;" style="color:var(--ink3)">Privacy</a>
       <a href="budget_tips.html" style="color:var(--ink3)" aria-label="Budgeting tips and strategies">Budget Tips</a>
+      <a href="/newsletter.html" style="color:var(--ink3)">Newsletter</a>
       <a href="#" onclick="gp('terms');return false;" style="color:var(--ink3)">Terms</a>
       <a href="#feat" style="color:var(--ink3)">Features</a>
     </div>
@@ -1555,10 +1556,25 @@
       <div><span>Provider</span><strong id="sub-detail-provider">-</strong></div>
       <div class="wide"><span>Current period / trial</span><strong id="sub-detail-period">-</strong></div>
     </div>
+    <div class="subscription-invoices"><div class="subscription-invoices-title">MONIVO invoices</div><div id="subscription-invoice-list" class="subscription-invoices-list">Loading invoices…</div></div>
     <div class="modal-error" id="sub-modal-error" style="display:none"></div>
     <button class="modal-save" id="sub-manage-btn" onclick="manageSubscription()">Manage billing</button>
     <button class="modal-danger" id="sub-cancel-btn" onclick="cancelSubscription()">Cancel subscription</button>
     <button class="modal-cancel" onclick="mclose('subscription-modal')">Close</button>
+  </div>
+</div>
+
+<div class="modal-bg feature-upgrade-modal" id="feature-upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title" onclick="mclose('feature-upgrade-modal',event)">
+  <div class="modal feature-upgrade-card" onclick="event.stopPropagation()">
+    <button class="upgrade-close" aria-label="Close" onclick="mclose('feature-upgrade-modal')">×</button>
+    <div class="upgrade-icon" aria-hidden="true">✦</div>
+    <div class="upgrade-eyebrow">MONIVO PLANS</div>
+    <div class="modal-title" id="upgrade-modal-title">Unlock this feature</div>
+    <div class="modal-sub" id="upgrade-modal-description">Choose a plan that includes this feature.</div>
+    <div class="upgrade-plan-card"><span id="upgrade-modal-badge">Included with Pro</span><small id="upgrade-modal-current">Your current access: Starter</small></div>
+    <button class="modal-save upgrade-primary" id="upgrade-modal-cta" onclick="continueFeatureUpgrade()">Explore plans</button>
+    <button class="modal-cancel" id="upgrade-modal-secondary" onclick="secondaryFeatureUpgradeAction()">Compare all plans</button>
+    <div class="upgrade-footnote">Secure checkout · Manage or cancel your subscription anytime</div>
   </div>
 </div>
 

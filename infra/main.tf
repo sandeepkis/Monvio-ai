@@ -15,18 +15,78 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
-  default_tags { tags = { Project = "monivo", Env = var.environment } }
+  default_tags {
+    tags = {
+      Project = "monivo"
+      Env     = var.environment
+    }
+  }
 }
 
 # ── Variables ──────────────────────────────────────────────────────
-variable "aws_region"        { default = "us-east-1" }
-variable "environment"       { default = "production" }
-variable "db_password"       { sensitive = true }
-variable "jwt_secret"        { sensitive = true }
-variable "jwt_refresh_secret"{ sensitive = true }
-variable "plaid_client_id"   { sensitive = true }
-variable "plaid_secret"      { sensitive = true }
-variable "api_image_tag"     { default = "latest" }
+variable "aws_region" {
+  default = "us-east-1"
+}
+variable "environment" {
+  default = "production"
+}
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+variable "redis_password" {
+  type        = string
+  sensitive   = true
+  description = "ElastiCache AUTH token; use at least 16 characters."
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]{16,128}$", var.redis_password))
+    error_message = "redis_password must be 16–128 characters using only letters, numbers, underscore, or hyphen."
+  }
+}
+variable "jwt_secret" {
+  type      = string
+  sensitive = true
+}
+variable "jwt_refresh_secret" {
+  type      = string
+  sensitive = true
+}
+variable "plaid_client_id" {
+  type      = string
+  sensitive = true
+}
+variable "plaid_secret" {
+  type      = string
+  sensitive = true
+}
+variable "api_image_tag" {
+  default = "latest"
+}
+variable "frontend_url" {
+  type = string
+}
+variable "acm_certificate_arn" {
+  type        = string
+  description = "ACM certificate ARN in the same region as the load balancer."
+}
+variable "ses_from_email" {
+  type        = string
+  description = "Verified SES sender address for production email."
+}
+variable "payment_environment" {
+  type        = string
+  default     = "live"
+  validation {
+    condition     = contains(["test", "live"], var.payment_environment)
+    error_message = "payment_environment must be test or live."
+  }
+}
+variable "app_secrets" {
+  type        = map(string)
+  sensitive   = true
+  default     = {}
+  description = "Additional application settings/secrets, e.g. Stripe, PayPal, and admin credentials."
+}
 
 locals {
   name   = "monivo-${var.environment}"
@@ -38,7 +98,9 @@ resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_hostnames = true
   enable_dns_support   = true
-  tags = { Name = "${local.name}-vpc" }
+  tags = {
+    Name = "${local.name}-vpc"
+  }
 }
 
 resource "aws_subnet" "public" {
@@ -47,7 +109,9 @@ resource "aws_subnet" "public" {
   cidr_block        = "10.0.${count.index}.0/24"
   availability_zone = data.aws_availability_zones.available.names[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "${local.name}-public-${count.index}" }
+  tags = {
+    Name = "${local.name}-public-${count.index}"
+  }
 }
 
 resource "aws_subnet" "private" {
@@ -55,15 +119,21 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.${count.index + 10}.0/24"
   availability_zone = data.aws_availability_zones.available.names[count.index]
-  tags = { Name = "${local.name}-private-${count.index}" }
+  tags = {
+    Name = "${local.name}-private-${count.index}"
+  }
 }
 
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
-  tags   = { Name = "${local.name}-igw" }
+  tags = {
+    Name = "${local.name}-igw"
+  }
 }
 
-resource "aws_eip" "nat" { domain = "vpc" }
+resource "aws_eip" "nat" {
+  domain = "vpc"
+}
 
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
@@ -74,16 +144,30 @@ resource "aws_nat_gateway" "main" {
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
-  route { cidr_block = "0.0.0.0/0"; gateway_id = aws_internet_gateway.main.id }
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
 }
 
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
-  route { cidr_block = "0.0.0.0/0"; nat_gateway_id = aws_nat_gateway.main.id }
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
 }
 
-resource "aws_route_table_association" "public"  { count = 2; subnet_id = aws_subnet.public[count.index].id;  route_table_id = aws_route_table.public.id }
-resource "aws_route_table_association" "private" { count = 2; subnet_id = aws_subnet.private[count.index].id; route_table_id = aws_route_table.private.id }
+resource "aws_route_table_association" "public" {
+  count          = 2
+  subnet_id      = aws_subnet.public[count.index].id
+  route_table_id = aws_route_table.public.id
+}
+resource "aws_route_table_association" "private" {
+  count          = 2
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
+}
 
 data "aws_availability_zones" "available" {}
 
@@ -102,7 +186,9 @@ resource "aws_kms_alias" "monivo" {
 resource "aws_ecr_repository" "api" {
   name                 = "${local.prefix}-api"
   image_tag_mutability = "MUTABLE"
-  image_scanning_configuration { scan_on_push = true }
+  image_scanning_configuration {
+    scan_on_push = true
+  }
 }
 
 resource "aws_ecr_lifecycle_policy" "api" {
@@ -111,7 +197,7 @@ resource "aws_ecr_lifecycle_policy" "api" {
     rules = [{
       rulePriority = 1
       description  = "Keep last 10 images"
-      selection    = { tagStatus = "any"; countType = "imageCountMoreThan"; countNumber = 10 }
+      selection    = { tagStatus = "any", countType = "imageCountMoreThan", countNumber = 10 }
       action       = { type = "expire" }
     }]
   })
@@ -171,15 +257,22 @@ resource "aws_security_group" "redis" {
   }
 }
 
-resource "aws_elasticache_cluster" "redis" {
-  cluster_id           = "${local.name}-redis"
-  engine               = "redis"
-  node_type            = "cache.t4g.micro"
-  num_cache_nodes      = 1
-  parameter_group_name = "default.redis7"
-  engine_version       = "7.0"
-  subnet_group_name    = aws_elasticache_subnet_group.main.name
-  security_group_ids   = [aws_security_group.redis.id]
+resource "aws_elasticache_replication_group" "redis" {
+  replication_group_id       = "${local.name}-redis"
+  description                = "MONIVO private authenticated Redis"
+  engine                     = "redis"
+  engine_version             = "7.0"
+  node_type                   = "cache.t4g.micro"
+  parameter_group_name       = "default.redis7"
+  num_cache_clusters         = 2
+  automatic_failover_enabled = true
+  multi_az_enabled           = true
+  at_rest_encryption_enabled = true
+  transit_encryption_enabled = true
+  transit_encryption_mode    = "required"
+  auth_token                 = var.redis_password
+  subnet_group_name          = aws_elasticache_subnet_group.main.name
+  security_group_ids         = [aws_security_group.redis.id]
 }
 
 # ── Secrets Manager ────────────────────────────────────────────────
@@ -190,25 +283,34 @@ resource "aws_secretsmanager_secret" "api_secrets" {
 
 resource "aws_secretsmanager_secret_version" "api_secrets" {
   secret_id = aws_secretsmanager_secret.api_secrets.id
-  secret_string = jsonencode({
+  secret_string = jsonencode(merge(var.app_secrets, {
     JWT_SECRET         = var.jwt_secret
     JWT_REFRESH_SECRET = var.jwt_refresh_secret
     DB_PASSWORD        = var.db_password
+    REDIS_PASSWORD     = var.redis_password
     PLAID_CLIENT_ID    = var.plaid_client_id
     PLAID_SECRET       = var.plaid_secret
-  })
+  }))
 }
 
 # ── ECS Cluster ────────────────────────────────────────────────────
 resource "aws_ecs_cluster" "main" {
   name = "${local.name}-cluster"
-  setting { name = "containerInsights"; value = "enabled" }
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
 }
 
 resource "aws_security_group" "ecs_tasks" {
   name   = "${local.name}-ecs-tasks"
   vpc_id = aws_vpc.main.id
-  egress { from_port = 0; to_port = 0; protocol = "-1"; cidr_blocks = ["0.0.0.0/0"] }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
   ingress {
     from_port       = 3000
     to_port         = 3000
@@ -221,8 +323,23 @@ resource "aws_iam_role" "ecs_task_execution" {
   name = "${local.name}-ecs-exec"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{ Effect = "Allow"; Principal = { Service = "ecs-tasks.amazonaws.com" }; Action = "sts:AssumeRole" }]
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
   })
+  inline_policy {
+    name = "monivo-secrets-access"
+    policy = jsonencode({
+      Version = "2012-10-17"
+      Statement = [{
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = aws_secretsmanager_secret.api_secrets.arn
+      }]
+    })
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_exec_policy" {
@@ -234,16 +351,32 @@ resource "aws_iam_role" "ecs_task" {
   name = "${local.name}-ecs-task"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{ Effect = "Allow"; Principal = { Service = "ecs-tasks.amazonaws.com" }; Action = "sts:AssumeRole" }]
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
   })
   inline_policy {
     name = "monivo-task-policy"
     policy = jsonencode({
       Version = "2012-10-17"
       Statement = [
-        { Effect = "Allow"; Action = ["kms:Encrypt","kms:Decrypt","kms:GenerateDataKey"]; Resource = aws_kms_key.monivo.arn },
-        { Effect = "Allow"; Action = ["ses:SendEmail","ses:SendRawEmail"]; Resource = "*" },
-        { Effect = "Allow"; Action = "secretsmanager:GetSecretValue"; Resource = aws_secretsmanager_secret.api_secrets.arn },
+        {
+          Effect   = "Allow"
+          Action   = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey"]
+          Resource = aws_kms_key.monivo.arn
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["ses:SendEmail", "ses:SendRawEmail"]
+          Resource = "*"
+        },
+        {
+          Effect   = "Allow"
+          Action   = "secretsmanager:GetSecretValue"
+          Resource = aws_secretsmanager_secret.api_secrets.arn
+        },
       ]
     })
   }
@@ -267,29 +400,39 @@ resource "aws_ecs_task_definition" "api" {
     name      = "api"
     image     = "${aws_ecr_repository.api.repository_url}:${var.api_image_tag}"
     essential = true
-    portMappings = [{ containerPort = 3000; protocol = "tcp" }]
+    portMappings = [{ containerPort = 3000, protocol = "tcp" }]
     environment = [
-      { name = "NODE_ENV";        value = "production" },
-      { name = "PORT";            value = "3000" },
-      { name = "DB_HOST";         value = aws_db_instance.postgres.address },
-      { name = "DB_PORT";         value = "5432" },
-      { name = "DB_NAME";         value = "monivo" },
-      { name = "DB_USER";         value = "monivo" },
-      { name = "DB_SSL";          value = "true" },
-      { name = "REDIS_HOST";      value = aws_elasticache_cluster.redis.cache_nodes[0].address },
-      { name = "REDIS_PORT";      value = "6379" },
-      { name = "AWS_REGION";      value = var.aws_region },
-      { name = "AWS_KMS_KEY_ID";  value = aws_kms_key.monivo.key_id },
-      { name = "PLAID_ENV";       value = "production" },
-      { name = "SES_REGION";      value = var.aws_region },
+      { name = "NODE_ENV", value = "production" },
+      { name = "PORT", value = "3000" },
+      { name = "DB_HOST", value = aws_db_instance.postgres.address },
+      { name = "DB_PORT", value = "5432" },
+      { name = "DB_NAME", value = "monivo" },
+      { name = "DB_USER", value = "monivo" },
+      { name = "DB_SSL", value = "true" },
+      { name = "DB_SYNC", value = "false" },
+      { name = "FRONTEND_URL", value = var.frontend_url },
+      { name = "REDIS_HOST", value = aws_elasticache_replication_group.redis.primary_endpoint_address },
+      { name = "REDIS_PORT", value = "6379" },
+      { name = "REDIS_TLS", value = "true" },
+      { name = "AWS_REGION", value = var.aws_region },
+      { name = "AWS_KMS_KEY_ID", value = aws_kms_key.monivo.key_id },
+      { name = "PLAID_ENV", value = "production" },
+      { name = "SES_REGION", value = var.aws_region },
+      { name = "SES_FROM_EMAIL", value = var.ses_from_email },
+      { name = "EMAIL_PROVIDER", value = "ses" },
+      { name = "PAYMENT_ENVIRONMENT", value = var.payment_environment },
     ]
     secrets = [
-      { name = "JWT_SECRET";          valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:JWT_SECRET::" },
-      { name = "JWT_REFRESH_SECRET";  valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:JWT_REFRESH_SECRET::" },
-      { name = "DB_PASSWORD";         valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:DB_PASSWORD::" },
-      { name = "PLAID_CLIENT_ID";     valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:PLAID_CLIENT_ID::" },
-      { name = "PLAID_SECRET";        valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:PLAID_SECRET::" },
-    ]
+      { name = "JWT_SECRET", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:JWT_SECRET::" },
+      { name = "JWT_REFRESH_SECRET", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:JWT_REFRESH_SECRET::" },
+      { name = "DB_PASSWORD", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:DB_PASSWORD::" },
+      { name = "REDIS_PASSWORD", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:REDIS_PASSWORD::" },
+      { name = "PLAID_CLIENT_ID", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:PLAID_CLIENT_ID::" },
+      { name = "PLAID_SECRET", valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:PLAID_SECRET::" },
+    ] ++ [for name, value in var.app_secrets : {
+      name      = name
+      valueFrom = "${aws_secretsmanager_secret.api_secrets.arn}:${name}::"
+    }]
     logConfiguration = {
       logDriver = "awslogs"
       options = {
@@ -299,7 +442,7 @@ resource "aws_ecs_task_definition" "api" {
       }
     }
     healthCheck = {
-      command     = ["CMD-SHELL","wget -qO- http://localhost:3000/health/live || exit 1"]
+      command     = ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval    = 30
       timeout     = 5
       retries     = 3
@@ -312,9 +455,24 @@ resource "aws_ecs_task_definition" "api" {
 resource "aws_security_group" "alb" {
   name   = "${local.name}-alb"
   vpc_id = aws_vpc.main.id
-  ingress { from_port = 80;  to_port = 80;  protocol = "tcp"; cidr_blocks = ["0.0.0.0/0"] }
-  ingress { from_port = 443; to_port = 443; protocol = "tcp"; cidr_blocks = ["0.0.0.0/0"] }
-  egress  { from_port = 0;   to_port = 0;   protocol = "-1";  cidr_blocks = ["0.0.0.0/0"] }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_lb" "main" {
@@ -346,12 +504,25 @@ resource "aws_lb_listener" "http" {
   protocol          = "HTTP"
   default_action {
     type = "redirect"
-    redirect { port = "443"; protocol = "HTTPS"; status_code = "HTTP_301" }
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
   }
 }
 
-# HTTPS listener — add ACM cert ARN after domain setup
-# resource "aws_lb_listener" "https" { ... }
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = var.acm_certificate_arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.api.arn
+  }
+}
 
 # ── ECS Service ────────────────────────────────────────────────────
 resource "aws_ecs_service" "api" {
@@ -373,9 +544,14 @@ resource "aws_ecs_service" "api" {
     container_port   = 3000
   }
 
-  deployment_circuit_breaker { enable = true; rollback = true }
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 
-  lifecycle { ignore_changes = [desired_count] }
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
 }
 
 # ── Auto-scaling ────────────────────────────────────────────────────
@@ -394,14 +570,44 @@ resource "aws_appautoscaling_policy" "cpu" {
   scalable_dimension = aws_appautoscaling_target.api.scalable_dimension
   service_namespace  = aws_appautoscaling_target.api.service_namespace
   target_tracking_scaling_policy_configuration {
-    predefined_metric_specification { predefined_metric_type = "ECSServiceAverageCPUUtilization" }
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
     target_value = 70.0
   }
 }
 
 # ── Outputs ────────────────────────────────────────────────────────
-output "alb_dns"         { value = aws_lb.main.dns_name }
-output "ecr_url"         { value = aws_ecr_repository.api.repository_url }
-output "db_endpoint"     { value = aws_db_instance.postgres.endpoint }
-output "redis_endpoint"  { value = aws_elasticache_cluster.redis.cache_nodes[0].address }
-output "kms_key_id"      { value = aws_kms_key.monivo.key_id }
+output "alb_dns" {
+  value = aws_lb.main.dns_name
+}
+output "ecr_url" {
+  value = aws_ecr_repository.api.repository_url
+}
+output "db_endpoint" {
+  value = aws_db_instance.postgres.endpoint
+}
+output "redis_endpoint" {
+  value = aws_elasticache_replication_group.redis.primary_endpoint_address
+}
+output "kms_key_id" {
+  value = aws_kms_key.monivo.key_id
+}
+output "aws_region" {
+  value = var.aws_region
+}
+output "ecs_cluster_name" {
+  value = aws_ecs_cluster.main.name
+}
+output "ecs_service_name" {
+  value = aws_ecs_service.api.name
+}
+output "ecs_task_definition_arn" {
+  value = aws_ecs_task_definition.api.arn
+}
+output "private_subnet_ids" {
+  value = aws_subnet.private[*].id
+}
+output "ecs_security_group_id" {
+  value = aws_security_group.ecs_tasks.id
+}

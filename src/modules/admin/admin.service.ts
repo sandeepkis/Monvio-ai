@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { IsDateString, IsIn, IsOptional } from 'class-validator';
 import { IsArray } from 'class-validator';
 import { ConfigService } from '@nestjs/config';
@@ -13,7 +13,11 @@ import { PaymentsService } from '../payments/payments.service';
 import { PaymentEnvironmentMode, PaymentEnvironmentService } from '../payments/payment-environment.service';
 import { UpdateTeamAccountDto } from '../teams/teams.dto';
 import { TeamsService } from '../teams/teams.service';
+import { TeamPlanKey } from '../payments/team-plan.entity';
 import { User } from '../users/user.entity';
+import { NewsletterSubscriber } from './newsletter-subscriber.entity';
+import { NewsletterCampaign } from './newsletter-campaign.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 
 export class AdminUpdateSubscriptionDto {
   @IsIn(['pro', 'premium'])
@@ -68,7 +72,93 @@ export class AdminService {
     private readonly paymentsService: PaymentsService,
     private readonly paymentEnv: PaymentEnvironmentService,
     private readonly teamsService: TeamsService,
+    @InjectRepository(NewsletterSubscriber) private readonly newsletterSubscriberRepo: Repository<NewsletterSubscriber>,
+    @InjectRepository(NewsletterCampaign) private readonly newsletterCampaignRepo: Repository<NewsletterCampaign>,
+    private readonly notifications: NotificationsService,
   ) {}
+
+  async subscribeNewsletter(dto: { email: string; consent: boolean; source?: string }) {
+    if (dto.consent !== true) throw new BadRequestException('Newsletter consent is required.');
+    const email = dto.email.trim().toLowerCase();
+    let subscriber = await this.newsletterSubscriberRepo.findOne({ where: { email } });
+    if (subscriber) {
+      subscriber.status = 'active';
+      subscriber.unsubscribedAt = null;
+      subscriber.source = (dto.source || 'website').slice(0, 80);
+    } else {
+      subscriber = this.newsletterSubscriberRepo.create({ email, status: 'active', source: (dto.source || 'website').slice(0, 80), unsubscribedAt: null });
+    }
+    await this.newsletterSubscriberRepo.save(subscriber);
+    return { subscribed: true, message: 'You are subscribed to the MONIVO newsletter.' };
+  }
+
+  async unsubscribeNewsletter(token: string) {
+    const subscriber = await this.newsletterSubscriberRepo.findOne({ where: { unsubscribeToken: token } });
+    if (!subscriber) throw new NotFoundException('This unsubscribe link is invalid or expired.');
+    subscriber.status = 'unsubscribed';
+    subscriber.unsubscribedAt = new Date();
+    await this.newsletterSubscriberRepo.save(subscriber);
+    return { unsubscribed: true };
+  }
+
+  async newsletterData() {
+    const [activeSubscribers, unsubscribedSubscribers, subscribers, campaigns] = await Promise.all([
+      this.newsletterSubscriberRepo.count({ where: { status: 'active' } }),
+      this.newsletterSubscriberRepo.count({ where: { status: 'unsubscribed' } }),
+      this.newsletterSubscriberRepo.find({ order: { createdAt: 'DESC' }, take: 200 }),
+      this.newsletterCampaignRepo.find({ order: { createdAt: 'DESC' }, take: 100 }),
+    ]);
+    return {
+      activeSubscribers,
+      unsubscribedSubscribers,
+      subscribers: subscribers.map(({ id, email, status, source, createdAt, unsubscribedAt }) => ({ id, email, status, source, createdAt, unsubscribedAt })),
+      campaigns,
+      emailDeliveryConfigured: this.notifications.isEmailDeliveryConfigured(),
+    };
+  }
+
+  async campaigns() {
+    return this.newsletterCampaignRepo.find({ order: { createdAt: 'DESC' }, take: 100 });
+  }
+
+  async createCampaign(dto: { subject: string; body: string }) {
+    const campaign = this.newsletterCampaignRepo.create({ subject: dto.subject.trim(), body: dto.body.trim(), status: 'draft', recipientCount: 0, sentAt: null });
+    return this.newsletterCampaignRepo.save(campaign);
+  }
+
+  async updateCampaign(id: string, dto: { subject: string; body: string }) {
+    const campaign = await this.newsletterCampaignRepo.findOne({ where: { id } });
+    if (!campaign) throw new NotFoundException('Campaign not found.');
+    if (campaign.status !== 'draft') throw new BadRequestException('Only draft campaigns can be edited.');
+    campaign.subject = dto.subject.trim();
+    campaign.body = dto.body.trim();
+    return this.newsletterCampaignRepo.save(campaign);
+  }
+
+  async queueCampaign(id: string) {
+    if (!this.notifications.isEmailDeliveryConfigured()) throw new ServiceUnavailableException('Email delivery is not configured. Configure SES or SMTP before sending a campaign.');
+    const campaign = await this.newsletterCampaignRepo.findOne({ where: { id } });
+    if (!campaign) throw new NotFoundException('Campaign not found.');
+    if (campaign.status !== 'draft') throw new BadRequestException('Only draft campaigns can be queued.');
+    const audience = await this.newsletterSubscriberRepo.find({ where: { status: 'active' }, order: { createdAt: 'ASC' }, take: 10000 });
+    if (!audience.length) throw new BadRequestException('There are no opted-in newsletter subscribers yet.');
+    let queued = 0;
+    try {
+      for (const subscriber of audience) {
+        await this.notifications.queueNewsletterCampaign(subscriber.email, campaign.subject, campaign.body, subscriber.unsubscribeToken);
+        queued += 1;
+      }
+      campaign.status = 'queued';
+      campaign.recipientCount = queued;
+      campaign.sentAt = new Date();
+      return await this.newsletterCampaignRepo.save(campaign);
+    } catch (error) {
+      campaign.status = 'failed';
+      campaign.recipientCount = queued;
+      await this.newsletterCampaignRepo.save(campaign);
+      throw new ServiceUnavailableException(`Campaign queue stopped after ${queued} of ${audience.length} messages. Check delivery status before retrying.`);
+    }
+  }
 
   assertAdmin(email: string) {
     const admins = (this.config.get<string>('admin.emails') ?? '')
@@ -88,6 +178,10 @@ export class AdminService {
       this.subscriptionRepo.count({ where: { status: 'active' } }),
       this.subscriptionRepo.count({ where: { status: 'incomplete' } }),
       this.teamsService.listAccounts(100),
+    ]);
+    const [signupTrend, subscriptionTrend] = await Promise.all([
+      this.monthlyCountSeries('users'),
+      this.monthlyCountSeries('subscriptions'),
     ]);
 
     const revenueRows = await this.subscriptionRepo
@@ -118,6 +212,8 @@ export class AdminService {
         billing: row.billing,
         count: Number(row.count),
       })),
+      signupTrend,
+      subscriptionTrend,
     };
   }
 
@@ -172,6 +268,10 @@ export class AdminService {
     return this.paymentsService.updatePlanFeatures(plan, dto.features ?? []);
   }
 
+  async updateTeamPlan(plan: TeamPlanKey, dto: { monthlyPriceCents: number; annualPriceCents: number; minSeats: number; maxSeats: number; features: FeatureKey[]; stripePriceMonthlyId?: string | null; stripePriceAnnualId?: string | null }) {
+    return this.paymentsService.updateTeamPlanCatalog(plan, dto);
+  }
+
   async teams(limit = 50) {
     return this.teamsService.listAccounts(limit);
   }
@@ -201,6 +301,15 @@ export class AdminService {
   async updateSubscription(id: string, dto: AdminUpdateSubscriptionDto) {
     const subscription = await this.subscriptionRepo.findOne({ where: { id } });
     if (!subscription) throw new NotFoundException('Subscription not found');
+    const providerManaged = subscription.paymentProvider !== 'admin' && Boolean(subscription.stripeSubscriptionId || subscription.paypalSubscriptionId);
+    if (providerManaged && (
+      (dto.plan !== undefined && dto.plan !== subscription.plan) ||
+      (dto.billing !== undefined && dto.billing !== subscription.billing) ||
+      (dto.status !== undefined && dto.status !== subscription.status) ||
+      dto.currentPeriodEnd !== undefined
+    )) {
+      throw new BadRequestException('This subscription is managed by its payment provider. Update it in Stripe or PayPal; webhook events will sync app access.');
+    }
     if (dto.plan !== undefined) subscription.plan = dto.plan;
     if (dto.billing !== undefined) subscription.billing = dto.billing;
     if (dto.status !== undefined) subscription.status = dto.status;
@@ -570,6 +679,9 @@ export class AdminService {
       tables: [
         { title: 'Product usage', columns: ['Metric', 'Value'], rows: [['Total users', summary.users], ['Active users', summary.activeUsers], ['Transaction entries', entries], ['Goals created', goals], ['Plaid items', plaidItems]] },
       ],
+      charts: section === 'funnel'
+        ? [{ title: 'New account signups', subtitle: 'Monthly account creation trend from the live database. Conversion events are not tracked yet.', series: summary.signupTrend, color: '#1D9E75' }]
+        : [],
     };
   }
 
@@ -597,10 +709,10 @@ export class AdminService {
       connected: true,
       title: this.titleize(section),
       metrics: [
-        { label: 'New users 30d', value: newUsers30 },
-        { label: 'New subscriptions 30d', value: activeSubs30 },
-        { label: 'Team leads 30d', value: newTeams30 },
-        { label: 'Revenue base', value: totalMrr, format: 'currency' },
+        { label: 'New account signups (30d)', value: newUsers30 },
+        { label: 'New subscriptions (30d)', value: activeSubs30 },
+        { label: 'New team accounts (30d)', value: newTeams30 },
+        { label: 'Current MRR estimate', value: totalMrr, format: 'currency' },
       ],
       tables: [
         {
@@ -615,6 +727,10 @@ export class AdminService {
           ],
         },
       ],
+      charts: [],
+      note: section === 'social' || section === 'paid-ads'
+        ? 'Social and advertising accounts are not connected. Followers, impressions, spend, clicks, and ROAS are unavailable until a provider integration is configured.'
+        : 'Newsletter subscribers and campaign drafts are managed in the Newsletter and Campaigns sections. Email opens and clicks are not tracked.',
     };
   }
 
@@ -648,6 +764,26 @@ export class AdminService {
       return Number(rows[0]?.[field] ?? 0);
     } catch {
       return 0;
+    }
+  }
+
+  private async monthlyCountSeries(table: 'users' | 'subscriptions') {
+    try {
+      return await this.dataSource.query<Array<{ label: string; value: number | string }>>(`
+        WITH months AS (
+          SELECT date_trunc('month', CURRENT_DATE) - (n || ' months')::interval AS month_start
+          FROM generate_series(5, 0, -1) AS n
+        )
+        SELECT to_char(months.month_start, 'Mon') AS label,
+          COUNT(${table}.id)::int AS value
+        FROM months
+        LEFT JOIN ${table} ON ${table}.created_at >= months.month_start
+          AND ${table}.created_at < months.month_start + interval '1 month'
+        GROUP BY months.month_start
+        ORDER BY months.month_start
+      `).then((rows) => rows.map((row) => ({ label: String(row.label), value: Number(row.value) })));
+    } catch {
+      return [];
     }
   }
 

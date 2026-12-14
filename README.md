@@ -236,47 +236,58 @@ npm run test:cov
 npm run test:watch
 ```
 
-## Deployment to AWS ECS
+## Production deployment
+
+Use the detailed [deployment runbook](DEPLOYMENT_RUNBOOK.md) for a start-to-finish AWS or GoDaddy VPS launch, including DNS, secrets, first deploy, health checks, backups, and rollback.
+
+The repository supports AWS ECS/Fargate and a single VPS with Docker Compose. Neither path deploys automatically from a Git push. Review and supply production secrets before provisioning infrastructure. Do not use the demo `docker-compose.yml` for production; it contains local-only credentials and a demo seed service.
+
+### AWS ECS/Fargate
+
+The Terraform stack creates a VPC, ALB, ECS service, encrypted RDS, an authenticated Redis replication group with TLS and at-rest encryption, KMS, ECR, Secrets Manager, and CloudWatch logs. Redis accepts connections only from the API task security group. First create the S3 state bucket and DynamoDB lock table named in `infra/main.tf`, request/validate an ACM certificate in the same AWS region, and create/verify an SES sender identity. Copy `infra/production.auto.tfvars.example` to `infra/production.auto.tfvars`, fill it with unique secrets and production endpoints, then run:
 
 ```bash
-# 1. Provision infrastructure (first time only)
 cd infra
 terraform init
-terraform apply \
-  -var="db_password=STRONG_PASSWORD" \
-  -var="jwt_secret=32_CHAR_SECRET" \
-  -var="jwt_refresh_secret=32_CHAR_REFRESH_SECRET" \
-  -var="plaid_client_id=YOUR_PLAID_ID" \
-  -var="plaid_secret=YOUR_PLAID_SECRET"
+terraform validate
 
-# 2. Build and push Docker image
+# Provision ECR first so the initial image exists before ECS starts.
+terraform apply -target=aws_ecr_repository.api
 ECR_URL=$(terraform output -raw ecr_url)
-aws ecr get-login-password | docker login --username AWS --password-stdin $ECR_URL
-docker build -t $ECR_URL:latest .
-docker push $ECR_URL:latest
+AWS_REGION=$(terraform output -raw aws_region)
+aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_URL"
+docker build --platform linux/amd64 --target production -t "$ECR_URL:latest" ..
+docker push "$ECR_URL:latest"
 
-# 3. Deploy (CI/CD does this automatically on push to main)
-aws ecs update-service \
-  --cluster monivo-production-cluster \
-  --service monivo-production-api \
-  --force-new-deployment
+# Provision the remaining services, then run the migration/deploy job.
+terraform apply
+./deploy.sh
 ```
 
-## Environment variables
+The `app_secrets` map is written to Secrets Manager and injected into ECS. Add the Stripe and PayPal values under the exact environment variable names shown in `.env.example`; use the live values for `PAYMENT_ENVIRONMENT=live`. Keep test credentials only under `TEST_*` keys if the admin will switch environments. Terraform state contains secret values, so the S3 bucket must be private and encrypted and access limited to deployment operators.
 
-See `.env.example` for all available configuration. Required at minimum:
+`./deploy.sh` pushes the built image, runs a one-off ECS task for database migrations, and only then forces the service rollout. If migrations fail, the existing service is left running. Point the domain at the ALB DNS name from `terraform output alb_dns` only after the first deploy completes. AWS email uses SES; make sure the sender identity and production sending access are approved. No CI/CD workflow is included, so image builds and ECS updates are manual until a pipeline is added.
 
-- `DB_PASSWORD` — PostgreSQL password
-- `JWT_SECRET` — min 32 chars, for access tokens
-- `JWT_REFRESH_SECRET` — min 32 chars, for refresh tokens
+### VPS with Docker Compose
 
-Optional for core functionality (no-ops gracefully in dev):
-- `AWS_KMS_KEY_ID` — encrypts Plaid access tokens. Without this, base64-only (dev only)
-- `PLAID_CLIENT_ID` + `PLAID_SECRET` — bank sync
-- SES domain verification for email delivery
+Use `docker-compose.vps.yml`; it runs the API, PostgreSQL, password-protected Redis, and Caddy for automatic HTTPS. The proxy and data services use separate Docker networks, and PostgreSQL/Redis have no host-published ports or demo seed. Create DNS A/AAAA records for the server, open inbound TCP 80/443, then:
 
-Production deployments must keep `DB_SYNC=false` and run `npm run migration:run`
-before starting a new application version.
+```bash
+cp deploy/vps.env.example .env.production
+# Edit .env.production: domain, unique passwords, JWT secrets, payment and email credentials.
+docker compose --env-file .env.production -f docker-compose.vps.yml up -d --build
+```
+
+The API container applies migrations before starting. Configure database and volume backups, OS security updates, and monitoring before using real customer data. Use Stripe/PayPal live credentials only for real production; use test credentials with `PAYMENT_ENVIRONMENT=test` during checkout verification. Do not commit `.env.production`.
+
+For a public VPS, configure the host firewall to allow only SSH from your administration IP plus TCP 80/443 for web traffic. Do not open 3000, 5432, or 6379. Use unique generated DB, Redis, and JWT secrets; enable automatic security updates and review authentication logs. This reduces exposure but cannot guarantee a server is attack-proof.
+
+### Pre-deploy checks
+
+- Build with `npm ci && npm run build`; container installs must run dependency scripts because native modules such as bcrypt require them.
+- Keep `DB_SYNC=false`; apply migrations and verify `/health/ready` returns healthy.
+- Configure verified email delivery (SES on AWS, or SMTP/SendGrid on VPS), payment webhooks, public URLs, and backup/restore procedures.
+- Run the unit suite with `npm test -- --runInBand`. Live payment and email flows need provider sandbox accounts and a designated recipient; never verify them by charging or mailing arbitrary addresses.
 
 ## Architecture decisions
 

@@ -210,6 +210,9 @@ describe('Admin dashboard live analytics smoke', () => {
       paymentsService,
       paymentEnv,
       teamsService,
+      { count: jest.fn(async () => 0), find: jest.fn(async () => []), findOne: jest.fn(), create: jest.fn((x:any)=>x), save: jest.fn(async (x:any)=>x) } as any,
+      { find: jest.fn(async () => []), findOne: jest.fn(), create: jest.fn((x:any)=>x), save: jest.fn(async (x:any)=>x) } as any,
+      { isEmailDeliveryConfigured: jest.fn(() => false), queueNewsletterCampaign: jest.fn() } as any,
     );
   });
 
@@ -263,9 +266,9 @@ describe('Admin dashboard live analytics smoke', () => {
       expect.objectContaining({ label: 'Team MRR', value: 175, format: 'currency' }),
     ]));
     expect(marketing.metrics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ label: 'New users 30d', value: 18 }),
-      expect.objectContaining({ label: 'New subscriptions 30d', value: 6 }),
-      expect.objectContaining({ label: 'Team leads 30d', value: 2 }),
+      expect.objectContaining({ label: 'New account signups (30d)', value: 18 }),
+      expect.objectContaining({ label: 'New subscriptions (30d)', value: 6 }),
+      expect.objectContaining({ label: 'New team accounts (30d)', value: 2 }),
     ]));
   });
 

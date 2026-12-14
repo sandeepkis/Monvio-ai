@@ -26,7 +26,8 @@ import { PlanFeature } from './plan-feature.entity';
 import { PaymentEnvironmentService } from './payment-environment.service';
 import { TeamAccount } from '../teams/team-account.entity';
 import { TeamMember } from '../teams/team-member.entity';
-import { NotificationsService } from '../notifications/notifications.service';
+import { TeamPlanCatalog, TeamPlanKey } from './team-plan.entity';
+import { BillingInvoicesService } from './billing-invoices.service';
 
 type StripeObject = Record<string, any>;
 type PaymentObject = Record<string, any>;
@@ -47,8 +48,10 @@ export class PaymentsService {
     private readonly teamRepo: Repository<TeamAccount>,
     @InjectRepository(TeamMember)
     private readonly teamMemberRepo: Repository<TeamMember>,
+    @InjectRepository(TeamPlanCatalog)
+    private readonly teamPlanRepo: Repository<TeamPlanCatalog>,
     private readonly paymentEnv: PaymentEnvironmentService,
-    private readonly notifications: NotificationsService,
+    private readonly billingInvoices: BillingInvoicesService,
   ) {}
 
   async getPublicConfig() {
@@ -74,7 +77,7 @@ export class PaymentsService {
         configured: Boolean(paypalClientId && this.paymentEnv.paypalClientSecret()),
         plans: paypalPlans,
       },
-      plans: this.publicPrices(),
+      plans: { ...this.publicPrices(), team: await this.publicTeamPrices() },
     };
   }
 
@@ -189,7 +192,6 @@ export class PaymentsService {
       paypalPlanId: planId,
       currentPeriodEnd,
     }));
-
     return {
       subscriptionId: paypalSubscription.id,
       status,
@@ -204,7 +206,7 @@ export class PaymentsService {
     if (!existing) throw new BadRequestException('Stripe subscription is not linked to this account.');
 
     const subscription = await this.stripeGet(
-      `/v1/subscriptions/${encodeURIComponent(dto.subscriptionId)}`,
+      `/v1/subscriptions/${encodeURIComponent(dto.subscriptionId)}?expand[]=latest_invoice`,
       this.requireSecretKey(),
     );
     const status = subscription.status ?? existing.status;
@@ -232,7 +234,7 @@ export class PaymentsService {
     const access = await this.resolveAccessPlan(userId);
     if (access.team) {
       return {
-        plan: 'enterprise',
+        plan: access.team.plan,
         status: access.team.status,
         trialEndsAt: access.user?.trialEndsAt ?? null,
         subscription: {
@@ -310,7 +312,74 @@ export class PaymentsService {
     const features = FEATURE_KEYS.map((key) => FEATURE_CATALOG[key]);
     const plans = await this.getPlanFeatureMap();
 
-    return { plans, features };
+    return { plans, features, teamPlans: await this.getTeamPlanCatalog() };
+  }
+
+  async getTeamPlanCatalog() {
+    const configured = await this.teamPlanRepo.find();
+    const byPlan = new Map(configured.map((row) => [row.plan, row]));
+    const paymentEnvironment = this.paymentEnv.getActiveEnvironment().active;
+    const defaults: Record<TeamPlanKey, Omit<TeamPlanCatalog, 'updatedAt'>> = {
+      starter: { plan: 'starter', monthlyPriceCents: 1200, annualPriceCents: 9600, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 1, maxSeats: 24, features: ['core_app', 'income', 'budget', 'entries', 'streak', 'goals', 'reports'] },
+      growth: { plan: 'growth', monthlyPriceCents: 1000, annualPriceCents: 8400, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 25, maxSeats: 99, features: ['core_app', 'income', 'budget', 'entries', 'streak', 'goals', 'reports', 'ai_recommendations', 'subscription_detector', 'bill_calendar', 'receipt_ocr', 'true_cost_full'] },
+      enterprise: { plan: 'enterprise', monthlyPriceCents: 1200, annualPriceCents: 8400, testStripePriceMonthlyId: null, testStripePriceAnnualId: null, liveStripePriceMonthlyId: null, liveStripePriceAnnualId: null, minSeats: 100, maxSeats: 10000, features: FEATURE_KEYS },
+    };
+    return (Object.keys(defaults) as TeamPlanKey[]).reduce((map, plan) => {
+      const row = byPlan.get(plan) ?? defaults[plan];
+      map[plan] = {
+        plan,
+        monthlyPriceCents: Number(row.monthlyPriceCents),
+        annualPriceCents: Number(row.annualPriceCents),
+        minSeats: Number(row.minSeats),
+        maxSeats: Number(row.maxSeats),
+        features: this.uniqueFeatures(row.features ?? []),
+        stripePriceIds: {
+          monthly: (paymentEnvironment === 'live' ? row.liveStripePriceMonthlyId : row.testStripePriceMonthlyId) || this.paymentEnv.teamStripePriceId(plan, 'monthly'),
+          annual: (paymentEnvironment === 'live' ? row.liveStripePriceAnnualId : row.testStripePriceAnnualId) || this.paymentEnv.teamStripePriceId(plan, 'annual'),
+        },
+        paymentEnvironment,
+      };
+      return map;
+    }, {} as Record<TeamPlanKey, Record<string, unknown>>);
+  }
+
+  async updateTeamPlanCatalog(plan: TeamPlanKey, dto: { monthlyPriceCents: number; annualPriceCents: number; minSeats: number; maxSeats: number; features: FeatureKey[]; stripePriceMonthlyId?: string | null; stripePriceAnnualId?: string | null }) {
+    if (!['starter', 'growth', 'enterprise'].includes(plan)) throw new BadRequestException('Unknown team plan.');
+    if (dto.minSeats < 1 || dto.maxSeats < dto.minSeats || dto.maxSeats > 10000) throw new BadRequestException('Seat limits must be between 1 and 10,000, with max seats at least min seats.');
+    if (dto.monthlyPriceCents < 0 || dto.annualPriceCents < 0) throw new BadRequestException('Team plan prices cannot be negative.');
+    for (const priceId of [dto.stripePriceMonthlyId, dto.stripePriceAnnualId]) {
+      if (priceId && !/^price_[A-Za-z0-9]+$/.test(priceId)) throw new BadRequestException('Stripe price IDs must start with price_.');
+    }
+    const environment = this.paymentEnv.getActiveEnvironment().active;
+    const priceIdFields = environment === 'live'
+      ? { liveStripePriceMonthlyId: dto.stripePriceMonthlyId ?? null, liveStripePriceAnnualId: dto.stripePriceAnnualId ?? null }
+      : { testStripePriceMonthlyId: dto.stripePriceMonthlyId ?? null, testStripePriceAnnualId: dto.stripePriceAnnualId ?? null };
+    await this.teamPlanRepo.save(this.teamPlanRepo.create({
+      plan,
+      monthlyPriceCents: dto.monthlyPriceCents,
+      annualPriceCents: dto.annualPriceCents,
+      minSeats: dto.minSeats,
+      maxSeats: dto.maxSeats,
+      features: this.uniqueFeatures(dto.features ?? []),
+      ...priceIdFields,
+    }));
+    return this.getFeatureCatalog();
+  }
+
+  private async publicTeamPrices() {
+    const catalog = await this.getTeamPlanCatalog();
+    return {
+      ...Object.fromEntries(Object.entries(catalog).map(([plan, row]: [string, any]) => [plan, {
+        monthly: row.monthlyPriceCents / 100,
+        annual: row.annualPriceCents / 1200,
+        priceIds: row.stripePriceIds,
+        minSeats: row.minSeats,
+        maxSeats: row.maxSeats,
+        features: row.features,
+      }])),
+      quantityMinimum: 1,
+      billingUnit: 'per seat',
+    };
   }
 
   async updatePlanFeatures(plan: AccessPlan, features: FeatureKey[]) {
@@ -333,6 +402,8 @@ export class PaymentsService {
         plans[row.plan] = this.uniqueFeatures(row.features ?? []);
       }
     }
+    const teamPlans = await this.getTeamPlanCatalog();
+    for (const plan of ['starter', 'growth', 'enterprise'] as const) plans[plan] = teamPlans[plan].features as FeatureKey[];
 
     return plans;
   }
@@ -387,7 +458,7 @@ export class PaymentsService {
         where: { adminEmail: email, status: billableStates },
         order: { createdAt: 'DESC' },
       });
-      if (ownedTeam) return { plan: 'enterprise', subscription, user, team: ownedTeam };
+      if (ownedTeam) return { plan: ownedTeam.plan, subscription, user, team: ownedTeam };
 
       const member = await this.teamMemberRepo.findOne({
         where: { email, status: In(['active', 'pending']) },
@@ -398,7 +469,7 @@ export class PaymentsService {
           where: { id: member.teamId, status: billableStates },
         });
         if (team) {
-          return { plan: 'enterprise', subscription, user, team };
+          return { plan: team.plan, subscription, user, team };
         }
       }
     }
@@ -498,6 +569,7 @@ export class PaymentsService {
         await this.activateTeamFromCheckout(object);
         break;
       case 'invoice.payment_succeeded':
+      case 'invoice.paid':
         await this.markInvoicePaid(object);
         break;
       case 'invoice.payment_failed':
@@ -525,28 +597,12 @@ export class PaymentsService {
       return;
     }
     if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return;
-    const alreadyActive = team.status === 'active';
     team.status = 'active';
     team.stripeCustomerId = typeof session.customer === 'string' ? session.customer : session.customer?.id ?? null;
     team.stripeSubscriptionId = typeof session.subscription === 'string'
       ? session.subscription
       : session.subscription?.id ?? team.stripeSubscriptionId;
     await this.teamRepo.save(team);
-    if (!alreadyActive && team.stripeSubscriptionId) {
-      try {
-        await this.notifications.queueTeamPaymentConfirmed(
-          team.adminEmail,
-          team.adminName,
-          team.companyName,
-          team.plan,
-          team.seatCount,
-          team.billing,
-          team.stripeSubscriptionId,
-        );
-      } catch (error) {
-        this.logger.error(`Could not queue team payment notice for team ${team.id}`, error);
-      }
-    }
   }
 
   private async syncTeamSubscription(subscription: StripeObject): Promise<boolean> {
@@ -610,6 +666,35 @@ export class PaymentsService {
         },
       );
     }
+    if (event.event_type === 'PAYMENT.SALE.COMPLETED' || event.event_type === 'PAYMENT.SALE.DENIED') {
+      const subscriptionId = String(resource.billing_agreement_id ?? '');
+      const subscription = subscriptionId
+        ? await this.subscriptionRepo.findOne({ where: { paypalSubscriptionId: subscriptionId } })
+        : null;
+      if (subscription) {
+        const money = resource.amount ?? {};
+        const amount = money.value ?? money.total;
+        const currency = money.currency_code ?? money.currency ?? 'USD';
+        const totalCents = amount == null ? 0 : Math.round(Number(amount) * 100);
+        await this.billingInvoices.issue({
+          externalInvoiceId: `paypal:${resource.id}`,
+          userId: subscription.userId,
+          customerName: subscription.name || subscription.email,
+          customerEmail: subscription.email,
+          plan: subscription.plan,
+          billing: subscription.billing,
+          provider: 'paypal',
+          description: `MONIVO ${subscription.plan} ${subscription.billing} subscription`,
+          quantity: 1,
+          subtotalCents: totalCents,
+          totalCents,
+          currency: String(currency).toUpperCase(),
+          paymentReference: String(resource.id),
+          paidAt: resource.create_time ? new Date(resource.create_time) : null,
+          status: event.event_type === 'PAYMENT.SALE.COMPLETED' ? 'paid' : 'payment_failed',
+        });
+      }
+    }
     return { received: true };
   }
 
@@ -620,13 +705,83 @@ export class PaymentsService {
   private async markInvoiceStatus(invoice: StripeObject, status: string) {
     const subscriptionId = typeof invoice.subscription === 'string'
       ? invoice.subscription
-      : invoice.subscription?.id;
+      : invoice.subscription?.id ?? invoice.parent?.subscription_details?.subscription;
     if (!subscriptionId) return;
 
-    await this.subscriptionRepo.update(
-      { stripeSubscriptionId: subscriptionId },
-      { status },
-    );
+    const [subscription, linkedTeam] = await Promise.all([
+      this.subscriptionRepo.findOne({ where: { stripeSubscriptionId: subscriptionId } }),
+      this.teamRepo.findOne({ where: { stripeSubscriptionId: subscriptionId } }),
+    ]);
+    const teamId = invoice.subscription_details?.metadata?.team_id ?? invoice.parent?.subscription_details?.metadata?.team_id;
+    const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id;
+    const team = linkedTeam
+      || (teamId ? await this.teamRepo.findOne({ where: { id: teamId } }) : null)
+      || (customerId ? await this.teamRepo.findOne({ where: { stripeCustomerId: customerId } }) : null);
+    if (subscription) {
+      await this.subscriptionRepo.update({ id: subscription.id }, { status });
+      if (status === 'active' || status === 'past_due') {
+        const customerName = subscription.name || subscription.email;
+        const lines = Array.isArray(invoice.lines?.data) ? invoice.lines.data : [];
+        const description = lines.map((line: StripeObject) => line.description).filter(Boolean).join('; ') || `MONIVO ${subscription.plan} ${subscription.billing} subscription`;
+        const taxCents = Array.isArray(invoice.total_tax_amounts)
+          ? invoice.total_tax_amounts.reduce((sum: number, tax: StripeObject) => sum + Number(tax.amount || 0), 0)
+          : Math.max(0, Number(invoice.amount_paid ?? invoice.total ?? 0) - Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? invoice.amount_paid ?? 0));
+        const totalCents = Number(invoice.amount_paid ?? invoice.total ?? 0);
+        await this.billingInvoices.issue({
+          externalInvoiceId: `stripe:${invoice.id || subscriptionId}`,
+          userId: subscription.userId,
+          customerName,
+          customerEmail: subscription.email,
+          plan: subscription.plan,
+          billing: subscription.billing,
+          provider: 'stripe',
+          description,
+          quantity: lines.reduce((sum: number, line: StripeObject) => sum + Number(line.quantity || 0), 0) || 1,
+          subtotalCents: Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? totalCents),
+          taxCents,
+          discountCents: Math.max(0, Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? 0) + taxCents - totalCents),
+          totalCents,
+          currency: String(invoice.currency || 'usd').toUpperCase(),
+          paymentReference: String(invoice.payment_intent ?? invoice.charge ?? ''),
+          paidAt: invoice.status_transitions?.paid_at ? new Date(Number(invoice.status_transitions.paid_at) * 1000) : null,
+          status: status === 'active' ? 'paid' : 'payment_failed',
+        });
+      }
+    }
+    if (team) {
+      if (!team.stripeSubscriptionId) team.stripeSubscriptionId = subscriptionId;
+      if (status === 'active' && ['pending_payment', 'past_due'].includes(team.status)) team.status = 'active';
+      if (status === 'past_due') team.status = 'past_due';
+      await this.teamRepo.save(team);
+      if (status === 'active' || status === 'past_due') {
+        const lines = Array.isArray(invoice.lines?.data) ? invoice.lines.data : [];
+        const description = lines.map((line: StripeObject) => line.description).filter(Boolean).join('; ') || `MONIVO ${team.plan} team subscription`;
+        const totalCents = Number(invoice.amount_paid ?? invoice.total ?? 0);
+        const taxCents = Array.isArray(invoice.total_tax_amounts)
+          ? invoice.total_tax_amounts.reduce((sum: number, tax: StripeObject) => sum + Number(tax.amount || 0), 0)
+          : Math.max(0, totalCents - Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? totalCents));
+        await this.billingInvoices.issue({
+          externalInvoiceId: `stripe:${invoice.id || subscriptionId}`,
+          teamId: team.id,
+          customerName: team.adminName,
+          customerEmail: team.adminEmail,
+          companyName: team.companyName,
+          plan: team.plan,
+          billing: team.billing,
+          provider: 'stripe',
+          description,
+          quantity: team.seatCount,
+          subtotalCents: Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? totalCents),
+          taxCents,
+          discountCents: Math.max(0, Number(invoice.subtotal_excluding_tax ?? invoice.subtotal ?? 0) + taxCents - totalCents),
+          totalCents,
+          currency: String(invoice.currency || 'usd').toUpperCase(),
+          paymentReference: String(invoice.payment_intent ?? invoice.charge ?? ''),
+          paidAt: invoice.status_transitions?.paid_at ? new Date(Number(invoice.status_transitions.paid_at) * 1000) : null,
+          status: status === 'active' ? 'paid' : 'payment_failed',
+        });
+      }
+    }
   }
 
   private async syncSubscription(subscription: StripeObject) {

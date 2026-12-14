@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>MONIVO invoice</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d0f0d;--card:#171a17;--line:#2a302c;--text:#f2f0e8;--muted:#9da49d;--gold:#dbb84e;--green:#1bc89b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#18201b 0,#0d0f0d 50%);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:36px 16px}
+    .wrap{max-width:760px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{font-family:Georgia,serif;letter-spacing:.12em;font-size:22px}.brand b{color:var(--gold);font-weight:400}.actions{display:flex;gap:9px}.btn{border:1px solid var(--line);border-radius:999px;background:#1a1f1a;color:var(--text);padding:10px 16px;font:inherit;cursor:pointer;text-decoration:none}.btn.primary{background:var(--gold);border-color:var(--gold);color:#17150e;font-weight:650}
+    .paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,48px);box-shadow:0 24px 90px #0005}.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:26px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}h1{font:400 clamp(32px,6vw,44px)/1.15 Georgia,serif;margin:8px 0}.number{font:600 16px ui-monospace,monospace;color:var(--gold)}.paid{display:inline-flex;align-items:center;gap:7px;border:1px solid #1c735b;background:#11251e;color:var(--green);padding:7px 11px;border-radius:99px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.paid:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.details{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:26px 0}.label{color:var(--muted);font-size:12px;margin-bottom:5px}.value{font-weight:550}.table{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row.muted{color:var(--muted)}.total{font-size:20px;font-weight:700;padding-top:18px}.footer{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:12px;padding-top:25px}.state{padding:40px 12px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+    @media(max-width:560px){body{padding:18px 12px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1;text-align:center}.head{flex-direction:column}.details{gap:18px}.footer{flex-direction:column}}
+    @media print{ :root{color-scheme:light;--bg:#fff;--card:#fff;--line:#ddd;--text:#191919;--muted:#555;--gold:#80621a;--green:#176d54}body{background:#fff;color:#191919;padding:0}.top .actions{display:none}.paper{border:0;box-shadow:none;padding:0}.paid{background:#fff}.wrap{max-width:none} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><div class="brand">MONIVO <b>+</b></div><div class="actions"><button class="btn" onclick="window.print()">Print / Save PDF</button><a class="btn" href="/">Back to MONIVO</a></div></div>
+    <article class="paper" id="invoice" aria-live="polite"><div class="state">Loading your invoice…</div></article>
+  </main>
+  <script>
+    const invoiceEl=document.getElementById('invoice');
+    const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const money=(cents,currency)=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(Number(cents||0)/100);
+    async function loadInvoice(){
+      const token=new URLSearchParams(location.search).get('token');
+      if(!token||!/^[a-f0-9]{64}$/i.test(token)){invoiceEl.innerHTML='<div class="state">This invoice link is invalid.</div>';return;}
+      try{
+        const response=await fetch('/api/v1/billing/invoices/public/'+encodeURIComponent(token));
+        const payload=await response.json().catch(()=>({}));const data=payload.data||payload;
+        if(!response.ok)throw new Error(data.message||payload.message||'Invoice could not be found.');
+        const issued=new Date(data.issuedAt);const date=Number.isNaN(issued.getTime())?'—':issued.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        const statusLabel=String(data.status||'paid').replace(/_/g,' ');
+        invoiceEl.innerHTML=`<header class="head"><div><div class="eyebrow">MONIVO · Payment invoice</div><h1>Invoice</h1><div class="number">${esc(data.invoiceNumber)}</div></div><div class="paid">${esc(statusLabel)}</div></header>
+          <section class="details"><div><div class="label">Billed to</div><div class="value">${esc(data.customerName)}</div><div class="label">${esc(data.customerEmail)}</div>${data.companyName?`<div class="value">${esc(data.companyName)}</div>`:''}</div><div><div class="label">Invoice date</div><div class="value">${esc(date)}</div><div class="label" style="margin-top:14px">Billing plan</div><div class="value">${esc(data.plan)} · ${esc(data.billing)}</div><div class="label" style="margin-top:14px">Payment method</div><div class="value">${esc(data.provider)}</div></div></section>
+          <section class="table"><div class="row"><div><div class="value">${esc(data.description)}</div><div class="label">Quantity: ${Number(data.quantity||1)}</div></div><div class="value">${money(data.subtotalCents,data.currency)}</div></div>
+            ${Number(data.discountCents)>0?`<div class="row muted"><span>Discount</span><span>−${money(data.discountCents,data.currency)}</span></div>`:''}
+            <div class="row muted"><span>Tax</span><span>${money(data.taxCents,data.currency)}</span></div>
+            <div class="row total"><span>Total paid</span><span>${money(data.totalCents,data.currency)}</span></div></section>
+          <footer class="footer"><span>Issued by MONIVO · ${esc(location.host)}</span><span>Payment processed securely by ${esc(data.provider)}.</span></footer>`;
+        document.title=`Invoice ${data.invoiceNumber} · MONIVO`;
+      }catch(error){invoiceEl.innerHTML=`<div class="state">${esc(error.message||'Invoice could not be loaded.')}</div>`;}
+    }
+    loadInvoice();
+  </script>
+</body>
+</html>

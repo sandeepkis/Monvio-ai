@@ -49,7 +49,21 @@ async function apiFetch(path, options = {}, _retried = false) {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(apiMessageFromPayload(err, `API error ${res.status}`));
+    const apiError = new Error(apiMessageFromPayload(err, `API error ${res.status}`));
+    apiError.status = res.status;
+    apiError.code = err?.error?.code || err?.code || '';
+    apiError.details = err?.error?.details || err?.details || null;
+    if (res.status === 402 || apiError.code === 'PAYMENT_REQUIRED') {
+      apiError.featureAccess = true;
+      apiError.feature = apiError.details?.feature || featureForApiPath(path);
+      apiError.requiredPlans = apiError.details?.requiredPlans || [];
+      apiError.currentPlan = apiError.details?.plan || _cache.subscription?.plan || '';
+      apiError.message = apiError.feature
+        ? (featureInfo(apiError.feature)?.label || 'This feature') + ' needs a plan upgrade.'
+        : 'This feature needs a plan upgrade.';
+      showFeatureUpgradePrompt(apiError.feature, apiError.requiredPlans, apiError.currentPlan);
+    }
+    throw apiError;
   }
   if (res.status === 204) return null;
   const json = await res.json();
@@ -229,24 +243,119 @@ function hasFeature(feature) {
 }
 
 function upgradePlanForFeature(feature) {
-  var required = featureInfo(feature)?.requiredPlans || [];
-  return required.indexOf('premium') !== -1 && required.indexOf('pro') === -1
-    ? 'premium'
-    : 'pro';
+  var required = Array.isArray(arguments[1]) ? arguments[1] : (featureInfo(feature)?.requiredPlans || []);
+  var current = arguments[2] || _cache.subscription?.plan || '';
+  var teamPlans = ['starter', 'growth', 'enterprise'];
+  if (teamPlans.indexOf(current) !== -1) {
+    var currentIndex = teamPlans.indexOf(current);
+    return teamPlans.find(function(plan) { return teamPlans.indexOf(plan) > currentIndex && required.indexOf(plan) !== -1; }) || null;
+  }
+  if (required.indexOf('pro') !== -1) return 'pro';
+  if (required.indexOf('premium') !== -1) return 'premium';
+  return required[0] || (['couples_household', 'bank_sync'].indexOf(feature) !== -1 ? 'premium' : 'pro');
+}
+
+function featureForApiPath(path) {
+  var value = String(path || '').split('?')[0];
+  if (value.indexOf('/ai/') !== -1) return 'ai_recommendations';
+  if (value.indexOf('/receipt-logging/') !== -1) return 'receipt_ocr';
+  if (value.indexOf('/bill-calendar') !== -1) return 'bill_calendar';
+  if (value.indexOf('/couples') !== -1) return 'couples_household';
+  if (value.indexOf('/plaid') !== -1) return 'bank_sync';
+  return null;
+}
+
+function featureUpgradeCopy(feature) {
+  var info = featureInfo(feature);
+  var defaults = {
+    ai_recommendations: ['AI recommendations', 'Get personalized insights and ask questions about your spending.'],
+    bank_sync: ['Bank sync', 'Connect your accounts to keep transactions and balances in sync.'],
+    bill_calendar: ['Bill calendar', 'Plan upcoming bills and see payment reminders in one place.'],
+    receipt_ocr: ['Receipt photo logging', 'Capture a receipt and add the expense without typing it in.'],
+    true_cost_full: ['True Cost insights', 'See the full long-term impact behind a purchase.'],
+    couples_household: ['Couples and household mode', 'Build a shared household budget with separate personal privacy.'],
+  };
+  var fallback = defaults[feature] || ['Unlock this feature', 'Choose a MONIVO plan that includes this feature.'];
+  return { title: info?.label || fallback[0], description: info?.description || fallback[1] };
+}
+
+function showFeatureUpgradePrompt(feature, requiredPlans, currentPlan) {
+  var modal = document.getElementById('feature-upgrade-modal');
+  if (!modal) return;
+  var copy = featureUpgradeCopy(feature);
+  var plan = upgradePlanForFeature(feature, requiredPlans, currentPlan);
+  var current = String(currentPlan || _cache.subscription?.plan || 'trial');
+  var activeTeamPlan = ['starter', 'growth', 'enterprise'].indexOf(current) !== -1;
+  var planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : null;
+  var title = document.getElementById('upgrade-modal-title');
+  var description = document.getElementById('upgrade-modal-description');
+  var badge = document.getElementById('upgrade-modal-badge');
+  var currentLabel = document.getElementById('upgrade-modal-current');
+  var button = document.getElementById('upgrade-modal-cta');
+  var secondary = document.getElementById('upgrade-modal-secondary');
+  if (title) title.textContent = 'Unlock ' + copy.title;
+  if (description) description.textContent = copy.description;
+  if (badge) badge.textContent = planLabel ? 'Included with ' + planLabel : 'Plan availability';
+  if (currentLabel) currentLabel.textContent = activeTeamPlan
+    ? 'Your team is currently on ' + current + '. Ask the team administrator about changing plans.'
+    : 'Your current access: ' + current + '. Compare plans and choose the billing option that works for you.';
+  if (button) {
+    button.textContent = !getUser() ? 'Create an account' : activeTeamPlan ? 'View team plan options' : isPaidSubscription(_cache.subscription) ? 'Manage my plan' : plan ? 'Explore ' + planLabel : 'Contact MONIVO';
+    button.dataset.plan = plan || '';
+    button.dataset.feature = feature || '';
+    button.dataset.team = activeTeamPlan ? 'true' : 'false';
+    button.dataset.contact = plan ? 'false' : 'true';
+  }
+  if (secondary) secondary.textContent = getUser() ? 'Compare all plans' : 'Sign in instead';
+  modal.classList.add('on');
+}
+
+function continueFeatureUpgrade() {
+  var button = document.getElementById('upgrade-modal-cta');
+  if (!button) return;
+  var plan = button.dataset.plan || 'pro';
+  if (!getUser()) {
+    rememberCheckout(checkoutUrlFor(plan));
+    mclose('feature-upgrade-modal');
+    gp('signup');
+    return;
+  }
+  if (button.dataset.team === 'true') {
+    window.location.assign('/teams.html?portal=1');
+    return;
+  }
+  if (button.dataset.contact === 'true') {
+    window.location.assign('mailto:info@monivo.ai?subject=Feature%20access%20question');
+    return;
+  }
+  mclose('feature-upgrade-modal');
+  if (isPaidSubscription(_cache.subscription)) {
+    manageSubscription();
+    return;
+  }
+  gotoPayment(plan);
+}
+
+function secondaryFeatureUpgradeAction() {
+  mclose('feature-upgrade-modal');
+  if (!getUser()) {
+    gp('signin');
+    return;
+  }
+  gp('landing');
+  setTimeout(function() {
+    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
 }
 
 function requireFeature(feature) {
   if (!feature) return true;
   if (!getUser()) {
-    showAuthToast('Create an account to use this feature.', 'info');
-    gp('signup');
+    showFeatureUpgradePrompt(feature);
     return false;
   }
   if (hasFeature(feature)) return true;
-  var info = featureInfo(feature);
-  var plan = upgradePlanForFeature(feature);
-  showAuthToast((info?.label || 'This feature') + ' requires ' + (plan === 'premium' ? 'Premium' : 'Pro') + '.', 'error');
-  gotoPayment(plan);
+  showFeatureUpgradePrompt(feature);
   return false;
 }
 
@@ -418,6 +527,7 @@ async function saveProfile() {
 
 function openSubscriptionModal() {
   renderSubscriptionUI();
+  loadSubscriptionInvoices();
   var err = document.getElementById('sub-modal-error');
   if (err) {
     err.style.display = 'none';
@@ -425,6 +535,26 @@ function openSubscriptionModal() {
   }
   var modal = document.getElementById('subscription-modal');
   if (modal) modal.classList.add('on');
+}
+
+async function loadSubscriptionInvoices() {
+  var list = document.getElementById('subscription-invoice-list');
+  if (!list) return;
+  list.textContent = 'Loading invoices…';
+  try {
+    var invoices = await apiFetch('/billing/invoices');
+    if (!Array.isArray(invoices) || !invoices.length) {
+      list.innerHTML = '<span class="invoice-muted">No MONIVO invoices yet.</span>';
+      return;
+    }
+    list.innerHTML = invoices.map(function(invoice) {
+      var amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: invoice.currency || 'USD' }).format(Number(invoice.totalCents || 0) / 100);
+      var date = invoice.issuedAt ? new Date(invoice.issuedAt).toLocaleDateString() : '—';
+      return '<div class="subscription-invoice-row"><span>' + htmlEscape(invoice.invoiceNumber) + ' · ' + htmlEscape(date) + '</span><span>' + htmlEscape(amount) + '</span><a href="' + htmlEscape(invoice.invoiceUrl) + '" target="_blank" rel="noopener">View</a></div>';
+    }).join('');
+  } catch (error) {
+    list.innerHTML = '<span class="invoice-muted">' + htmlEscape(error.message || 'Invoice history is unavailable.') + '</span>';
+  }
 }
 
 function showSubscriptionMessage(message, danger) {
@@ -443,7 +573,23 @@ async function manageSubscription() {
     gotoPayment('pro');
     return;
   }
-  if ((detail.provider || subscription.provider || '').toLowerCase() === 'stripe') {
+  var provider = (detail.provider || subscription.provider || '').toLowerCase();
+  if (provider === 'stripe_team') {
+    try {
+      rememberBillingReturn();
+      var teamPortal = await apiFetch('/teams/portal');
+      var team = teamPortal && teamPortal.team ? teamPortal.team : {};
+      if (!team.id) throw new Error('Could not identify the subscribed team.');
+      var teamBilling = await apiFetch('/teams/' + encodeURIComponent(team.id) + '/billing-portal', { method: 'POST' });
+      if (!teamBilling || !teamBilling.url) throw new Error('Stripe billing portal is unavailable.');
+      location.assign(teamBilling.url);
+    } catch (e) {
+      clearBillingReturn();
+      showSubscriptionMessage(e.message || 'Only the team subscription owner can manage team billing.', true);
+    }
+    return;
+  }
+  if (provider === 'stripe') {
     try {
       rememberBillingReturn();
       var portal = await apiFetch('/payments/portal', { method: 'POST' });
@@ -467,6 +613,11 @@ async function manageSubscription() {
 async function cancelSubscription() {
   var subscription = _cache.subscription;
   if (!isPaidSubscription(subscription)) return;
+  var detail = subscription && subscription.subscription ? subscription.subscription : {};
+  if ((detail.provider || subscription.provider || '').toLowerCase() === 'stripe_team') {
+    await manageSubscription();
+    return;
+  }
   showConfirmModal({
     title: 'Cancel subscription?',
     message: 'Stripe plans stay active until the paid period ends.',
@@ -2128,6 +2279,7 @@ function renderAiError(message) {
 }
 
 async function askMonivo(question, btn) {
+  if (!requireFeature('ai_recommendations')) return;
   var entries = getEntries();
   var bgt = getBudget();
   var inc = totalIncome();
@@ -2156,6 +2308,10 @@ async function askMonivo(question, btn) {
         '<div class="rc-body">' + htmlEscape(text || 'Unable to answer right now.') + '</div>' +
       '</div>';
   } catch(e) {
+    if (e && e.featureAccess) {
+      document.getElementById('reco-results').innerHTML = '';
+      return;
+    }
     var fallback = '';
     var q = question.toLowerCase();
     if (q.includes('afford')) fallback = 'Based on your daily allowance of $' + varDaily.toFixed(0) + ', a $200 purchase would use ' + Math.round(200/Math.max(varDaily,1)) + ' days of spending. If your variable budget this month has $' + (Math.max(0, bgt.categories.filter(function(c){return c.group==="variable";}).reduce(function(s,c){return s+c.amt;},0) - mtdSpent)).toFixed(0) + ' remaining, you can afford it without going over.';
@@ -2167,9 +2323,6 @@ async function askMonivo(question, btn) {
         '<div class="rc-top"><div class="rc-title" style="color:var(--gold)">Q: ' + htmlEscape(question) + '</div></div>' +
         '<div class="rc-body">' + htmlEscape(fallback) + '</div>' +
       '</div>';
-    if (e && /feature|subscription|plan|403/i.test(e.message || '')) {
-      renderAiError(errorMessage(e, 'AI recommendations require an active plan with AI access.'));
-    }
   } finally {
     if (btn) btn.textContent = originalText;
     setAiLoading('ask', false);
@@ -2554,6 +2707,7 @@ function renderBenchmarks() {
 }
 
 async function genRecos() {
+  if (!requireFeature('ai_recommendations')) return;
   const entries=getEntries();
   if(entries.length<3){
     document.getElementById('reco-empty').style.display='block';
@@ -2605,8 +2759,8 @@ async function genRecos() {
     renderRecos(recos);
   } catch(e) {
     setAiSource('fallback');
-    if (e && /feature|subscription|plan|403/i.test(e.message || '')) {
-      renderAiError(errorMessage(e, 'AI recommendations require an active plan with AI access.'));
+    if (e && e.featureAccess) {
+      document.getElementById('reco-results').innerHTML = '';
     } else {
       showAuthToast(errorMessage(e, 'Using calculated recommendations while AI is unavailable.'), 'info');
       renderRecos(fallbackRecos(topCats,avgDay,bgt,peakDow,dayNames,peakMult));

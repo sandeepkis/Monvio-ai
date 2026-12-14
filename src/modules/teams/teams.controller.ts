@@ -31,6 +31,12 @@ export class TeamsController {
     return this.teamsService.confirmCheckout(user, dto);
   }
 
+  @Post(':id/billing-portal')
+  @ApiOperation({ summary: 'Open the Stripe billing portal for the signed-in team administrator' })
+  billingPortal(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.teamsService.createTeamBillingPortal(user.email, id);
+  }
+
   @Get('portal')
   @ApiOperation({ summary: 'Current teams portal data' })
   portal(@CurrentUser() user: User) {

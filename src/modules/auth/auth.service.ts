@@ -101,6 +101,7 @@ export class AuthService {
     user.emailVerificationCodeHash = null;
     user.emailVerificationExpiresAt = null;
     await this.userRepo.save(user);
+    await this.notificationsService.queueWelcome(user.email, user.fname || 'there');
     return this.generateTokens(user);
   }
 

@@ -55,6 +55,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private normalizeError(exceptionResponse: unknown, status: number): NormalizedError {
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      return {
+        code: this.codeFromStatus(status),
+        message: status === HttpStatus.SERVICE_UNAVAILABLE
+          ? 'MONIVO is temporarily unavailable. Please try again shortly.'
+          : 'Something went wrong. Please try again shortly.',
+      };
+    }
+
     if (typeof exceptionResponse === 'string') {
       return {
         code: this.codeFromStatus(status),
@@ -73,14 +82,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
       code?: string;
       error?: string;
       message?: string | string[];
+      details?: unknown;
+      feature?: string;
+      plan?: string;
+      requiredPlans?: string[];
     };
     const messages = Array.isArray(payload.message) ? payload.message : undefined;
     const payloadMessage = typeof payload.message === 'string' ? payload.message : undefined;
+    const featureDetails = payload.feature
+      ? { feature: payload.feature, plan: payload.plan, requiredPlans: payload.requiredPlans ?? [] }
+      : undefined;
     const message = messages?.join(', ') || payloadMessage || payload.error || 'Request failed';
     return {
       code: payload.code || this.codeFromStatus(status, payload.error),
       message,
-      details: messages ? { messages } : undefined,
+      details: payload.details ?? (messages ? { messages } : featureDetails),
     };
   }
 
@@ -92,6 +108,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       400: 'BAD_REQUEST',
       401: 'UNAUTHORIZED',
       403: 'FORBIDDEN',
+      402: 'PAYMENT_REQUIRED',
       404: 'NOT_FOUND',
       409: 'CONFLICT',
       422: 'UNPROCESSABLE_ENTITY',

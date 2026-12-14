@@ -220,8 +220,14 @@ body::before{content:'';position:fixed;inset:0;
 .portal-auth-box{width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
 .portal-auth-title{font-family:var(--fd);font-size:28px;margin-bottom:8px}
 .portal-auth-sub{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:20px}
-.portal-auth-error{display:none;background:var(--red-bg);border:1px solid rgba(224,82,82,.22);border-radius:var(--r);padding:10px 12px;color:#ff9a9a;font-size:12px;margin-bottom:14px}
+.portal-auth-error{display:none;background:var(--red-bg);border:1px solid rgba(224,82,82,.22);border-radius:var(--r);padding:10px 12px;color:#ff9a9a;font-size:13px;line-height:1.5;margin-top:12px}
 .portal-auth-error.on{display:block}
+.portal-account-state{display:grid;gap:16px;text-align:center;padding:8px 0 2px}
+.portal-account-icon{width:52px;height:52px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:var(--amber-bg);color:var(--amber);font-size:24px}
+.portal-account-state h2{font-family:var(--fd);font-size:24px;font-weight:400;line-height:1.25}
+.portal-account-state p{font-size:14px;line-height:1.65;color:var(--ink2);margin:0 auto;max-width:360px}
+.portal-account-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.portal-account-actions button,.portal-account-actions a{min-height:42px}
 .portal-auth-actions{display:flex;align-items:center;gap:10px;margin-top:18px}
 .portal-shell-hidden{display:none!important}
 
@@ -592,9 +598,9 @@ body::before{content:'';position:fixed;inset:0;
         <div class="p-per" id="per-starter">per seat / month &middot; billed monthly</div>
         <div class="p-seat-calc">
           <strong id="calc-starter">$60 / month</strong>
-          for 5 seats
+          for <span id="calc-seat-count-starter">5</span> seats
         </div>
-        <ul class="p-feats">
+        <ul class="p-feats" id="features-starter">
           <li><span class="p-check">✓</span> 5–24 seats</li>
           <li><span class="p-check">✓</span> Full Premium for every employee</li>
           <li><span class="p-check">✓</span> Admin adoption dashboard</li>
@@ -612,9 +618,9 @@ body::before{content:'';position:fixed;inset:0;
         <div class="p-per" id="per-growth">per seat / month &middot; billed monthly</div>
         <div class="p-seat-calc">
           <strong id="calc-growth">$250 / month</strong>
-          for 25 seats
+          for <span id="calc-seat-count-growth">25</span> seats
         </div>
-        <ul class="p-feats">
+        <ul class="p-feats" id="features-growth">
           <li><span class="p-check">✓</span> 25–99 seats</li>
           <li><span class="p-check">✓</span> Everything in Starter</li>
           <li><span class="p-check">✓</span> Priority support</li>
@@ -631,9 +637,9 @@ body::before{content:'';position:fixed;inset:0;
         <div class="p-per" id="per-enterprise">per seat / month &middot; billed monthly</div>
         <div class="p-seat-calc">
           <strong id="calc-enterprise">$1,200 / month</strong>
-          for 100+ seats
+          for <span id="calc-seat-count-enterprise">100+</span> seats
         </div>
-        <ul class="p-feats">
+        <ul class="p-feats" id="features-enterprise">
           <li><span class="p-check">✓</span> 100+ seats</li>
           <li><span class="p-check">✓</span> Everything in Growth</li>
           <li><span class="p-check">✓</span> SSO / SAML integration</li>
@@ -929,7 +935,7 @@ body::before{content:'';position:fixed;inset:0;
 
         <div class="bill-card" id="team-checkout-card" style="margin-bottom:20px">
           <div style="font-size:16px;font-weight:600;margin-bottom:6px">Team subscription</div>
-          <div class="team-checkout-hint" style="font-size:12px;color:var(--ink3);margin:0 0 16px">Choose the plan and seat count for this team. The signed-in team admin email will own the subscription.</div>
+          <div id="team-checkout-hint" class="team-checkout-hint" style="font-size:12px;color:var(--ink3);margin:0 0 16px">Choose the plan and seat count for this team. The signed-in team admin email will own the subscription.</div>
           <div class="modal-field"><label>Company name</label><input id="team-checkout-company" type="text" placeholder="Company name"></div>
           <div class="modal-field"><label>Team plan</label><select id="team-checkout-plan" onchange="updateTeamCheckoutEstimate()"><option value="starter">Starter</option><option value="growth">Growth</option><option value="enterprise">Enterprise</option></select></div>
           <div class="modal-field"><label>Billing</label><select id="team-checkout-billing" onchange="updateTeamCheckoutEstimate()"><option value="monthly">Monthly</option><option value="annual">Annual</option></select></div>
@@ -942,24 +948,24 @@ body::before{content:'';position:fixed;inset:0;
         <div class="bill-card">
           <div class="bill-card-top">
             <div>
-              <div class="bill-plan-name">Growth Plan</div>
-              <div class="bill-plan-sub">50 seats &middot; billed annually</div>
+              <div class="bill-plan-name">Loading plan…</div>
+              <div class="bill-plan-sub">Loading billing details…</div>
             </div>
             <div class="bill-badge">Active</div>
           </div>
           <div class="bill-amount-row">
-            <div class="bill-amount">$5,040</div>
-            <div class="bill-amount-sub">/ year &middot; next charge Aug 14, 2026</div>
+            <div class="bill-amount">—</div>
+            <div class="bill-amount-sub">Subscription total</div>
           </div>
           <div class="bill-items">
-            <div class="bill-item"><span class="bill-item-label">50 seats &times; $8/seat/month</span><span class="bill-item-val">$4,800 / yr</span></div>
-            <div class="bill-item"><span class="bill-item-label">Annual discount (33% off)</span><span class="bill-item-val" style="color:var(--teal)">Included</span></div>
-            <div class="bill-item"><span class="bill-item-label">Tax</span><span class="bill-item-val">$240</span></div>
+            <div class="bill-item"><span class="bill-item-label">Seat pricing</span><span class="bill-item-val">—</span></div>
+            <div class="bill-item"><span class="bill-item-label">Billing cadence</span><span class="bill-item-val">—</span></div>
+            <div class="bill-item"><span class="bill-item-label">Account status</span><span class="bill-item-val">—</span></div>
           </div>
         </div>
 
         <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
-          <button class="btn-g" style="padding:10px 20px;font-size:13px;width:auto" onclick="showToast('Use the secure checkout above to start or change the team subscription.','var(--gold)')">Manage subscription</button>
+          <button class="btn-g" id="team-manage-billing" style="padding:10px 20px;font-size:13px;width:auto" onclick="manageTeamSubscription()">Manage subscription</button>
           <button class="btn-g" style="padding:10px 20px;font-size:13px;width:auto" onclick="openSeatsModal()">Add / remove seats</button>
           <button class="btn-g" style="padding:10px 20px;font-size:13px;width:auto;color:var(--red);border-color:rgba(224,82,82,.25)" onclick="showToast('Please contact support to cancel','var(--red)')">Cancel plan</button>
         </div>
@@ -986,7 +992,7 @@ body::before{content:'';position:fixed;inset:0;
         <div class="bill-card">
           <div style="font-size:14px;font-weight:500;margin-bottom:4px">Danger zone</div>
           <div style="font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.5">Cancelling the plan will downgrade all employees to the free tier at the end of the current billing period. Their data is never deleted.</div>
-          <button style="padding:10px 18px;border-radius:var(--r);border:1px solid rgba(224,82,82,.3);background:transparent;color:var(--red);font-size:13px;cursor:pointer" onclick="showToast('Please contact support to cancel your plan','var(--red)')">Cancel team plan</button>
+          <button style="padding:10px 18px;border-radius:var(--r);border:1px solid rgba(224,82,82,.3);background:transparent;color:var(--red);font-size:13px;cursor:pointer" onclick="manageTeamSubscription()">Manage / cancel in Stripe</button>
         </div>
 
       </div><!-- /panel-settings -->
@@ -1057,16 +1063,41 @@ const PORTAL_CONTENT_TEMPLATE = document.querySelector('#view-portal .portal-con
 const TEAM_PAGE_PARAMS = new URLSearchParams(window.location.search);
 const TEAM_LOGIN_EMAIL_PREFILL = TEAM_PAGE_PARAMS.get('teamAdmin') || TEAM_PAGE_PARAMS.get('teamEmail') || '';
 let TEAM_PRICE_CATALOG = null;
+let TEAM_FEATURE_CATALOG = null;
+let TEAM_PAYMENT_ENVIRONMENT = 'test';
 const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function teamApiMessage(status, message, path) {
+  if (status >= 500) return 'MONIVO is having trouble right now. Please try again in a moment.';
+  if (status === 429) return 'Too many attempts. Wait a moment, then try again.';
+  if (status === 401) {
+    return path === '/auth/signin'
+      ? 'The email or password is incorrect. Check your details and try again.'
+      : 'Your session has expired. Sign in again to continue.';
+  }
+  if (status === 403) return 'You do not have access to this team action.';
+  if (Array.isArray(message)) return message.join(', ');
+  return typeof message === 'string' && message.trim() ? message : 'We could not complete that action. Please try again.';
+}
 
 async function apiFetch(path, opts = {}) {
   const headers = opts.body ? { 'Content-Type': 'application/json', ...(opts.headers || {}) } : (opts.headers || {});
-  const res = await fetch(API_BASE + path, { credentials: 'include', ...opts, headers });
+  let res;
+  try {
+    res = await fetch(API_BASE + path, { credentials: 'include', ...opts, headers });
+  } catch {
+    const networkError = new Error('MONIVO could not connect. Check your internet connection and try again.');
+    networkError.network = true;
+    throw networkError;
+  }
   const payload = await res.json().catch(() => ({}));
   const data = payload.data || payload;
   if (!res.ok) {
     const message = Array.isArray(data.message) ? data.message.join(', ') : (data.message || payload.error?.message || payload.message);
-    throw new Error(message || `Request failed (${res.status})`);
+    const error = new Error(teamApiMessage(res.status, message, path));
+    error.status = res.status;
+    error.code = data.code || payload.error?.code || payload.code || '';
+    throw error;
   }
   return data;
 }
@@ -1082,8 +1113,11 @@ async function tryRefresh() {
 
 async function loadTeamPriceCatalog() {
   try {
-    const config = await apiFetch('/payments/config');
+    const [config, catalog] = await Promise.all([apiFetch('/payments/config'), apiFetch('/payments/features')]);
     TEAM_PRICE_CATALOG = config.plans?.team || null;
+    TEAM_FEATURE_CATALOG = catalog;
+    TEAM_PAYMENT_ENVIRONMENT = config.environment || 'test';
+    setText('team-checkout-hint', `Checkout uses Stripe ${TEAM_PAYMENT_ENVIRONMENT} credentials. Choose a plan and seat count; the signed-in team admin owns the subscription.`);
     updateTeamCheckoutEstimate();
     updateTeamMarketingPrices();
   } catch (e) {
@@ -1095,17 +1129,24 @@ function updateTeamMarketingPrices() {
   if (!TEAM_PRICE_CATALOG) return;
   const billing = isAnnual ? 'annual' : 'monthly';
   const tiers = [
-    { key: 'starter', id: 'starter', seats: 5 },
-    { key: 'growth', id: 'growth', seats: 25 },
-    { key: 'enterprise', id: 'enterprise', seats: 100 },
+    { key: 'starter', id: 'starter' },
+    { key: 'growth', id: 'growth' },
+    { key: 'enterprise', id: 'enterprise' },
   ];
-  tiers.forEach(({ key, id, seats }) => {
-    const price = Number(TEAM_PRICE_CATALOG[key]?.[billing]);
+  tiers.forEach(({ key, id }) => {
+    const plan = TEAM_PRICE_CATALOG[key];
+    const price = Number(plan?.[billing]);
     if (!Number.isFinite(price) || price <= 0) return;
     setText('price-' + id, String(price));
     setText('per-' + id, 'per seat / month · billed ' + (isAnnual ? 'annually' : 'monthly'));
+    const seats = Number(plan.minSeats || 1);
     const total = price * seats * (isAnnual ? 12 : 1);
     setText('calc-' + id, '$' + total.toLocaleString() + (isAnnual ? ' / year' : ' / month'));
+    setText('calc-seat-count-' + id, String(seats));
+    const range = plan.minSeats === plan.maxSeats ? `${plan.minSeats} seats` : `${plan.minSeats}–${plan.maxSeats} seats`;
+    const features = (TEAM_FEATURE_CATALOG?.features || []).filter(feature => (plan.features || []).includes(feature.key));
+    const list = document.getElementById('features-' + id);
+    if (list) list.innerHTML = `<li><span class="p-check">✓</span> ${escHtml(range)}</li>` + features.map(feature => `<li><span class="p-check">✓</span> ${escHtml(feature.label)}</li>`).join('');
   });
 }
 
@@ -1116,7 +1157,12 @@ function updateTeamCheckoutEstimate() {
   if (!seatInput) return;
   const seats = Math.max(1, Math.min(10000, Math.floor(Number(seatInput.value) || 1)));
   seatInput.value = String(seats);
-  const cents = Number(TEAM_PRICE_CATALOG?.[plan]?.[billing]);
+  const planConfig = TEAM_PRICE_CATALOG?.[plan];
+  seatInput.min = String(planConfig?.minSeats || 1);
+  seatInput.max = String(planConfig?.maxSeats || 10000);
+  const boundedSeats = Math.max(Number(seatInput.min), Math.min(Number(seatInput.max), seats));
+  seatInput.value = String(boundedSeats);
+  const cents = Number(planConfig?.[billing]);
   const output = document.getElementById('team-checkout-estimate');
   if (!output) return;
   if (!Number.isFinite(cents) || cents <= 0) {
@@ -1124,9 +1170,9 @@ function updateTeamCheckoutEstimate() {
     return;
   }
   const perSeat = cents / 100;
-  const total = perSeat * seats * (billing === 'annual' ? 12 : 1);
-  output.textContent = '$' + perSeat.toFixed(2) + ' per seat / month · ' + seats +
-    ' seat' + (seats === 1 ? '' : 's') + ' · $' + total.toFixed(2) +
+  const total = perSeat * boundedSeats * (billing === 'annual' ? 12 : 1);
+  output.textContent = '$' + perSeat.toFixed(2) + ' per seat / month · ' + boundedSeats +
+    ' seat' + (boundedSeats === 1 ? '' : 's') + ' · $' + total.toFixed(2) +
     ' billed ' + (billing === 'annual' ? 'annually' : 'monthly');
 }
 
@@ -1158,6 +1204,22 @@ async function startTeamCheckout() {
   }
 }
 
+async function manageTeamSubscription() {
+  const team = PORTAL?.team;
+  if (!team?.id || !team.stripeSubscriptionId) {
+    showToast('No active Stripe subscription is linked yet. Start a subscription from the billing panel first.', 'var(--gold)');
+    showPanel('billing', document.querySelectorAll('.sb-item')[4]);
+    return;
+  }
+  try {
+    const result = await apiFetch('/teams/' + encodeURIComponent(team.id) + '/billing-portal', { method: 'POST' });
+    if (!result.url) throw new Error('Stripe billing portal did not return a link.');
+    window.location.assign(result.url);
+  } catch (error) {
+    showToast(error.message || 'Could not open Stripe billing.', 'var(--red)');
+  }
+}
+
 // ── View switch ────────────────────────────────────────────────────────────
 function switchView(id, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1173,11 +1235,28 @@ function setPortalShellVisible(visible) {
   document.querySelector('#view-portal > .portal-topbar')?.classList.toggle('portal-shell-hidden', !visible);
 }
 
-function renderPortalLogin(message = '') {
+function renderPortalLogin(options = {}) {
+  const accountMismatch = options.accountMismatch === true;
   setPortalShellVisible(false);
   document.querySelector('#view-portal .portal-main').style.marginLeft = '0';
-  const activeEmail = TEAM_ADMIN?.email ? `<div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Current signed-in user: <span style="color:var(--ink2)">${TEAM_ADMIN.email}</span></div>` : '';
-  const emailValue = TEAM_ADMIN?.email || TEAM_LOGIN_EMAIL_PREFILL;
+  const emailValue = TEAM_LOGIN_EMAIL_PREFILL;
+  if (accountMismatch) {
+    document.querySelector('#view-portal .portal-content').innerHTML = `
+      <div class="portal-auth">
+        <div class="portal-auth-box">
+          <div class="portal-account-state" role="status">
+            <div class="portal-account-icon" aria-hidden="true">↔</div>
+            <h2>This team uses a different account</h2>
+            <p>The account currently signed in does not own this team subscription. Sign out, then use the MONIVO account that purchased the team plan.</p>
+            <div class="portal-account-actions">
+              <button class="invite-btn" type="button" onclick="teamPortalLogout()">Sign out and switch account</button>
+              <a class="btn-g" href="/" style="display:inline-flex;align-items:center;justify-content:center">Open personal MONIVO</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
   const teamInvite = TEAM_PAGE_PARAMS.get('teamInvite') === '1' && TEAM_LOGIN_EMAIL_PREFILL;
   const signupUrl = teamInvite
     ? `/?signup=1&teamInvite=1&email=${encodeURIComponent(TEAM_LOGIN_EMAIL_PREFILL)}`
@@ -1187,13 +1266,11 @@ function renderPortalLogin(message = '') {
       <div class="portal-auth-box">
         <div class="portal-auth-title">Team admin login</div>
         <div class="portal-auth-sub">Sign in with the MONIVO account that owns this team subscription. The team dashboard, billing, and member invitations are available to the team administrator. <a href="${escHtml(signupUrl)}" style="color:var(--gold)">${teamInvite ? 'Create your account to accept this invitation' : 'Create a MONIVO account'}</a></div>
-        ${activeEmail}
-        <div class="portal-auth-error ${message ? 'on' : ''}" id="team-login-error">${message}</div>
         <div class="modal-field"><label>Email</label><input id="team-login-email" type="email" placeholder="admin@company.com" autocomplete="email" value="${escHtml(emailValue)}"></div>
         <div class="modal-field"><label>Password</label><input id="team-login-pass" type="password" placeholder="Password" autocomplete="current-password"></div>
+        <div class="portal-auth-error" id="team-login-error" role="alert" aria-live="polite"></div>
         <div class="portal-auth-actions">
           <button class="invite-btn" id="team-login-btn" type="button" onclick="teamPortalLogin()">Sign in</button>
-          ${TEAM_ADMIN?.email ? '<button class="btn-g" type="button" style="padding:10px 18px;font-size:13px" onclick="teamPortalLogout()">Sign out</button>' : ''}
           <button class="btn-g" style="padding:10px 18px;font-size:13px" onclick="switchView('landing',document.querySelectorAll('.switch-btn')[0])">Back</button>
         </div>
       </div>
@@ -1221,12 +1298,13 @@ async function teamPortalLogin() {
   const err = document.getElementById('team-login-error');
   const btn = document.getElementById('team-login-btn');
   if (!email || !password) {
-    err.textContent = 'Email and password are required.';
-    err.classList.add('on');
+    showTeamLoginError('Enter your email and password to continue.');
     return;
   }
   btn.textContent = 'Signing in...';
   btn.disabled = true;
+  err.classList.remove('on');
+  err.textContent = '';
   try {
     const result = await apiFetch('/auth/signin', {
       method: 'POST',
@@ -1241,12 +1319,32 @@ async function teamPortalLogin() {
     }
     await loadPortal(true, true);
   } catch (e) {
-    err.textContent = e.message || 'Could not sign in.';
-    err.classList.add('on');
+    showTeamLoginError(teamLoginErrorCopy(e));
   } finally {
     btn.textContent = 'Sign in';
     btn.disabled = false;
   }
+}
+
+function showTeamLoginError(message) {
+  const err = document.getElementById('team-login-error');
+  if (!err) return;
+  err.textContent = message;
+  err.classList.add('on');
+}
+
+function teamLoginErrorCopy(error) {
+  if (error?.network || !navigator.onLine || /could not connect/i.test(error?.message || '')) {
+    return 'MONIVO could not connect. Check your internet connection and try again.';
+  }
+  if (error?.status === 401 || /invalid credentials|unauthorized/i.test(error?.message || '')) {
+    return 'Those sign-in details did not match. Check your email and password, then try again.';
+  }
+  if (error?.status === 403 || /team admin access required/i.test(error?.message || '')) {
+    return 'This account does not own the team subscription. Switch to the account that purchased the team plan.';
+  }
+  if (error?.status >= 500) return 'We could not sign you in right now. Please try again in a moment.';
+  return 'We could not sign you in. Review your details and try again.';
 }
 
 async function teamPortalLogout() {
@@ -1275,21 +1373,6 @@ function toggleBilling() {
   document.getElementById('billing-mo-lbl').classList.toggle('active', !isAnnual);
   document.getElementById('billing-yr-lbl').classList.toggle('active', isAnnual);
   document.getElementById('save-badge').style.display = isAnnual ? 'inline' : 'none';
-  if (isAnnual) {
-    document.getElementById('price-starter').textContent = '8';
-    document.getElementById('price-growth').textContent  = '7';
-    document.getElementById('per-starter').textContent   = 'per seat / month \u00b7 billed annually';
-    document.getElementById('per-growth').textContent    = 'per seat / month \u00b7 billed annually';
-    document.getElementById('calc-starter').textContent  = '$480 / year';
-    document.getElementById('calc-growth').textContent   = '$2,100 / year';
-  } else {
-    document.getElementById('price-starter').textContent = '12';
-    document.getElementById('price-growth').textContent  = '10';
-    document.getElementById('per-starter').textContent   = 'per seat / month \u00b7 billed monthly';
-    document.getElementById('per-growth').textContent    = 'per seat / month \u00b7 billed monthly';
-    document.getElementById('calc-starter').textContent  = '$60 / month';
-    document.getElementById('calc-growth').textContent   = '$250 / month';
-  }
   updateTeamMarketingPrices();
 }
 
@@ -1413,7 +1496,7 @@ function renderInvoices() {
       <span class="inv-date">${inv.date}</span>
       <span class="inv-amt">${inv.amt}</span>
       <span class="inv-status">${inv.status}</span>
-      ${inv.pdf ? `<a class="inv-dl" href="${escHtml(inv.pdf)}" target="_blank" rel="noopener">PDF</a>` : (inv.url ? `<a class="inv-dl" href="${escHtml(inv.url)}" target="_blank" rel="noopener">View</a>` : '<span></span>')}
+      ${inv.url ? `<a class="inv-dl" href="${escHtml(inv.url)}" target="_blank" rel="noopener">${escHtml(inv.invoiceNumber || 'Invoice')}</a>` : '<span></span>'}
     </div>`).join('');
 }
 
@@ -1783,11 +1866,14 @@ async function loadPortal(skipRefresh = false, showAuthError = false) {
     }
   } catch (e) {
     if (!skipRefresh && await tryRefresh()) return loadPortal(true, showAuthError);
-    const rawMessage = e.message || '';
-    const message = /Team admin access required/i.test(rawMessage)
-      ? 'This MONIVO account is not the team administrator. Sign in with the account that purchased the team subscription.'
-      : (/Unauthorized|Invalid credentials/i.test(rawMessage) && !showAuthError ? '' : rawMessage);
-    renderPortalLogin(message);
+    const isAccountMismatch = e.status === 403 || /Team admin access required/i.test(e.message || '');
+    if (isAccountMismatch) {
+      renderPortalLogin({ accountMismatch: true });
+      return;
+    }
+    const message = e.status === 401 && !showAuthError ? '' : teamLoginErrorCopy(e);
+    renderPortalLogin();
+    if (message) showTeamLoginError(message);
   }
 }
 

@@ -1157,8 +1157,9 @@ function loadSection(id) {
   document.getElementById('ttl').textContent=title;
   document.getElementById('tbc').textContent=bc;
   document.getElementById('ca').innerHTML='<div style="padding:20px;color:var(--tx3);font-size:13px;">Loading…</div>';
-  if (SESSION?.mode === 'live' && LIVE_SECTIONS[id]) {
-    LIVE_SECTIONS[id]();
+  if (SESSION?.mode === 'live') {
+    if (LIVE_SECTIONS[id]) LIVE_SECTIONS[id]();
+    else renderLiveSection(id);
     return;
   }
   setTimeout(()=>{ if(SECTIONS[id]) SECTIONS[id](); else document.getElementById('ca').innerHTML='<div style="padding:20px;color:var(--tx3);">Section not found.</div>'; },80);
@@ -1179,6 +1180,19 @@ const planPrice = (plan,billing) => {
   const price = prices[plan]?.[billing] ?? prices[plan]?.monthly ?? 0;
   return billing === 'annual' ? price / 12 : price;
 };
+const livePlanPrice = (plan, billing, config) => {
+  const value = config?.plans?.[plan]?.[billing];
+  if (Number.isFinite(Number(value))) return billing === 'annual' ? Number(value) / 12 : Number(value);
+  return planPrice(plan, billing);
+};
+function renderLiveBarChart(title, subtitle, series, color) {
+  const rows = Array.isArray(series) ? series : [];
+  const max = Math.max(1, ...rows.map(row => Number(row.value || 0)));
+  return `<div class="card"><div class="ch"><div class="ct">${esc(title)}</div><span class="tag tg-b">Live · 6 months</span></div><div class="section-note">${esc(subtitle)}</div>
+    <div style="height:184px;display:flex;align-items:flex-end;gap:12px;padding:10px 4px 0;border-bottom:1px solid var(--bd)">
+      ${rows.map(row=>{const value=Number(row.value||0);const height=value===0?2:Math.max(5,Math.round((value/max)*142));return `<div title="${esc(row.label)}: ${value.toLocaleString()}" style="flex:1;min-width:24px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px"><span style="font-size:10px;color:var(--tx2)">${value.toLocaleString()}</span><div style="width:min(34px,80%);height:${height}px;max-height:142px;border-radius:5px 5px 0 0;background:${color};opacity:.82"></div><span style="font-size:10px;color:var(--tx3)">${esc(row.label)}</span></div>`}).join('') || '<div class="section-note">No trend data available.</div>'}
+    </div></div>`;
+}
 const liveModuleLabels = {
   newsletter:'Newsletter campaigns',
   campaigns:'Lifecycle campaigns',
@@ -1194,9 +1208,10 @@ const liveModuleLabels = {
 
 LIVE_SECTIONS.dashboard = async () => {
   try {
-    LIVE.summary = await apiFetch('/admin/summary');
+    const [summary, paymentConfig] = await Promise.all([apiFetch('/admin/summary'), apiFetch('/payments/config')]);
+    LIVE.summary = summary;
     const s = LIVE.summary || {};
-    const mrr = (s.subscriptionMix || []).reduce((sum,row)=>sum + planPrice(row.plan,row.billing) * Number(row.count || 0), 0);
+    const mrr = (s.subscriptionMix || []).reduce((sum,row)=>sum + livePlanPrice(row.plan,row.billing,paymentConfig) * Number(row.count || 0), 0);
     const totalMrr = mrr + Number(s.teamMrr || 0);
     document.getElementById('ca').innerHTML = `
       <div class="mr m4">
@@ -1206,23 +1221,8 @@ LIVE_SECTIONS.dashboard = async () => {
         <div class="mc"><div class="mc-head"><div class="ml">MRR estimate</div></div><div class="mv">$${totalMrr.toFixed(2)}</div><div class="md">Subscriptions + teams</div></div>
       </div>
       <div class="g2">
-        <div class="card">
-          <div class="ch"><div class="ct">Subscription mix</div></div>
-          <table><thead><tr><th>Plan</th><th>Billing</th><th>Count</th><th>MRR</th></tr></thead><tbody>
-            ${(s.subscriptionMix || []).map(row=>`<tr><td>${esc(row.plan)}</td><td>${esc(row.billing)}</td><td>${Number(row.count || 0)}</td><td>$${(planPrice(row.plan,row.billing)*Number(row.count || 0)).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="4">No active subscriptions yet.</td></tr>'}
-          </tbody></table>
-        </div>
-        <div class="card">
-          <div class="ch"><div class="ct">Admin status</div></div>
-          <div class="blurb">This environment is connected to the admin API. The payment credential mode is shown in the top bar and system health cards.</div>
-          <table><tbody>
-            <tr><td>Signed in as</td><td>${esc(SESSION.email)}</td></tr>
-            <tr><td>Unverified users</td><td>${Number(s.unverifiedUsers || 0).toLocaleString()}</td></tr>
-            <tr><td>Incomplete payments</td><td>${Number(s.incompleteSubscriptions || 0).toLocaleString()}</td></tr>
-            <tr><td>Team accounts</td><td>${Number(s.teamAccounts || 0).toLocaleString()}</td></tr>
-            <tr><td>Team seats used</td><td>${Number(s.teamUsedSeats || 0).toLocaleString()} / ${Number(s.teamSeats || 0).toLocaleString()}</td></tr>
-          </tbody></table>
-        </div>
+        ${renderLiveBarChart('New user signups', 'Accounts created by month from the live database.', s.signupTrend, '#1D9E75')}
+        ${renderLiveBarChart('New subscriptions', 'Subscription records created by month. Includes incomplete attempts.', s.subscriptionTrend, '#378ADD')}
       </div>`;
   } catch (e) {
     renderLiveError(e);
@@ -1252,17 +1252,21 @@ LIVE_SECTIONS.users = async () => {
 
 LIVE_SECTIONS.subscriptions = async () => {
   try {
-    const [subscriptions, catalog] = await Promise.all([
+    const [subscriptions, catalog, teams, paymentConfig] = await Promise.all([
       apiFetch('/admin/subscriptions?limit=100'),
       apiFetch('/payments/features'),
+      apiFetch('/admin/teams?limit=100'),
+      apiFetch('/payments/config'),
     ]);
     LIVE.subscriptions = subscriptions;
+    LIVE.teams = Array.isArray(teams) ? teams : [];
     document.getElementById('ca').innerHTML = `
-      ${renderPlanFeatureMatrix(catalog)}
+      ${renderPlanFeatureMatrix(catalog, paymentConfig?.plans)}
+      ${renderTeamPlanMatrix(catalog.teamPlans || paymentConfig?.plans?.team || {})}
       <div class="card fc">
         <div class="ch"><div class="ct">Live subscriptions</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.subscriptions()">Refresh</button></div>
-        <div class="section-note">Subscription price, billing, and status are read-only here. Feature access comes from the plan list above.</div>
-        <table><thead><tr><th>Email</th><th>Plan</th><th>Billing</th><th>Status</th><th>Features</th><th>Provider</th><th>Subscription ID</th></tr></thead><tbody>
+        <div class="section-note">Stripe and PayPal billing records stay provider-managed and sync through payment events. Manual admin-managed access records can be edited here.</div>
+        <table><thead><tr><th>Email</th><th>Plan</th><th>Billing</th><th>Status</th><th>Features</th><th>Provider</th><th>Subscription ID</th><th>Manage</th></tr></thead><tbody>
           ${LIVE.subscriptions.map(s=>`<tr>
             <td>${esc(s.email)}</td>
             <td><span class="tag ${s.plan==='premium'?'tg-p':'tg-b'}">${esc(s.plan)}</span></td>
@@ -1271,13 +1275,83 @@ LIVE_SECTIONS.subscriptions = async () => {
             <td>${liveFeatureSummary(s.entitlements)}</td>
             <td>${esc(s.paymentProvider || (s.paypalSubscriptionId ? 'paypal' : 'stripe'))}</td>
             <td style="font-family:monospace;font-size:11px;">${esc(s.paypalSubscriptionId || s.stripeSubscriptionId || '-')}</td>
+            <td>${renderSubscriptionManageAction(s)}</td>
           </tr>`).join('') || '<tr><td colspan="8">No subscriptions found.</td></tr>'}
         </tbody></table>
       </div>`;
+    document.getElementById('ca').insertAdjacentHTML('beforeend', `
+      <div class="card fc" style="margin-top:12px;">
+        <div class="ch"><div class="ct">Team subscriptions & seats</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.subscriptions()">Refresh</button></div>
+        <div class="section-note">Team plans are billed per seat. Seat and plan changes sync to the linked Stripe subscription; individual app subscriptions support Stripe and PayPal.</div>
+        <table><thead><tr><th>Company</th><th>Plan</th><th>Billing</th><th>Status</th><th>Seats</th><th>Per seat / month</th><th>Provider</th><th>Subscription ID</th><th>Manage</th></tr></thead><tbody>
+          ${LIVE.teams.map(t=>`<tr>
+            <td><div>${esc(t.companyName)}</div><div style="font-size:10px;color:var(--tx3)">${esc(t.adminEmail)}</div></td>
+            <td>${esc(t.plan)}</td><td>${esc(t.billing)}</td>
+            <td><span class="tag ${t.status==='active'?'tg-g':t.status==='past_due'?'tg-a':'tg-gray'}">${esc(t.status)}</span></td>
+            <td>${Number(t.usedSeats||0)} / ${Number(t.seatCount||0)}</td>
+            <td>$${(Number(t.pricePerSeatCents||0)/100).toFixed(2)}</td>
+            <td>${t.stripeSubscriptionId?'Stripe':t.status==='lead'?'Not subscribed':'Manual / invoice'}</td>
+            <td style="font-family:monospace;font-size:10px">${esc(t.stripeSubscriptionId||'-')}</td>
+            <td><button class="btn btn-sm" onclick="openTeamAccountModal('${esc(t.id)}')">Manage</button></td>
+          </tr>`).join('') || '<tr><td colspan="9">No team accounts or subscriptions found.</td></tr>'}
+        </tbody></table>
+      </div>`);
   } catch (e) {
     renderLiveError(e);
   }
 };
+
+function renderSubscriptionManageAction(subscription) {
+  if (subscription.stripeSubscriptionId) {
+    const base = SESSION?.paymentEnvironment === 'live' ? 'https://dashboard.stripe.com/subscriptions/' : 'https://dashboard.stripe.com/test/subscriptions/';
+    return `<a class="btn btn-sm" href="${base}${encodeURIComponent(subscription.stripeSubscriptionId)}" target="_blank" rel="noopener">Manage in Stripe</a>`;
+  }
+  if (subscription.paypalSubscriptionId) {
+    return `<button class="btn btn-sm" onclick="copySubscriptionId('${esc(subscription.paypalSubscriptionId)}')">Copy PayPal ID</button><div style="font-size:10px;color:var(--tx3);margin-top:4px">Manage in PayPal</div>`;
+  }
+  if (subscription.paymentProvider === 'admin') {
+    return `<button class="btn btn-sm" onclick="openManualSubscriptionEditor('${esc(subscription.id)}')">Edit access</button>`;
+  }
+  return '<span class="tag tg-gray">No provider link</span>';
+}
+
+async function copySubscriptionId(id) {
+  try {
+    await navigator.clipboard.writeText(id);
+    toast('PayPal subscription ID copied.', 'success');
+  } catch {
+    toast('Could not copy subscription ID. Select it from the table.', 'error');
+  }
+}
+
+function openManualSubscriptionEditor(id) {
+  const subscription = LIVE.subscriptions.find(row => row.id === id);
+  if (!subscription || subscription.paymentProvider !== 'admin') return;
+  M.open('Edit manual subscription access', `
+    <div class="blurb">This is an admin-managed access record without a Stripe or PayPal billing link.</div>
+    <div class="fg"><label>Plan</label><select id="manual-sub-plan"><option value="pro" ${subscription.plan==='pro'?'selected':''}>Pro</option><option value="premium" ${subscription.plan==='premium'?'selected':''}>Premium</option></select></div>
+    <div class="fg"><label>Billing</label><select id="manual-sub-billing"><option value="monthly" ${subscription.billing==='monthly'?'selected':''}>Monthly</option><option value="annual" ${subscription.billing==='annual'?'selected':''}>Annual</option></select></div>
+    <div class="fg"><label>Status</label><select id="manual-sub-status"><option value="active" ${subscription.status==='active'?'selected':''}>Active</option><option value="trialing" ${subscription.status==='trialing'?'selected':''}>Trialing</option><option value="suspended" ${subscription.status==='suspended'?'selected':''}>Suspended</option><option value="cancelled" ${['cancelled','canceled'].includes(subscription.status)?'selected':''}>Cancelled</option></select></div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-p" onclick="saveManualSubscription('${esc(id)}')">Save access</button>`);
+}
+
+async function saveManualSubscription(id) {
+  try {
+    await apiFetch('/admin/subscriptions/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        plan: document.getElementById('manual-sub-plan').value,
+        billing: document.getElementById('manual-sub-billing').value,
+        status: document.getElementById('manual-sub-status').value,
+      }),
+    });
+    closeModal();
+    toast('Manual subscription access updated.', 'success');
+    await LIVE_SECTIONS.subscriptions();
+  } catch (error) {
+    toast(error.message || 'Could not update subscription access.', 'error');
+  }
+}
 
 LIVE_SECTIONS.teams = async () => {
   try {
@@ -1305,21 +1379,23 @@ function renderTeamAccountsTable(teams) {
   return `<div class="card fc" style="margin-bottom:12px;">
     <div class="ch"><div class="ct">Team & enterprise accounts</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.teams()">Refresh</button></div>
     <div class="section-note">Team plans control seat count, HR portal access, employee invites, and team subscription revenue.</div>
-    <table><thead><tr><th>Company</th><th>Admin</th><th>Plan</th><th>Status</th><th>Seats</th><th>Active</th><th>Pending</th><th>MRR</th><th>Actions</th></tr></thead><tbody>
+    <table><thead><tr><th>Company</th><th>Admin</th><th>Plan</th><th>Billing</th><th>Status</th><th>Seats</th><th>Active</th><th>Pending</th><th>MRR</th><th>Provider / subscription</th><th>Actions</th></tr></thead><tbody>
       ${rows.map(t=>`<tr>
         <td>${esc(t.companyName)}</td>
         <td><div>${esc(t.adminName)}</div><div style="font-size:10px;color:var(--tx3);">${esc(t.adminEmail)}</div></td>
         <td><span class="tag ${t.plan==='enterprise'?'tg-a':t.plan==='growth'?'tg-p':'tg-b'}">${esc(t.plan)}</span></td>
+        <td>${esc(t.billing)}</td>
         <td><span class="tag ${t.status==='active'?'tg-g':t.status==='lead'?'tg-a':'tg-gray'}">${esc(t.status)}</span></td>
         <td>${Number(t.usedSeats || 0)} / ${Number(t.seatCount || 0)}</td>
         <td>${Number(t.activeMembers || 0)}</td>
         <td>${Number(t.pendingInvites || 0)}</td>
         <td>$${Number(t.monthlyAmount || 0).toLocaleString()}</td>
+        <td>${t.stripeSubscriptionId?`Stripe · <span style="font-family:monospace;font-size:10px">${esc(t.stripeSubscriptionId)}</span>`:t.status==='lead'?'Not subscribed':'Manual / invoice'}</td>
         <td style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn btn-sm" onclick="openTeamAccountModal('${esc(t.id)}')">Details</button>
           <a class="btn btn-sm" href="/teams.html?portal=1&teamAdmin=${encodeURIComponent(t.adminEmail || '')}" target="_blank" rel="noopener" style="text-decoration:none">Team app</a>
         </td>
-      </tr>`).join('') || '<tr><td colspan="9">No team accounts yet. Demo requests from teams.html will appear here.</td></tr>'}
+      </tr>`).join('') || '<tr><td colspan="11">No team accounts found in the live database.</td></tr>'}
     </tbody></table>
   </div>`;
 }
@@ -1328,14 +1404,15 @@ async function openTeamAccountModal(id) {
   try {
     const portal = await apiFetch('/admin/teams/' + encodeURIComponent(id) + '/portal');
     const team = portal.team || {};
+    const stripeManaged = Boolean(team.stripeSubscriptionId && ['active','trialing','past_due'].includes(team.status));
     M.open('Team account', `
-      <div class="blurb">Set status to Active after payment is collected in Stripe, PayPal, or by invoice. Team billing is separate from individual user subscriptions.</div>
+      <div class="blurb">${team.stripeSubscriptionId ? `Linked Stripe subscription: ${esc(team.stripeSubscriptionId)}. Seat and plan changes are sent to Stripe and prorated; payment status is synced from verified Stripe events.` : 'No Stripe subscription is linked. Manual or invoice account status can be managed here. Team checkout currently uses Stripe; individual app subscriptions support Stripe and PayPal.'}</div>
       ${renderTeamPortalSnapshot(portal)}
       <div class="fg"><label>Company</label><input id="team-company" value="${esc(team.companyName || '')}"></div>
       <div class="fg"><label>Team admin name</label><input id="team-admin-name" value="${esc(team.adminName || '')}"></div>
       <div class="fg"><label>Team admin login email</label><input id="team-admin-email" type="email" value="${esc(team.adminEmail || '')}"></div>
       <div class="fg"><label>Plan</label><select id="team-plan"><option value="starter" ${team.plan==='starter'?'selected':''}>Starter</option><option value="growth" ${team.plan==='growth'?'selected':''}>Growth</option><option value="enterprise" ${team.plan==='enterprise'?'selected':''}>Enterprise</option></select></div>
-      <div class="fg"><label>Status</label><select id="team-status"><option value="lead" ${team.status==='lead'?'selected':''}>Lead</option><option value="trialing" ${team.status==='trialing'?'selected':''}>Trialing</option><option value="active" ${team.status==='active'?'selected':''}>Active</option><option value="cancelled" ${team.status==='cancelled'?'selected':''}>Cancelled</option></select></div>
+      <div class="fg"><label>Status${stripeManaged?' · Stripe managed':''}</label><select id="team-status" ${stripeManaged?'disabled':''}><option value="lead" ${team.status==='lead'?'selected':''}>Lead</option><option value="pending_payment" ${team.status==='pending_payment'?'selected':''}>Pending payment</option><option value="trialing" ${team.status==='trialing'?'selected':''}>Trialing</option><option value="active" ${team.status==='active'?'selected':''}>Active</option><option value="past_due" ${team.status==='past_due'?'selected':''}>Past due</option><option value="cancelled" ${team.status==='cancelled'?'selected':''}>Cancelled</option></select></div>
       <div class="fg"><label>Billing</label><select id="team-billing"><option value="monthly" ${team.billing==='monthly'?'selected':''}>Monthly</option><option value="annual" ${team.billing==='annual'?'selected':''}>Annual</option></select></div>
       <div class="fg"><label>Seats</label><input id="team-seats" type="number" min="5" value="${Number(team.seatCount || 5)}"></div>
       <div class="fg"><label>Invite sender name</label><input id="team-sender" value="${esc(team.senderName || '')}"></div>
@@ -1468,22 +1545,58 @@ const ADMIN_PRICING_PLANS = [
   }
 ];
 
-function renderPlanFeatureMatrix(catalog) {
+function renderPlanFeatureMatrix(catalog, prices) {
   if (!catalog || !catalog.plans || !catalog.features) return '';
   return `<div class="card fc" style="margin-bottom:12px;">
     <div class="ch"><div class="ct">Plans & feature access</div><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);">
       <span style="${!adminBillingAnnual?'font-weight:800;color:var(--tx)':''}">Monthly</span>
       <button class="btn btn-sm" onclick="toggleAdminBilling()" style="min-width:54px;">${adminBillingAnnual ? 'Annual' : 'Monthly'}</button>
       <span style="${adminBillingAnnual?'font-weight:800;color:var(--tx)':''}">Annual</span>
-      <span class="tag tg-g">Save 25%</span>
     </div></div>
-    <div class="section-note">Same plans and text as the home pricing page. Edit changes app features only; price, billing, Stripe, and PayPal stay unchanged.</div>
+    <div class="section-note">Prices below come from the active payments API configuration used by checkout. Feature access edits apply to both the app and website; provider price changes must be made in Stripe or PayPal and configured for the active environment.</div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:14px;overflow:auto;padding-top:10px;">
-      ${ADMIN_PRICING_PLANS.map(plan=>renderAdminPricingCard(plan, catalog)).join('')}
+      ${ADMIN_PRICING_PLANS.map(plan=>renderAdminPricingCard(plan, catalog, prices)).join('')}
     </div>
-    <div style="font-size:11px;color:var(--tx3);margin-top:12px;text-align:center;">Annual plans save 25% · Cancel anytime · No hidden fees</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:12px;text-align:center;">Prices shown are read from the active payment configuration.</div>
     <div style="font-size:10px;color:var(--tx3);margin-top:3px;text-align:center;font-style:italic;">* Coming soon</div>
   </div>`;
+}
+
+function renderTeamPlanMatrix(teamPlans) {
+  const definitions = Array.isArray(teamPlans) ? teamPlans : Object.entries(teamPlans).map(([plan, value]) => ({plan, ...value}));
+  if (!definitions.length) return '';
+  return `<div class="card fc" style="margin-bottom:12px"><div class="ch"><div class="ct">Team plan controls</div><span class="tag tg-g">Live catalog</span></div>
+    <div class="section-note">Starter, Growth, and Enterprise settings are used by public team pricing, checkout validation, member seats, and app feature access. Stripe price IDs are saved separately for test and live mode; editing uses the currently active payment environment.</div>
+    <table><thead><tr><th>Plan</th><th>Monthly / seat</th><th>Annual / seat / month</th><th>Seat range</th><th>Features</th><th>Stripe prices</th><th>Edit</th></tr></thead><tbody>
+      ${definitions.map(row=>`<tr><td><strong>${esc(row.plan)}</strong></td><td>$${(Number(row.monthlyPriceCents||0)/100).toFixed(2)}</td><td>$${(Number(row.annualPriceCents||0)/1200).toFixed(2)}</td><td>${Number(row.minSeats||1)}–${Number(row.maxSeats||10000)}</td><td>${(row.features||[]).length} enabled</td><td>${row.stripePriceIds?.monthly?'Monthly ✓':'Monthly missing'} · ${row.stripePriceIds?.annual?'Annual ✓':'Annual missing'}</td><td><button class="btn btn-sm" onclick="openTeamPlanEditor('${esc(row.plan)}')">Edit</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+async function openTeamPlanEditor(plan) {
+  try {
+    const catalog = await apiFetch('/payments/features');
+    const row = (Array.isArray(catalog.teamPlans) ? catalog.teamPlans : []).find(item=>item.plan===plan) || catalog.teamPlans?.[plan];
+    if (!row) throw new Error('Team plan catalog is unavailable.');
+    const selected = new Set(row.features || []);
+    M.open(`Edit ${plan} team plan`, `<div class="blurb">Active Stripe environment: ${esc(row.paymentEnvironment || SESSION?.paymentEnvironment || 'test')}. Prices are per seat. Annual amount is the full annual charge per seat. Link a Stripe price from this same environment; checkout rejects amount or interval mismatches.</div>
+      <div class="fg"><label>Monthly price per seat ($)</label><input id="team-plan-monthly" type="number" min="0" step="0.01" value="${(Number(row.monthlyPriceCents||0)/100).toFixed(2)}"></div>
+      <div class="fg"><label>Annual total price per seat ($)</label><input id="team-plan-annual" type="number" min="0" step="0.01" value="${(Number(row.annualPriceCents||0)/100).toFixed(2)}"></div>
+      <div class="fg"><label>Stripe monthly price ID</label><input id="team-plan-stripe-monthly" value="${esc(row.stripePriceIds?.monthly || '')}" placeholder="price_..."></div>
+      <div class="fg"><label>Stripe annual price ID</label><input id="team-plan-stripe-annual" value="${esc(row.stripePriceIds?.annual || '')}" placeholder="price_..."></div>
+      <div class="fg"><label>Minimum seats</label><input id="team-plan-min" type="number" min="1" max="10000" value="${Number(row.minSeats||1)}"></div>
+      <div class="fg"><label>Maximum seats</label><input id="team-plan-max" type="number" min="1" max="10000" value="${Number(row.maxSeats||10000)}"></div>
+      <div class="fg"><label>Features included for each team member</label><div style="max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px">${(catalog.features||[]).map(feature=>`<label style="display:flex;gap:8px;align-items:center;padding:6px;font-size:12px"><input type="checkbox" data-team-feature="${esc(feature.key)}" ${selected.has(feature.key)?'checked':''}> <span><strong>${esc(feature.label)}</strong><br><small style="color:var(--tx3)">${esc(feature.description)}</small></span></label>`).join('')}</div></div>`,
+      `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-p" onclick="saveTeamPlan('${esc(plan)}')">Save plan</button>`);
+  } catch (error) { toast(error.message || 'Could not load team plan.', 'error'); }
+}
+
+async function saveTeamPlan(plan) {
+  try {
+    const amount = id => Math.round(Number(document.getElementById(id).value) * 100);
+    const features = [...document.querySelectorAll('[data-team-feature]:checked')].map(input=>input.dataset.teamFeature);
+    await apiFetch('/admin/team-plans/' + encodeURIComponent(plan), {method:'PATCH', body:JSON.stringify({monthlyPriceCents:amount('team-plan-monthly'), annualPriceCents:amount('team-plan-annual'), minSeats:Number(document.getElementById('team-plan-min').value), maxSeats:Number(document.getElementById('team-plan-max').value), stripePriceMonthlyId:document.getElementById('team-plan-stripe-monthly').value.trim() || null, stripePriceAnnualId:document.getElementById('team-plan-stripe-annual').value.trim() || null, features})});
+    closeModal(); toast(`${plan} team plan saved.`, 'success'); await LIVE_SECTIONS.subscriptions();
+  } catch (error) { toast(error.message || 'Could not save team plan.', 'error'); }
 }
 
 function toggleAdminBilling(){
@@ -1491,12 +1604,19 @@ function toggleAdminBilling(){
   LIVE_SECTIONS.subscriptions();
 }
 
-function renderAdminPricingCard(plan, catalog) {
+function renderAdminPricingCard(plan, catalog, prices) {
   const current = new Set(catalog.plans?.[plan.plan] || []);
   const border = plan.tone === 'gold' ? '#d8b64c' : plan.tone === 'purple' ? '#9b72ef' : plan.tone === 'teal' ? '#00c98b' : 'var(--bd)';
   const accent = plan.tone === 'gold' ? '#b88900' : plan.tone === 'purple' ? '#6d48d7' : plan.tone === 'teal' ? '#008c63' : 'var(--tx2)';
-  const price = adminBillingAnnual && plan.priceAnnual ? plan.priceAnnual : plan.priceMonthly;
-  const billed = adminBillingAnnual && plan.billedAnnual ? plan.billedAnnual : plan.billed;
+  const configured = plan.plan === 'enterprise'
+    ? prices?.team?.enterprise
+    : prices?.[plan.plan];
+  const monthlyPrice = Number.isFinite(Number(configured?.monthly)) ? Number(configured.monthly) : plan.priceMonthly;
+  const annualRaw = Number.isFinite(Number(configured?.annual)) ? Number(configured.annual) : plan.priceAnnual * 12;
+  const annualMonthlyEquivalent = plan.plan === 'enterprise' ? annualRaw : annualRaw / 12;
+  const annualCharge = plan.plan === 'enterprise' ? annualRaw * 12 : annualRaw;
+  const price = adminBillingAnnual ? annualMonthlyEquivalent : monthlyPrice;
+  const billed = adminBillingAnnual && annualCharge ? `$${annualCharge.toFixed(2)} billed annually${plan.plan === 'enterprise' ? ' per seat' : ''}` : plan.billed;
   return `<div style="border:1px solid ${border};border-radius:8px;padding:18px 16px;background:var(--bg2);position:relative;display:flex;flex-direction:column;min-height:430px;">
     ${plan.badge ? `<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:${accent};color:white;border-radius:999px;padding:3px 12px;font-size:10px;font-weight:800;white-space:nowrap;">${esc(plan.badge)}</div>` : ''}
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
@@ -1578,12 +1698,13 @@ async function savePlanFeatures(plan) {
 
 LIVE_SECTIONS.revenue = async () => {
   try {
-    const [rows, summary] = await Promise.all([
+    const [rows, summary, paymentConfig] = await Promise.all([
       apiFetch('/admin/revenue'),
       apiFetch('/admin/summary'),
+      apiFetch('/payments/config'),
     ]);
     const active = rows.filter(r=>r.status === 'active');
-    const mrr = active.reduce((sum,row)=>sum + planPrice(row.plan,row.billing) * Number(row.count || 0), 0);
+    const mrr = active.reduce((sum,row)=>sum + livePlanPrice(row.plan,row.billing,paymentConfig) * Number(row.count || 0), 0);
     const teamMrr = Number(summary.teamMrr || 0);
     const totalMrr = mrr + teamMrr;
     document.getElementById('ca').innerHTML = `
@@ -1593,10 +1714,11 @@ LIVE_SECTIONS.revenue = async () => {
         <div class="mc"><div class="mc-head"><div class="ml">Active rows</div></div><div class="mv">${active.reduce((s,r)=>s+Number(r.count||0),0)}</div><div class="md">Paid subscriptions</div></div>
         <div class="mc"><div class="mc-head"><div class="ml">Team MRR</div></div><div class="mv">$${teamMrr.toLocaleString()}</div><div class="md">${Number(summary.activeTeamAccounts || 0)} active teams</div></div>
       </div>
+      ${renderLiveBarChart('Subscription starts', 'Monthly subscription record creation. This is not a historical revenue ledger.', summary.subscriptionTrend, '#C9A84C')}
       <div class="card fc">
         <div class="ch"><div class="ct">Revenue by plan and provider</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.revenue()">Refresh</button></div>
         <table><thead><tr><th>Plan</th><th>Billing</th><th>Provider</th><th>Status</th><th>Count</th><th>MRR estimate</th></tr></thead><tbody>
-          ${rows.map(row=>`<tr><td>${esc(row.plan)}</td><td>${esc(row.billing)}</td><td>${esc(row.provider)}</td><td><span class="tag ${row.status==='active'?'tg-g':row.status==='incomplete'?'tg-a':'tg-gray'}">${esc(row.status)}</span></td><td>${Number(row.count||0)}</td><td>$${(row.status==='active' ? planPrice(row.plan,row.billing)*Number(row.count||0) : 0).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="6">No subscription revenue yet.</td></tr>'}
+          ${rows.map(row=>`<tr><td>${esc(row.plan)}</td><td>${esc(row.billing)}</td><td>${esc(row.provider)}</td><td><span class="tag ${row.status==='active'?'tg-g':row.status==='incomplete'?'tg-a':'tg-gray'}">${esc(row.status)}</span></td><td>${Number(row.count||0)}</td><td>$${(row.status==='active' ? livePlanPrice(row.plan,row.billing,paymentConfig)*Number(row.count||0) : 0).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="6">No subscription revenue yet.</td></tr>'}
         </tbody></table>
       </div>`;
   } catch (e) {
@@ -1605,6 +1727,90 @@ LIVE_SECTIONS.revenue = async () => {
 };
 LIVE_SECTIONS.investor = LIVE_SECTIONS.revenue;
 LIVE_SECTIONS['unit-economics'] = LIVE_SECTIONS.revenue;
+
+LIVE_SECTIONS.newsletter = async () => {
+  try {
+    const data = await apiFetch('/admin/newsletter');
+    LIVE.campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
+    const subscribers = Array.isArray(data.subscribers) ? data.subscribers : [];
+    document.getElementById('ca').innerHTML = `
+      <div class="mr m4">
+        <div class="mc"><div class="mc-head"><div class="ml">Opted-in subscribers</div></div><div class="mv">${Number(data.activeSubscribers||0).toLocaleString()}</div><div class="md">Consent recorded</div></div>
+        <div class="mc"><div class="mc-head"><div class="ml">Unsubscribed</div></div><div class="mv">${Number(data.unsubscribedSubscribers||0).toLocaleString()}</div><div class="md">Suppressed from sends</div></div>
+        <div class="mc"><div class="mc-head"><div class="ml">Email delivery</div></div><div class="mv">${data.emailDeliveryConfigured?'Ready':'Not configured'}</div><div class="md">SES or SMTP</div></div>
+        <div class="mc"><div class="mc-head"><div class="ml">Campaign drafts</div></div><div class="mv">${LIVE.campaigns.filter(c=>c.status==='draft').length}</div><div class="md">Saved in database</div></div>
+      </div>
+      <div class="card fc"><div class="ch"><div class="ct">Newsletter campaigns</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.newsletter()">Refresh</button></div>
+        <div class="section-note">Campaigns are stored in the database and queued only to people who explicitly opted in. Opens and clicks are not tracked yet. ${data.emailDeliveryConfigured?'Email delivery is configured.':'Configure SES or SMTP before queueing sends.'}</div>
+        <table><thead><tr><th>Subject</th><th>Status</th><th>Recipients queued</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+          ${LIVE.campaigns.map(c=>`<tr><td>${esc(c.subject)}</td><td><span class="tag ${c.status==='queued'?'tg-g':c.status==='failed'?'tg-a':'tg-gray'}">${esc(c.status)}</span></td><td>${Number(c.recipientCount||0)}</td><td>${fmtDate(c.createdAt)}</td><td>${c.status==='draft'?`<button class="btn btn-sm" onclick="openLiveCampaignEditor('${esc(c.id)}')">Edit</button> <button class="btn btn-sm btn-p" onclick="queueLiveCampaign('${esc(c.id)}')" ${data.emailDeliveryConfigured?'':'disabled'}>Queue</button>`:'—'}</td></tr>`).join('') || '<tr><td colspan="5">No campaigns yet. Create a draft to get started.</td></tr>'}
+        </tbody></table>
+      </div>
+      <div class="card fc"><div class="ch"><div class="ct">Opt-in audience</div><button class="btn btn-sm" onclick="exportNewsletterCsv()">Export CSV</button></div>
+        <table><thead><tr><th>Email</th><th>Status</th><th>Source</th><th>Subscribed</th></tr></thead><tbody>
+          ${subscribers.map(s=>`<tr><td>${esc(s.email)}</td><td><span class="tag ${s.status==='active'?'tg-g':'tg-gray'}">${esc(s.status)}</span></td><td>${esc(s.source)}</td><td>${fmtDate(s.createdAt)}</td></tr>`).join('') || '<tr><td colspan="4">No newsletter signups yet.</td></tr>'}
+        </tbody></table></div>`;
+  } catch (e) { renderLiveError(e); }
+};
+
+LIVE_SECTIONS.campaigns = async () => {
+  try {
+    LIVE.campaigns = await apiFetch('/admin/campaigns');
+    document.getElementById('ca').innerHTML = `
+      <div class="card fc"><div class="ch"><div class="ct">New newsletter campaign</div><span class="tag tg-b">Draft until queued</span></div>
+        <div class="blurb">Write a plain text email. Only active, opted-in newsletter subscribers are eligible. Sending is a separate explicit action.</div>
+        <div class="fg"><label>Subject</label><input id="live-campaign-subject" maxlength="180" placeholder="What should the email subject say?"></div>
+        <div class="fg"><label>Message</label><textarea id="live-campaign-body" maxlength="20000" rows="7" placeholder="Write your update…" style="width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px"></textarea></div>
+        <button class="btn btn-p" onclick="saveNewLiveCampaign()">Save draft</button>
+      </div>
+      <div class="card fc"><div class="ch"><div class="ct">Saved campaigns</div><button class="btn btn-sm" onclick="LIVE_SECTIONS.campaigns()">Refresh</button></div>
+        <table><thead><tr><th>Subject</th><th>Status</th><th>Recipients</th><th>Queued</th><th>Actions</th></tr></thead><tbody>
+          ${(LIVE.campaigns||[]).map(c=>`<tr><td>${esc(c.subject)}</td><td>${esc(c.status)}</td><td>${Number(c.recipientCount||0)}</td><td>${fmtDate(c.sentAt)}</td><td>${c.status==='draft'?`<button class="btn btn-sm" onclick="openLiveCampaignEditor('${esc(c.id)}')">Edit</button> <button class="btn btn-sm btn-p" onclick="queueLiveCampaign('${esc(c.id)}')">Queue</button>`:'—'}</td></tr>`).join('') || '<tr><td colspan="5">No saved campaigns yet.</td></tr>'}
+        </tbody></table>
+      </div>`;
+  } catch (e) { renderLiveError(e); }
+};
+
+async function saveNewLiveCampaign() {
+  const subject = document.getElementById('live-campaign-subject')?.value.trim();
+  const body = document.getElementById('live-campaign-body')?.value.trim();
+  if (!subject || !body) return toast('Add a subject and message before saving.', 'error');
+  try {
+    await apiFetch('/admin/campaigns', {method:'POST', body:JSON.stringify({subject,body})});
+    toast('Campaign draft saved.', 'success'); await LIVE_SECTIONS.campaigns();
+  } catch(e) { toast(e.message || 'Could not save campaign.', 'error'); }
+}
+
+function openLiveCampaignEditor(id) {
+  const campaign = (LIVE.campaigns||[]).find(row=>row.id===id);
+  if (!campaign || campaign.status!=='draft') return;
+  M.open('Edit newsletter draft', `<div class="fg"><label>Subject</label><input id="campaign-edit-subject" maxlength="180" value="${esc(campaign.subject)}"></div><div class="fg"><label>Message</label><textarea id="campaign-edit-body" maxlength="20000" rows="8" style="width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px">${esc(campaign.body)}</textarea></div>`, `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-p" onclick="saveLiveCampaign('${esc(id)}')">Save draft</button>`);
+}
+
+async function saveLiveCampaign(id) {
+  try {
+    await apiFetch('/admin/campaigns/'+encodeURIComponent(id), {method:'PATCH',body:JSON.stringify({subject:document.getElementById('campaign-edit-subject').value.trim(),body:document.getElementById('campaign-edit-body').value.trim()})});
+    closeModal(); toast('Campaign draft updated.', 'success'); await LIVE_SECTIONS.campaigns();
+  } catch(e) { toast(e.message || 'Could not update campaign.', 'error'); }
+}
+
+async function queueLiveCampaign(id) {
+  const campaign = (LIVE.campaigns||[]).find(row=>row.id===id);
+  if (!campaign || !confirm(`Queue “${campaign.subject}” to all opted-in subscribers? This cannot be undone.`)) return;
+  try {
+    const result = await apiFetch('/admin/campaigns/'+encodeURIComponent(id)+'/send', {method:'POST'});
+    toast(`Queued to ${Number(result.recipientCount||0)} opted-in subscribers.`, 'success');
+    if (CURRENT_SECTION==='newsletter') await LIVE_SECTIONS.newsletter(); else await LIVE_SECTIONS.campaigns();
+  } catch(e) { toast(e.message || 'Could not queue campaign.', 'error'); }
+}
+
+async function exportNewsletterCsv() {
+  try {
+    const result = await apiFetch('/admin/newsletter');
+    const rows = [['Email','Status','Source','Subscribed'], ...(result.subscribers||[]).map(s=>[s.email,s.status,s.source,s.createdAt])];
+    downloadAdminCsv('newsletter-opt-in-audience', rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\n'));
+  } catch(e) { toast(e.message || 'Could not export audience.', 'error'); }
+}
 
 LIVE_SECTIONS.events = async () => {
   try {
@@ -1681,7 +1887,9 @@ function renderLiveSectionData(data) {
         </div>`).join('') || `
         <div class="mc"><div class="mc-head"><div class="ml">Status</div></div><div class="mv">${data.connected ? 'Connected' : 'Not connected'}</div><div class="md">Admin API</div></div>`}
     </div>
-    ${!data.connected ? `<div class="card"><div class="ct">${esc(data.title || data.section)}</div><p class="section-note">This module has an admin API response, but no production data model/actions yet. Sample dashboard values are hidden in authenticated environments.</p></div>` : ''}
+    ${data.note ? `<div class="card"><p class="section-note">${esc(data.note)}</p></div>` : ''}
+    ${(data.charts || []).map(chart=>renderLiveBarChart(chart.title,chart.subtitle,chart.series,chart.color||'#378ADD')).join('')}
+    ${!data.connected ? `<div class="card"><div class="ct">${esc(data.title || data.section)}</div><p class="section-note">This feature has no live data connection yet. Demo values are hidden in authenticated mode.</p></div>` : ''}
     ${tables.map(table => `
       <div class="card fc">
         <div class="ch"><div class="ct">${esc(table.title)}</div><button class="btn btn-sm" onclick="renderLiveSection('${esc(data.section)}')">Refresh</button></div>

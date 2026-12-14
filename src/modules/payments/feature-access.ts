@@ -1,6 +1,6 @@
 import type { SubscriptionPlan } from './subscription.entity';
 
-export type AccessPlan = 'free' | 'trial' | 'enterprise' | SubscriptionPlan;
+export type AccessPlan = 'free' | 'trial' | 'starter' | 'growth' | 'enterprise' | SubscriptionPlan;
 
 export type FeatureKey =
   | 'core_app'
@@ -25,50 +25,50 @@ export interface FeatureDefinition {
   plans: AccessPlan[];
 }
 
-export const ACCESS_PLANS: AccessPlan[] = ['free', 'trial', 'pro', 'premium', 'enterprise'];
+export const ACCESS_PLANS: AccessPlan[] = ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'];
 
 export const FEATURE_CATALOG: Record<FeatureKey, FeatureDefinition> = {
   core_app: {
     key: 'core_app',
     label: 'Core app',
     description: 'Dashboard, safe-to-spend number, and account data.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   income: {
     key: 'income',
     label: 'Income setup',
     description: 'Monthly income, savings target, and invest target.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   budget: {
     key: 'budget',
     label: 'Budgeting',
     description: 'Fixed, variable, and financial budget categories.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   entries: {
     key: 'entries',
     label: 'Spending entries',
     description: 'Manual spending logs and transaction history.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   streak: {
     key: 'streak',
     label: 'Streaks',
     description: 'Daily logging streak and habit reminders.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   goals: {
     key: 'goals',
     label: 'Goals',
     description: 'Savings, debt, emergency, house, and vacation goals.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   reports: {
     key: 'reports',
     label: 'Reports',
     description: 'Monthly, daily, benchmark, and budget-vs-actual reports.',
-    plans: ['trial', 'pro', 'premium', 'enterprise'],
+    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   ai_recommendations: {
     key: 'ai_recommendations',
