@@ -7,10 +7,10 @@ const INVESTMENT_RETURN = 0.07;
 
 @Injectable()
 export class TrueCostService {
-  calculate(dto: TrueCostDto) {
+  calculate(dto: TrueCostDto, includeFullInsights = true) {
     const weeklyHours = dto.weeklyWorkHours ?? DEFAULT_WEEKLY_HOURS;
     const hourlyRate = dto.monthlyIncome / (weeklyHours * MONTHLY_WORK_WEEKS);
-    const workMinutes = (dto.amount / hourlyRate) * 60;
+    const workMinutes = hourlyRate > 0 ? (dto.amount / hourlyRate) * 60 : 0;
     const incomeDays = dto.amount / (dto.monthlyIncome / 30.44);
     const percentOfDailyBudget = (dto.amount / dto.dailyBudget) * 100;
     const investedTenYearValue = this.futureValue(dto.amount, 10);
@@ -20,18 +20,20 @@ export class TrueCostService {
     const status = todayBudgetPercent > 100 ? 'bad' : todayBudgetPercent > 80 ? 'warn' : 'ok';
 
     return {
-      input: dto,
-      status,
-      statusLabel: status === 'bad' ? "Over today's budget" : status === 'warn' ? 'Getting close' : 'Logged',
-      metrics: {
+      ...(includeFullInsights ? { input: dto } : {}),
+      ...(includeFullInsights ? {
+        status,
+        statusLabel: status === 'bad' ? "Over today's budget" : status === 'warn' ? 'Getting close' : 'Logged',
+      } : {}),
+      metrics: includeFullInsights ? {
         workMinutes,
         incomeDays,
         percentOfDailyBudget,
         investedTenYearValue,
         habitMonthly,
         habitTenYearValue,
-      },
-      insight: this.insight(dto, percentOfDailyBudget, habitMonthly, habitTenYearValue),
+      } : { workMinutes },
+      ...(includeFullInsights ? { insight: this.insight(dto, percentOfDailyBudget, habitMonthly, habitTenYearValue) } : {}),
     };
   }
 

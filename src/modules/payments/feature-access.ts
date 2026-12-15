@@ -32,48 +32,48 @@ export const FEATURE_CATALOG: Record<FeatureKey, FeatureDefinition> = {
     key: 'core_app',
     label: 'Core app',
     description: 'Dashboard, safe-to-spend number, and account data.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   income: {
     key: 'income',
     label: 'Income setup',
     description: 'Monthly income, savings target, and invest target.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   budget: {
     key: 'budget',
     label: 'Budgeting',
     description: 'Fixed, variable, and financial budget categories.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   entries: {
     key: 'entries',
     label: 'Spending entries',
     description: 'Manual spending logs and transaction history.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   streak: {
     key: 'streak',
     label: 'Streaks',
     description: 'Daily logging streak and habit reminders.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   goals: {
     key: 'goals',
     label: 'Goals',
     description: 'Savings, debt, emergency, house, and vacation goals.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   reports: {
     key: 'reports',
     label: 'Reports',
     description: 'Monthly, daily, benchmark, and budget-vs-actual reports.',
-    plans: ['trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
+    plans: ['free', 'trial', 'pro', 'premium', 'starter', 'growth', 'enterprise'],
   },
   ai_recommendations: {
     key: 'ai_recommendations',
     label: 'AI recommendations',
-    description: 'Personalized spending insights and financial Q&A.',
+    description: 'Personalized spending insights and financial Q&A. Coming soon.',
     plans: ['pro', 'premium', 'enterprise'],
   },
   bank_sync: {
@@ -85,7 +85,7 @@ export const FEATURE_CATALOG: Record<FeatureKey, FeatureDefinition> = {
   subscription_detector: {
     key: 'subscription_detector',
     label: 'Subscription detector',
-    description: 'Detect recurring subscription-style spending.',
+    description: 'Detect recurring subscription-style spending. Coming soon.',
     plans: ['pro', 'premium', 'enterprise'],
   },
   bill_calendar: {
@@ -103,7 +103,7 @@ export const FEATURE_CATALOG: Record<FeatureKey, FeatureDefinition> = {
   true_cost_full: {
     key: 'true_cost_full',
     label: 'True Cost full insights',
-    description: 'All True Cost converter insights.',
+    description: 'Budget impact, investment projections, and context-aware insights.',
     plans: ['pro', 'premium', 'enterprise'],
   },
   couples_household: {

@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { SubscriptionBilling, SubscriptionPlan } from './subscription.entity';
 
 export class CreateSubscriptionDto {
@@ -31,4 +31,11 @@ export class ConfirmStripeSubscriptionDto {
   @MinLength(8)
   @MaxLength(255)
   subscriptionId: string;
+}
+
+export class BillingPortalDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  returnUrl?: string;
 }

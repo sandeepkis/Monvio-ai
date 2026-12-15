@@ -163,7 +163,7 @@ export class TeamsService {
     return { teamId: team.id, status: team.status, plan: team.plan, seatCount: team.seatCount };
   }
 
-  async createTeamBillingPortal(email: string, teamId: string) {
+  async createTeamBillingPortal(email: string, teamId: string, returnUrl?: string) {
     const team = await this.resolveTeamForAdminEmail(email, teamId);
     if (!team.stripeCustomerId || !team.stripeSubscriptionId) {
       throw new BadRequestException('This team does not have a confirmed Stripe subscription to manage.');
@@ -171,9 +171,20 @@ export class TeamsService {
     const secretKey = this.paymentEnv.secretKey();
     if (!secretKey) throw new ServiceUnavailableException('Stripe is not configured for the active payment environment.');
     const baseUrl = (this.config.get<string>('app.frontendUrl') ?? 'http://localhost:3000').replace(/\/$/, '');
+    const base = new URL(`${baseUrl}/`);
+    let safeReturnUrl = `${baseUrl}/teams.html?portal=1&billing=return`;
+    if (returnUrl) {
+      try {
+        const candidate = new URL(returnUrl);
+        if (candidate.origin === base.origin && !candidate.username && !candidate.password) {
+          candidate.searchParams.set('billing', 'return');
+          safeReturnUrl = candidate.toString();
+        }
+      } catch { /* Use the team portal as the safe default return page. */ }
+    }
     const body = new URLSearchParams({
       customer: team.stripeCustomerId,
-      return_url: `${baseUrl}/teams.html?portal=1&billing=return`,
+      return_url: safeReturnUrl,
     });
     const response = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
       method: 'POST',

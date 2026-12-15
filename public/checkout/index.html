@@ -946,6 +946,19 @@ function validate() {
   return ok;
 }
 
+async function checkoutApiFetch(path, options, retried) {
+  var requestOptions = Object.assign({}, options || {}, { credentials: 'include' });
+  var response = await fetch('/api/v1' + path, requestOptions);
+  if (response.status === 401 && !retried && path !== '/auth/refresh') {
+    var refresh = await fetch('/api/v1/auth/refresh', {
+      method: 'POST',
+      credentials: 'include'
+    }).catch(function() { return null; });
+    if (refresh && refresh.ok) return checkoutApiFetch(path, options, true);
+  }
+  return response;
+}
+
 async function doSubmit() {
   if (!validate()) return;
   if (!paymentConfigured || !stripe || !cardNumber) {
@@ -957,7 +970,7 @@ async function doSubmit() {
   try {
     var email = getCheckoutEmail();
     var name = getCheckoutName();
-    var response = await fetch('/api/v1/payments/subscriptions', {
+    var response = await checkoutApiFetch('/payments/subscriptions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1015,7 +1028,7 @@ function doExpress(t) {
 
 async function syncStripeSubscription(subscriptionId) {
   if (!subscriptionId) return;
-  var response = await fetch('/api/v1/payments/subscriptions/confirm', {
+  var response = await checkoutApiFetch('/payments/subscriptions/confirm', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ subscriptionId: subscriptionId }),
@@ -1222,7 +1235,7 @@ async function confirmPayPalSubscription(subscriptionId) {
   }
   setLoading(true);
   try {
-    var response = await fetch('/api/v1/payments/paypal/subscriptions/confirm', {
+    var response = await checkoutApiFetch('/payments/paypal/subscriptions/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1288,7 +1301,7 @@ function normalizeLocalDevHost() {
 }
 
 async function requireCheckoutUser() {
-  var response = await fetch('/api/v1/auth/me', { credentials: 'include' });
+  var response = await checkoutApiFetch('/auth/me', {}, false);
   if (!response.ok) {
     rememberCheckoutAndSignin();
     throw new Error('Please sign in before checkout.');

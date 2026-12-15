@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/user.entity';
-import { ConfirmPaypalSubscriptionDto, ConfirmStripeSubscriptionDto, CreateSubscriptionDto } from './payments.dto';
+import { BillingPortalDto, ConfirmPaypalSubscriptionDto, ConfirmStripeSubscriptionDto, CreateSubscriptionDto } from './payments.dto';
 import { PaymentsService } from './payments.service';
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
@@ -60,6 +60,12 @@ export class PaymentsController {
     return this.paymentsService.getCurrentSubscription(user.id);
   }
 
+  @Post('subscription/refresh')
+  @ApiOperation({ summary: 'Refresh the current Stripe subscription after billing portal changes' })
+  refreshSubscription(@CurrentUser() user: User) {
+    return this.paymentsService.refreshCurrentSubscription(user.id);
+  }
+
   @Get('entitlements')
   @ApiOperation({ summary: 'Get the current user plan and feature access map' })
   entitlements(@CurrentUser() user: User) {
@@ -68,8 +74,8 @@ export class PaymentsController {
 
   @Post('portal')
   @ApiOperation({ summary: 'Create a Stripe billing portal session for the current user' })
-  portal(@CurrentUser() user: User) {
-    return this.paymentsService.createBillingPortal(user.id);
+  portal(@CurrentUser() user: User, @Body() dto: BillingPortalDto = {}) {
+    return this.paymentsService.createBillingPortal(user.id, dto.returnUrl);
   }
 
   @Post('cancel')

@@ -492,12 +492,12 @@ body::before{content:'';position:fixed;inset:0;
           <!-- 10-year row -->
           <div class="tc-tenyear" id="tc-tenyear">
             <div class="tc-ty-left">
-              <div class="tc-ty-label">If invested instead (7% annual)</div>
+              <div class="tc-ty-label">Pro · full opportunity cost</div>
               <div class="tc-ty-desc" id="tc-ty-desc">What this grows to over 10 years</div>
             </div>
             <div style="text-align:right;flex-shrink:0">
               <div class="tc-ty-val" id="tc-ty-val">$0</div>
-              <div class="tc-ty-sub">in 10 years</div>
+              <div class="tc-ty-sub">Pro insight</div>
             </div>
           </div>
 
@@ -597,6 +597,7 @@ let accountDataReady=false;
 async function postTool(path, payload) {
   const res = await fetch('/api/v1/' + path, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
@@ -629,15 +630,31 @@ async function appApi(path, opts = {}, retried = false) {
     if(refresh?.ok)return appApi(path,opts,true);
   }
   if (res.status === 204) return null;
-  if (!res.ok) throw new Error(await apiErrorMessage(res, 'App API failed'));
+  if (!res.ok) {
+    const error = new Error(await apiErrorMessage(res, 'App API failed'));
+    if (res.status === 402) window.location.assign('/?signin=1');
+    throw error;
+  }
   const json = await res.json();
   return json.data ?? json;
 }
 
 async function loadTrueCostData(){
   try{
-    const [user,income,budget,today]=await Promise.all([appApi('/auth/me'),appApi('/income'),appApi('/budget'),appApi('/entries/today')]);
+    const [user,bootstrap,today]=await Promise.all([appApi('/auth/me'),appApi('/app/bootstrap'),appApi('/entries/today')]);
     if(!user)throw new Error('Sign in to use True Cost.');
+    const entitlements=bootstrap?.entitlements?.features||{};
+    window.trueCostFullAccess=entitlements.true_cost_full?.allowed===true;
+    const income=bootstrap?.income;
+    const budget=bootstrap?.budget;
+    if(!window.trueCostFullAccess){
+      document.getElementById('tc-pct').textContent='Pro';
+      document.getElementById('tc-days').textContent='Pro';
+      document.getElementById('tc-ty-val').textContent='Pro';
+      document.getElementById('tc-ty-desc').textContent='Unlock all five True Cost insights';
+      document.getElementById('tc-bar-wrap').style.display='none';
+      document.getElementById('tc-habit-row').style.display='none';
+    }
     const fullName=[user.fname,user.lname].filter(Boolean).join(' ')||user.email||'there';
     document.getElementById('log-greet').textContent=`Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, ${fullName.split(' ')[0]}`;
     document.getElementById('tc-avatar').textContent=user.initials||fullName.split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase();
@@ -866,9 +883,11 @@ async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
   } catch {}
 
   // ── Status bar ──
-  const pctBudget = (todayVariableTotal / CFG.daily) * 100;
+  const pctBudget = window.trueCostFullAccess ? (todayVariableTotal / CFG.daily) * 100 : 0;
   let statusClass, statusLabel, rewardMsg;
-  if (pctBudget > 100) {
+  if (!window.trueCostFullAccess) {
+    statusClass = 'ok'; statusLabel = 'Logged';
+  } else if (pctBudget > 100) {
     statusClass = 'bad'; statusLabel = "Over today's budget";
   } else if (pctBudget > 80) {
     statusClass = 'warn'; statusLabel = 'Getting close';
@@ -895,11 +914,12 @@ async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
   // ── Calculations ──
   const hourly     = CFG.income / (CFG.hours * 4.33);
   const workMins   = apiResult?.metrics?.workMinutes ?? ((amt / hourly) * 60);
-  const incomeDays = apiResult?.metrics?.incomeDays ?? (amt / (CFG.income / 30.44));
-  const pct        = apiResult?.metrics?.percentOfDailyBudget ?? ((amt / CFG.daily) * 100);
-  const fv10       = apiResult?.metrics?.investedTenYearValue ?? (amt * Math.pow(1.07, 10));
-  const habitMonthly = apiResult?.metrics?.habitMonthly ?? (amt * 30);
-  const habitFV10    = apiResult?.metrics?.habitTenYearValue ?? (habitMonthly * 12 * 13.816); // FV annuity 7% 10yr
+  const hasFullInsights = window.trueCostFullAccess === true;
+  const incomeDays = hasFullInsights ? (apiResult?.metrics?.incomeDays ?? (amt / (CFG.income / 30.44))) : null;
+  const pct        = hasFullInsights ? (apiResult?.metrics?.percentOfDailyBudget ?? ((amt / CFG.daily) * 100)) : null;
+  const fv10       = hasFullInsights ? (apiResult?.metrics?.investedTenYearValue ?? (amt * Math.pow(1.07, 10))) : null;
+  const habitMonthly = hasFullInsights ? (apiResult?.metrics?.habitMonthly ?? (amt * 30)) : null;
+  const habitFV10    = hasFullInsights ? (apiResult?.metrics?.habitTenYearValue ?? (habitMonthly * 12 * 13.816)) : null;
 
   // ── Metric cards ──
   const wEl = document.getElementById('tc-work');
@@ -908,14 +928,16 @@ async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
 
   wEl.textContent = fmtWork(workMins);
   wEl.style.color = workMins < 30 ? 'var(--teal)' : workMins < 120 ? 'var(--amber)' : 'var(--red)';
-  pEl.textContent = Math.round(pct) + '%';
-  pEl.style.color = pct <= 30 ? 'var(--teal)' : pct <= 80 ? 'var(--amber)' : 'var(--red)';
-  dEl.textContent = fmtDays(incomeDays);
-  dEl.style.color = incomeDays < 0.5 ? 'var(--teal)' : incomeDays < 2 ? 'var(--amber)' : 'var(--red)';
+  pEl.textContent = hasFullInsights ? Math.round(pct) + '%' : 'Pro';
+  pEl.style.color = hasFullInsights ? (pct <= 30 ? 'var(--teal)' : pct <= 80 ? 'var(--amber)' : 'var(--red)') : 'var(--gold)';
+  dEl.textContent = hasFullInsights ? fmtDays(incomeDays) : 'Pro';
+  dEl.style.color = hasFullInsights ? (incomeDays < 0.5 ? 'var(--teal)' : incomeDays < 2 ? 'var(--amber)' : 'var(--red)') : 'var(--gold)';
 
   // ── Insight ──
   let insIcon = '💡', insHtml = '';
-  if (apiResult?.insight) {
+  if (!hasFullInsights) {
+    insHtml = 'You worked ' + fmtWork(workMins) + ' for this purchase. Unlock Pro for budget and long-term insights.';
+  } else if (apiResult?.insight) {
     insIcon = apiResult.insight.icon === 'growth' ? '🌱' : apiResult.insight.icon === 'fixed' ? '📌' : '💡';
     insHtml = apiResult.insight.text;
   } else if (isSavings) {
@@ -939,7 +961,7 @@ async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
   document.getElementById('tc-ins-text').innerHTML   = insHtml;
 
   // ── Bar ──
-  if (isVariable) {
+  if (hasFullInsights && isVariable) {
     const fillPct   = Math.min(pct, 100);
     const fillColor = pct <= 30 ? 'var(--teal)' : pct <= 80 ? 'var(--amber)' : 'var(--red)';
     document.getElementById('tc-bar-fill').style.width      = fillPct.toFixed(1) + '%';
@@ -951,11 +973,11 @@ async function showTrueCost(amt, cat, lbl, safeLeft, todayVariableTotal) {
   }
 
   // ── 10-year ──
-  document.getElementById('tc-ty-val').textContent = fmtMoney(fv10);
-  document.getElementById('tc-ty-desc').textContent = `If $${amt.toFixed(2)} invested at 7% compounded annually`;
+  document.getElementById('tc-ty-val').textContent = hasFullInsights ? fmtMoney(fv10) : 'Pro';
+  document.getElementById('tc-ty-desc').textContent = hasFullInsights ? `If $${amt.toFixed(2)} invested at 7% compounded annually` : 'Unlock all five True Cost insights';
 
   // ── Habit row ──
-  if (isVariable && !isSavings) {
+  if (hasFullInsights && isVariable && !isSavings) {
     document.getElementById('tc-habit-title').textContent = `If "${lbl.replace(/^[^\w]+/,'').trim()}" were a daily habit`;
     document.getElementById('tc-habit-sub').textContent   = `$${amt.toFixed(2)}/day = ${fmtMoney(habitFV10)} over 10 years`;
     document.getElementById('tc-habit-val').textContent   = fmtMoney(habitMonthly) + '/mo';
@@ -1000,11 +1022,8 @@ function toggleTrueCost() {
 function buildShareText() {
   const d = lastLogData;
   if (!d.amt) return '';
-  return `Just logged $${d.amt.toFixed(2)} on ${d.lbl.replace(/^[^\w]+/,'').trim()} in MONIVO.\n\n` +
-    `True cost:\n• ${fmtWork(d.workMins)} of working time\n` +
-    `• ${Math.round(d.pct)}% of my daily budget\n` +
-    `• Would grow to ${fmtMoney(d.fv10)} in 10 years if invested\n\n` +
-    `monivo.ai`;
+  const base = `Just logged $${d.amt.toFixed(2)} on ${d.lbl.replace(/^[^\w]+/,'').trim()} in MONIVO.\n\nTrue cost:\n• ${fmtWork(d.workMins)} of working time`;
+  return base + (window.trueCostFullAccess ? `\n• ${Math.round(d.pct)}% of my daily budget\n• Would grow to ${fmtMoney(d.fv10)} in 10 years if invested` : '') + '\n\nmonivo.ai';
 }
 
 async function copyTrueCost() {

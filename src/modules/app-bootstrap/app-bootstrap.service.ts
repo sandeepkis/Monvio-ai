@@ -8,6 +8,7 @@ import { StreakService } from '../streak/streak.service';
 import { GoalsService } from '../goals/goals.service';
 import { EntriesService } from '../entries/entries.service';
 import { PaymentsService } from '../payments/payments.service';
+import type { FeatureKey } from '../payments/feature-access';
 
 export class AppBootstrapQueryDto {
   @IsDateString()
@@ -39,19 +40,23 @@ export class AppBootstrapService {
 
   async getBootstrap(user: User, query: AppBootstrapQueryDto) {
     const range = this.entryRange(query);
-    const [income, budget, streak, goals, subscription, entitlements, entries] =
+    const [subscription, entitlements] =
       await Promise.all([
-        this.incomeService.get(user.id),
-        this.budgetService.findAll(user.id),
-        this.streakService.get(user.id),
-        this.goalsService.findAll(user.id),
         this.paymentsService.getCurrentSubscription(user.id),
         this.paymentsService.getEntitlements(user.id),
-        this.entriesService.findAll(user.id, {
+      ]);
+    const allowed = (feature: FeatureKey) => entitlements.features[feature]?.allowed === true;
+    const [income, budget, streak, goals, entries] =
+      await Promise.all([
+        allowed('income') ? this.incomeService.get(user.id) : Promise.resolve(null),
+        allowed('budget') ? this.budgetService.findAll(user.id) : Promise.resolve([]),
+        allowed('streak') ? this.streakService.get(user.id) : Promise.resolve(null),
+        allowed('goals') ? this.goalsService.findAll(user.id) : Promise.resolve([]),
+        allowed('entries') ? this.entriesService.findAll(user.id, {
           from: range.from,
           to: range.to,
           limit: query.entriesLimit ?? 200,
-        }),
+        }) : Promise.resolve({ items: [], total: 0, nextCursor: null }),
       ]);
 
     return {

@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/commo
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
-import { BulkInviteTeamMembersDto, ConfirmTeamCheckoutDto, CreateTeamCheckoutDto, CreateTeamLeadDto, InviteTeamMemberDto, UpdateTeamSeatsDto, UpdateTeamSettingsDto } from './teams.dto';
+import { BulkInviteTeamMembersDto, ConfirmTeamCheckoutDto, CreateTeamCheckoutDto, CreateTeamLeadDto, InviteTeamMemberDto, TeamBillingPortalDto, UpdateTeamSeatsDto, UpdateTeamSettingsDto } from './teams.dto';
 import { TeamsService } from './teams.service';
 import { User } from '../users/user.entity';
 
@@ -33,8 +33,8 @@ export class TeamsController {
 
   @Post(':id/billing-portal')
   @ApiOperation({ summary: 'Open the Stripe billing portal for the signed-in team administrator' })
-  billingPortal(@CurrentUser() user: User, @Param('id') id: string) {
-    return this.teamsService.createTeamBillingPortal(user.email, id);
+  billingPortal(@CurrentUser() user: User, @Param('id') id: string, @Body() dto: TeamBillingPortalDto = {}) {
+    return this.teamsService.createTeamBillingPortal(user.email, id, dto.returnUrl);
   }
 
   @Get('portal')

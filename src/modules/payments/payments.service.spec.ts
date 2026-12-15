@@ -101,6 +101,40 @@ describe('PaymentsService', () => {
     expect(result.status).toBe('active');
   });
 
+  it('keeps Stripe trialing subscriptions on their paid plan', async () => {
+    subscriptions.findOne.mockResolvedValue({
+      status: 'trialing',
+      plan: 'premium',
+      billing: 'annual',
+      paymentProvider: 'stripe',
+    });
+    users.findOne.mockResolvedValue({ trialEndsAt: new Date('2026-01-01') });
+
+    const result = await service.getCurrentSubscription('u1');
+    expect(result.plan).toBe('premium');
+    expect(result.status).toBe('trialing');
+  });
+
+  it('syncs plan, billing period, and scheduled cancellation from Stripe price updates', async () => {
+    await (service as any).syncSubscription({
+      id: 'sub_test',
+      status: 'active',
+      cancel_at_period_end: true,
+      current_period_end: 1_800_000_000,
+      items: { data: [{ price: { id: 'price_premium_annual' } }] },
+    });
+
+    expect(subscriptions.update).toHaveBeenCalledWith(
+      { stripeSubscriptionId: 'sub_test' },
+      expect.objectContaining({
+        status: 'active',
+        plan: 'premium',
+        billing: 'annual',
+        cancelAtPeriodEnd: true,
+      }),
+    );
+  });
+
   it('uses the server trial when there is no active subscription', async () => {
     subscriptions.findOne.mockResolvedValue(null);
     users.findOne.mockResolvedValue({ trialEndsAt: new Date(Date.now() + 60_000) });
@@ -158,6 +192,20 @@ describe('PaymentsService', () => {
     const result = await service.getEntitlements('u1');
     expect(result.features.income.allowed).toBe(false);
     expect(result.features.couples_household.allowed).toBe(true);
+  });
+
+  it('keeps the free core feature set available after trial expiry', async () => {
+    subscriptions.findOne.mockResolvedValue(null);
+    users.findOne.mockResolvedValue({ trialEndsAt: new Date(Date.now() - 60_000) });
+
+    const result = await service.getEntitlements('u1');
+    expect(result.plan).toBe('free');
+    expect(result.features.core_app.allowed).toBe(true);
+    expect(result.features.income.allowed).toBe(true);
+    expect(result.features.budget.allowed).toBe(true);
+    expect(result.features.entries.allowed).toBe(true);
+    expect(result.features.ai_recommendations.allowed).toBe(false);
+    expect(result.features.true_cost_full.allowed).toBe(false);
   });
 
   it('blocks paid features during zero-dollar trial access', async () => {

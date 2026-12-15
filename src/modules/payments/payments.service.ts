@@ -94,7 +94,7 @@ export class PaymentsService {
     const normalizedEmail = user.email.trim().toLowerCase();
     const name = this.displayNameFor(user, dto.name);
     const active = await this.subscriptionRepo.findOne({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.id, status: In(['active', 'trialing']) },
       order: { createdAt: 'DESC' },
     });
     if (active) {
@@ -210,11 +210,14 @@ export class PaymentsService {
       this.requireSecretKey(),
     );
     const status = subscription.status ?? existing.status;
+    const stripePlan = this.stripePlanForPrice(this.stripePriceId(subscription));
     await this.subscriptionRepo.update(
       { id: existing.id },
       {
         status,
         currentPeriodEnd: this.stripePeriodEnd(subscription),
+        cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+        ...(stripePlan ?? {}),
       },
     );
     if (!this.isStripeSubscriptionActive(status)) {
@@ -224,8 +227,8 @@ export class PaymentsService {
     return {
       subscriptionId: dto.subscriptionId,
       status,
-      plan: existing.plan,
-      billing: existing.billing,
+      plan: stripePlan?.plan ?? existing.plan,
+      billing: stripePlan?.billing ?? existing.billing,
       provider: 'stripe',
     };
   }
@@ -243,11 +246,12 @@ export class PaymentsService {
           billing: access.team.billing,
           status: access.team.status,
           currentPeriodEnd: access.team.currentPeriodEnd,
+          cancelAtPeriodEnd: access.team.cancelAtPeriodEnd,
           companyName: access.team.companyName,
         },
       };
     }
-    if (!access.subscription || access.subscription.status !== 'active') {
+    if (!access.subscription || !this.isStripeSubscriptionActive(access.subscription.status)) {
       return {
         plan: access.plan,
         status: access.plan === 'trial' ? 'trialing' : access.subscription?.status ?? 'none',
@@ -258,6 +262,7 @@ export class PaymentsService {
           billing: access.subscription.billing,
           status: access.subscription.status,
           currentPeriodEnd: access.subscription.currentPeriodEnd,
+          cancelAtPeriodEnd: access.subscription.cancelAtPeriodEnd,
         } : null,
       };
     }
@@ -271,8 +276,36 @@ export class PaymentsService {
         billing: access.subscription.billing,
         status: access.subscription.status,
         currentPeriodEnd: access.subscription.currentPeriodEnd,
+        cancelAtPeriodEnd: access.subscription.cancelAtPeriodEnd,
       },
     };
+  }
+
+  async refreshCurrentSubscription(userId: string) {
+    const access = await this.resolveAccessPlan(userId);
+    let team = access.team;
+    if (!team && access.user?.email) {
+      const email = access.user.email.trim().toLowerCase();
+      team = await this.teamRepo.findOne({ where: { adminEmail: email }, order: { createdAt: 'DESC' } });
+      if (!team) {
+        const member = await this.teamMemberRepo.findOne({ where: { email, status: In(['active', 'pending']) }, order: { createdAt: 'DESC' } });
+        if (member) team = await this.teamRepo.findOne({ where: { id: member.teamId } });
+      }
+    }
+    if (team?.stripeSubscriptionId) {
+      const subscription = await this.stripeGet(
+        `/v1/subscriptions/${encodeURIComponent(team.stripeSubscriptionId)}`,
+        this.requireSecretKey(),
+      );
+      await this.syncTeamSubscription(subscription);
+    } else if (access.subscription?.stripeSubscriptionId) {
+      const subscription = await this.stripeGet(
+        `/v1/subscriptions/${encodeURIComponent(access.subscription.stripeSubscriptionId)}`,
+        this.requireSecretKey(),
+      );
+      await this.syncSubscription(subscription);
+    }
+    return this.getCurrentSubscription(userId);
   }
 
   async getEntitlements(userId: string) {
@@ -396,9 +429,11 @@ export class PaymentsService {
       map[plan] = FEATURE_KEYS.filter((feature) => featureAllowedForPlan(feature, plan));
       return map;
     }, {} as Record<AccessPlan, FeatureKey[]>);
+    plans.free = FEATURE_KEYS.filter((feature) => featureAllowedForPlan(feature, 'free'));
     const rows = await this.planFeatureRepo.find();
     for (const row of rows) {
       if (ACCESS_PLANS.includes(row.plan)) {
+        if (row.plan === 'free') continue;
         plans[row.plan] = this.uniqueFeatures(row.features ?? []);
       }
     }
@@ -423,7 +458,7 @@ export class PaymentsService {
     };
   }
 
-  async createBillingPortal(userId: string) {
+  async createBillingPortal(userId: string, returnUrl?: string) {
     const subscription = await this.subscriptionRepo.findOne({
       where: { userId, paymentProvider: 'stripe' },
       order: { createdAt: 'DESC' },
@@ -431,11 +466,26 @@ export class PaymentsService {
     if (!subscription?.stripeCustomerId) {
       throw new BadRequestException('No Stripe subscription is linked to this account.');
     }
+    const safeReturnUrl = this.billingReturnUrl(returnUrl);
     const session = await this.stripePost('/v1/billing_portal/sessions', this.requireSecretKey(), {
       customer: subscription.stripeCustomerId,
-      return_url: this.config.get<string>('app.frontendUrl') ?? 'http://localhost:3000',
+      return_url: safeReturnUrl,
     });
     return { url: session.url };
+  }
+
+  private billingReturnUrl(returnUrl?: string): string {
+    const configuredBase = this.config.get<string>('app.frontendUrl') ?? 'http://localhost:3000';
+    const fallback = new URL('/', configuredBase);
+    if (!returnUrl) return fallback.toString();
+    try {
+      const candidate = new URL(returnUrl);
+      if (candidate.origin !== fallback.origin || candidate.username || candidate.password) return fallback.toString();
+      candidate.searchParams.set('billing', 'return');
+      return candidate.toString();
+    } catch {
+      return fallback.toString();
+    }
   }
 
   private async resolveAccessPlan(userId: string): Promise<{
@@ -473,7 +523,7 @@ export class PaymentsService {
         }
       }
     }
-    if (subscription?.status === 'active') {
+    if (subscription && this.isStripeSubscriptionActive(subscription.status)) {
       return { plan: subscription.plan, subscription, user, team: null };
     }
     const trialEndsAt = user?.trialEndsAt ?? null;
@@ -545,6 +595,7 @@ export class PaymentsService {
       {
         status: updated.status ?? subscription.status,
         currentPeriodEnd: this.stripePeriodEnd(updated) ?? subscription.currentPeriodEnd,
+        cancelAtPeriodEnd: Boolean(updated.cancel_at_period_end),
       },
     );
     return {
@@ -632,6 +683,7 @@ export class PaymentsService {
     const billing = subscription.metadata?.billing;
     if (billing === 'monthly' || billing === 'annual') team.billing = billing;
     team.currentPeriodEnd = this.stripePeriodEnd(subscription) ?? team.currentPeriodEnd;
+    team.cancelAtPeriodEnd = Boolean(subscription.cancel_at_period_end);
     await this.teamRepo.save(team);
     return true;
   }
@@ -718,7 +770,15 @@ export class PaymentsService {
       || (teamId ? await this.teamRepo.findOne({ where: { id: teamId } }) : null)
       || (customerId ? await this.teamRepo.findOne({ where: { stripeCustomerId: customerId } }) : null);
     if (subscription) {
-      await this.subscriptionRepo.update({ id: subscription.id }, { status });
+      if (status === 'active' && subscription.stripeSubscriptionId) {
+        const latest = await this.stripeGet(
+          `/v1/subscriptions/${encodeURIComponent(subscription.stripeSubscriptionId)}`,
+          this.requireSecretKey(),
+        );
+        await this.syncSubscription(latest);
+      } else {
+        await this.subscriptionRepo.update({ id: subscription.id }, { status });
+      }
       if (status === 'active' || status === 'past_due') {
         const customerName = subscription.name || subscription.email;
         const lines = Array.isArray(invoice.lines?.data) ? invoice.lines.data : [];
@@ -750,9 +810,19 @@ export class PaymentsService {
     }
     if (team) {
       if (!team.stripeSubscriptionId) team.stripeSubscriptionId = subscriptionId;
-      if (status === 'active' && ['pending_payment', 'past_due'].includes(team.status)) team.status = 'active';
-      if (status === 'past_due') team.status = 'past_due';
-      await this.teamRepo.save(team);
+      if (status === 'active') {
+        const latest = await this.stripeGet(
+          `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+          this.requireSecretKey(),
+        );
+        await this.syncTeamSubscription({
+          ...latest,
+          metadata: { ...(latest.metadata ?? {}), team_id: team.id },
+        });
+      } else {
+        if (status === 'past_due') team.status = 'past_due';
+        await this.teamRepo.save(team);
+      }
       if (status === 'active' || status === 'past_due') {
         const lines = Array.isArray(invoice.lines?.data) ? invoice.lines.data : [];
         const description = lines.map((line: StripeObject) => line.description).filter(Boolean).join('; ') || `MONIVO ${team.plan} team subscription`;
@@ -786,13 +856,33 @@ export class PaymentsService {
 
   private async syncSubscription(subscription: StripeObject) {
     if (!subscription.id) return;
+    const stripePlan = this.stripePlanForPrice(this.stripePriceId(subscription));
     await this.subscriptionRepo.update(
       { stripeSubscriptionId: subscription.id },
       {
         status: subscription.status ?? 'unknown',
         currentPeriodEnd: this.stripePeriodEnd(subscription),
+        cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+        stripePriceId: this.stripePriceId(subscription) ?? undefined,
+        ...(stripePlan ?? {}),
       },
     );
+  }
+
+  private stripePriceId(subscription: StripeObject): string | undefined {
+    const item = subscription.items?.data?.[0];
+    const value = item?.price?.id ?? item?.plan?.id;
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  private stripePlanForPrice(priceId?: string): { plan: SubscriptionPlan; billing: SubscriptionBilling } | undefined {
+    if (!priceId) return undefined;
+    for (const plan of ['pro', 'premium'] as const) {
+      for (const billing of ['monthly', 'annual'] as const) {
+        if (this.priceIdFor(plan, billing) === priceId) return { plan, billing };
+      }
+    }
+    return undefined;
   }
 
   private isStripeSubscriptionActive(status: unknown) {

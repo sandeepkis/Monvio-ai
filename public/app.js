@@ -141,6 +141,11 @@ async function loadAndEnterApp() {
     showAuthToast('This team invitation was sent to a different email. Sign in using the invited email address.', 'error');
   }
 
+  if (inviteParams.get('billing') === 'return') {
+    try { await apiFetch('/payments/subscription/refresh', { method: 'POST' }); }
+    catch (e) { console.warn('Could not refresh billing status from Stripe:', e); }
+  }
+
   const bootstrap = await apiFetch('/app/bootstrap');
   if (bootstrap) {
     _cache.user = bootstrap.user ?? _cache.user;
@@ -202,7 +207,12 @@ function subscriptionPlanLabel(subscription) {
 
 function subscriptionStatusLabel(subscription) {
   if (!subscription) return 'Trial';
+  var detail = subscription.subscription || {};
   var status = (subscription.status || 'trial').toString().replace(/_/g, ' ');
+  if (['canceled', 'cancelled', 'expired'].includes(status.toLowerCase())) {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+  if (detail.cancelAtPeriodEnd || subscription.cancelAtPeriodEnd) return 'Cancels at period end';
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
@@ -383,8 +393,9 @@ function renderSubscriptionUI() {
   var provider = detail.provider ? detail.provider.toString().toUpperCase() : 'MONIVO';
   var period = formatSubscriptionDate(subscription && (detail.currentPeriodEnd || subscription.currentPeriodEnd || subscription.trialEndsAt));
   var title = paid ? plan + ' plan' : plan;
+  var cancelAtPeriodEnd = Boolean(detail.cancelAtPeriodEnd || (subscription && subscription.cancelAtPeriodEnd));
   var meta = paid
-    ? status + ' - ' + billing + (period ? ' - renews ' + period : '')
+    ? status + ' - ' + billing + (period ? ' - ' + (cancelAtPeriodEnd ? 'ends ' : 'renews ') + period : '')
     : (period ? 'Trial ends ' + period : 'Choose a plan to unlock Pro features');
 
   var pill = document.getElementById('subscription-pill');
@@ -574,35 +585,48 @@ async function manageSubscription() {
     return;
   }
   var provider = (detail.provider || subscription.provider || '').toLowerCase();
+  var currentReturnUrl = new URL(window.location.href);
+  currentReturnUrl.searchParams.set('billing', 'return');
   if (provider === 'stripe_team') {
+    rememberBillingReturn();
+    var teamBillingWindow = window.open('about:blank', '_blank');
+    if (teamBillingWindow) { try { teamBillingWindow.opener = null; } catch (e) {} }
     try {
-      rememberBillingReturn();
       var teamPortal = await apiFetch('/teams/portal');
       var team = teamPortal && teamPortal.team ? teamPortal.team : {};
       if (!team.id) throw new Error('Could not identify the subscribed team.');
-      var teamBilling = await apiFetch('/teams/' + encodeURIComponent(team.id) + '/billing-portal', { method: 'POST' });
+      var teamBilling = await apiFetch('/teams/' + encodeURIComponent(team.id) + '/billing-portal', {
+        method: 'POST', body: JSON.stringify({ returnUrl: currentReturnUrl.toString() }),
+      });
       if (!teamBilling || !teamBilling.url) throw new Error('Stripe billing portal is unavailable.');
-      location.assign(teamBilling.url);
+      if (teamBillingWindow) teamBillingWindow.location = teamBilling.url;
+      else {
+        clearBillingReturn();
+        showSubscriptionMessage('Your browser blocked the billing tab. Allow pop-ups for MONIVO and try again.', true);
+      }
     } catch (e) {
       clearBillingReturn();
+      if (teamBillingWindow) teamBillingWindow.close();
       showSubscriptionMessage(e.message || 'Only the team subscription owner can manage team billing.', true);
     }
     return;
   }
   if (provider === 'stripe') {
+    rememberBillingReturn();
+    var billingWindow = window.open('about:blank', '_blank');
+    if (billingWindow) { try { billingWindow.opener = null; } catch (e) {} }
     try {
-      rememberBillingReturn();
-      var portal = await apiFetch('/payments/portal', { method: 'POST' });
+      var portal = await apiFetch('/payments/portal', {
+        method: 'POST', body: JSON.stringify({ returnUrl: currentReturnUrl.toString() }),
+      });
       if (portal && portal.url) {
-        var billingWindow = window.open(portal.url, '_blank', 'noopener');
-        if (!billingWindow) {
-          location.assign(portal.url);
-          return;
-        }
+        if (!billingWindow) throw new Error('Your browser blocked the billing tab. Allow pop-ups for MONIVO and try again.');
+        billingWindow.location = portal.url;
         showSubscriptionMessage('Billing portal opened in a new tab. Finish changes there, then come back to this MONIVO tab.');
       } else showSubscriptionMessage('Billing portal is not configured yet.', true);
     } catch (e) {
       clearBillingReturn();
+      if (billingWindow) billingWindow.close();
       showSubscriptionMessage(e.message || 'Could not open billing portal.', true);
     }
     return;
@@ -870,6 +894,14 @@ function rememberBillingReturn() {
 
 function consumeBillingReturn() {
   try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('billing') === 'return') {
+      params.delete('billing');
+      history.replaceState({}, '', window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash);
+      return true;
+    }
+  } catch(e) {}
+  try {
     var value = sessionStorage.getItem(BILLING_RETURN_KEY);
     sessionStorage.removeItem(BILLING_RETURN_KEY);
     return value === '1';
@@ -881,6 +913,19 @@ function consumeBillingReturn() {
 function clearBillingReturn() {
   try { sessionStorage.removeItem(BILLING_RETURN_KEY); } catch(e) {}
 }
+
+async function refreshBillingWhenPortalCloses() {
+  try {
+    if (sessionStorage.getItem(BILLING_RETURN_KEY) !== '1') return;
+    sessionStorage.removeItem(BILLING_RETURN_KEY);
+    await apiFetch('/payments/subscription/refresh', { method: 'POST' });
+    window.location.reload();
+  } catch (e) {
+    console.warn('Could not refresh billing after returning from the portal:', e);
+  }
+}
+
+window.addEventListener('focus', refreshBillingWhenPortalCloses);
 
 function clampScore(value) {
   return Math.min(Math.max(Math.round(value || 0), 0), 100);
@@ -2920,7 +2965,8 @@ async function syncLandingFeatureCatalog() {
     };
     function planLabel(key) {
       var plans = catalog.plans || {};
-      if ((plans.free || []).indexOf(key) !== -1 || (plans.trial || []).indexOf(key) !== -1) return ['Free trial','var(--teal-bg)','var(--teal)'];
+      if ((plans.free || []).indexOf(key) !== -1) return ['Free','var(--teal-bg)','var(--teal)'];
+      if ((plans.trial || []).indexOf(key) !== -1) return ['Free trial','var(--teal-bg)','var(--teal)'];
       if ((plans.pro || []).indexOf(key) !== -1) return ['Pro','var(--gold-bg)','var(--gold)'];
       if ((plans.premium || []).indexOf(key) !== -1) return ['Premium','rgba(155,114,239,.12)','var(--purple)'];
       if ((plans.enterprise || []).indexOf(key) !== -1) return ['Enterprise','var(--teal-bg)','var(--teal)'];

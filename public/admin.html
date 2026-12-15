@@ -1392,7 +1392,7 @@ const ADMIN_PRICING_PLANS = [
       {text:'Month-end forecast *', key:'reports'},
       {text:'Spend Personality Quiz'},
       {text:'"Afford It?" simulator — free forever'},
-      {text:'True Cost: work-time only (1 of 5)'},
+      {text:'True Cost: work-time calculation'},
       {text:'Irregular income: toggle only *'}
     ]
   },
@@ -1452,7 +1452,7 @@ function renderPlanFeatureMatrix(catalog) {
       <span style="${adminBillingAnnual?'font-weight:800;color:var(--tx)':''}">Annual</span>
       <span class="tag tg-g">Save 25%</span>
     </div></div>
-    <div class="section-note">Same plans and text as the home pricing page. Edit changes app features only; price, billing, Stripe, and PayPal stay unchanged.</div>
+    <div class="section-note">Checked feature keys control server-side app access. Items marked Coming soon are marketing claims only and do not grant access until a matching feature key is implemented.</div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:14px;overflow:auto;padding-top:10px;">
       ${ADMIN_PRICING_PLANS.map(plan=>renderAdminPricingCard(plan, catalog)).join('')}
     </div>
@@ -1488,7 +1488,7 @@ function renderAdminPricingCard(plan, catalog) {
         const color = row.star ? accent : 'var(--tx2)';
         const mark = row.star ? '★' : '✓';
         return `<li style="font-size:12px;color:${color};padding:7px 0;border-bottom:1px solid var(--bd);line-height:1.35;">
-          ${mark} ${esc(row.text)}${row.key ? ` <span class="tag ${enabled ? 'tg-g' : 'tg-gray'}" style="margin-left:4px;">${enabled ? 'on' : 'off'}</span>` : ''}
+          ${mark} ${esc(row.text)}${row.key ? ` <span class="tag ${enabled ? 'tg-g' : 'tg-gray'}" style="margin-left:4px;">${enabled ? 'on' : 'off'}</span>` : ' <span class="tag tg-gray" style="margin-left:4px;">coming soon · no access key</span>'}
         </li>`;
       }).join('')}
     </ul>

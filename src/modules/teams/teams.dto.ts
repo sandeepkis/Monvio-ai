@@ -41,6 +41,13 @@ export class ConfirmTeamCheckoutDto {
   sessionId: string;
 }
 
+export class TeamBillingPortalDto {
+  @IsString()
+  @IsOptional()
+  @MaxLength(2048)
+  returnUrl?: string;
+}
+
 export class InviteTeamMemberDto {
   @IsEmail()
   email: string;

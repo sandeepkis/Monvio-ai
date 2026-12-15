@@ -58,6 +58,9 @@ export class Subscription {
   @Column({ name: 'current_period_end', type: 'timestamptz', nullable: true })
   currentPeriodEnd: Date | null;
 
+  @Column({ name: 'cancel_at_period_end', type: 'boolean', default: false })
+  cancelAtPeriodEnd: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

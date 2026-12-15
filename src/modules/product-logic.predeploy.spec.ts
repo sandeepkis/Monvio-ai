@@ -8,7 +8,9 @@ import { TrueCostService } from './true-cost/true-cost.service';
 
 describe('Pre-deploy product logic smoke tests', () => {
   it('keeps paid feature access aligned with the product tiers', () => {
-    expect(featureAllowedForPlan('core_app', 'free')).toBe(false);
+    expect(featureAllowedForPlan('core_app', 'free')).toBe(true);
+    expect(featureAllowedForPlan('income', 'free')).toBe(true);
+    expect(featureAllowedForPlan('ai_recommendations', 'free')).toBe(false);
     expect(featureAllowedForPlan('core_app', 'trial')).toBe(true);
     expect(featureAllowedForPlan('receipt_ocr', 'trial')).toBe(false);
     expect(featureAllowedForPlan('bill_calendar', 'trial')).toBe(false);
@@ -59,7 +61,22 @@ describe('Pre-deploy product logic smoke tests', () => {
     expect(result.metrics.incomeDays).toBeCloseTo(0.13, 2);
     expect(result.metrics.habitMonthly).toBe(750);
     expect(result.metrics.investedTenYearValue).toBeGreaterThan(49);
-    expect(result.insight.icon).toBe('habit');
+    expect(result.insight?.icon).toBe('habit');
+  });
+
+  it('limits free True Cost responses to work-time calculations', () => {
+    const result = new TrueCostService().calculate({
+      amount: 25,
+      monthlyIncome: 6000,
+      dailyBudget: 100,
+      weeklyWorkHours: 40,
+    }, false);
+
+    expect(result.metrics.workMinutes).toBeCloseTo(43.3, 1);
+    expect(result.metrics).not.toHaveProperty('investedTenYearValue');
+    expect(result).not.toHaveProperty('insight');
+    expect(result).not.toHaveProperty('status');
+    expect(result).not.toHaveProperty('input');
   });
 
   it('gives a conservative affordability verdict for large purchases', () => {
